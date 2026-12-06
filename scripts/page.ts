@@ -1,5 +1,6 @@
 // The demo page, once in English and once in Japanese (in ja/). A page is one language; the header's language picker goes to the other.
 import { readFileSync } from "node:fs";
+import { pageCreditsHtml, pageHeaderHtml } from "@johnmorrisdotca/kazoku-ui/page-frame";
 import { WORDS, type Lang } from "./words.ts";
 
 interface Family {
@@ -12,6 +13,24 @@ interface Family {
 const family = (await import(new URL("./family-template.mjs", import.meta.url).href)) as Family;
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { name: string };
 export const id = pkg.name.replace(/^@[^/]+\//, "");
+const NOTICE = "https://github.com/johnmorrisdotca/nanori/blob/main/NOTICE.md";
+
+/** The family's page frame in place of `<!--frame:header-->` and `<!--frame:credits-->`: what this page is, a way home, and who is credited. */
+function framed(html: string, lang: Lang): string {
+  const texts = {
+    en: { name: "Nanori 名乗り", what: WORDS.en.frameWhat, description: WORDS.en.description },
+    ja: { name: "名乗り Nanori", what: WORDS.ja.frameWhat, description: WORDS.ja.description },
+  };
+  return html
+    .replace("<!--frame:header-->", pageHeaderHtml(texts, { language: lang }))
+    .replace("<!--frame:credits-->", pageCreditsHtml({ en: WORDS.en.credit, ja: WORDS.ja.credit }, { href: NOTICE }));
+}
+
+/** demo/embed.html, the page a site puts in an iframe: the credit line, and no header. */
+export function renderEmbed(): string {
+  const html = readFileSync(new URL("../demo/embed.html", import.meta.url), "utf8");
+  return html.replace("<!--frame:credits-->", pageCreditsHtml({ en: WORDS.en.embedFrameCredit, ja: WORDS.ja.embedFrameCredit }, { embed: true, href: NOTICE }));
+}
 
 /** Puts each element's words in it, from the data-say it carries, so the page is whole before any script runs. */
 function filled(html: string, lang: Lang): string {
@@ -32,6 +51,7 @@ export function renderDemo(lang: Lang): string {
     `<script>try{localStorage.setItem(${JSON.stringify(`${id}.page.lang`)},${JSON.stringify(lang)});}catch(e){}var familyLang=familyLanguage({id:${JSON.stringify(id)},words:${JSON.stringify({ en: WORDS.en, ja: WORDS.ja })}});` +
     `document.addEventListener("kazoku-languagechange",function(e){var l=e.detail.lang;if(l!==${JSON.stringify(lang)}&&(l==="en"||l==="ja")){location.href=${JSON.stringify(other)}+location.search+location.hash;}});</script>` +
     `<script type="module" src="${root}demo.js"></script>`;
-  const page = `<!doctype html>\n<html lang="${lang}"><head>${family.familyHead({ id, title: w.title, description: w.description })}<link rel="stylesheet" href="${root}family.css"><link rel="stylesheet" href="${root}nanori.css"></head>\n<body><main>${family.familyHeader({ id })}\n${body}\n${family.familyFooter({ id })}</main>${scripts}</body></html>\n`;
+  const docs = { href: lang === "ja" ? `${root}docs/ja/index.html` : "docs/index.html", say: "docs" };
+  const page = `<!doctype html>\n<html lang="${lang}"><head>${family.familyHead({ id, title: w.title, description: w.description })}<link rel="stylesheet" href="${root}family.css"><link rel="stylesheet" href="${root}nanori.css"></head>\n<body><main>${family.familyHeader({ id, links: [docs] })}\n${framed(body, lang)}\n${family.familyFooter({ id })}</main>${scripts}</body></html>\n`;
   return filled(page, lang);
 }

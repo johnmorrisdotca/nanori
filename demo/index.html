@@ -1,11 +1,13 @@
 <!doctype html>
 <html lang="{{lang}}"><head><!--family:head--></head>
 <body><main><!--family:header-->
+<!--frame:header-->
 <div class="fam-tabs" role="tablist" id="tabs">
   <button type="button" role="tab" data-tab="generate" aria-selected="true" data-say="tabGenerate"></button>
   <button type="button" role="tab" data-tab="ways" aria-selected="false" data-say="tabWays"></button>
   <button type="button" role="tab" data-tab="convert" aria-selected="false" data-say="tabConvert"></button>
   <button type="button" role="tab" data-tab="hard" aria-selected="false" data-say="tabHard"></button>
+  <button type="button" role="tab" data-tab="embed" aria-selected="false" data-say="tabEmbed"></button>
 </div>
 
 <section class="panel" data-panel="generate" data-testid="generate">
@@ -46,5 +48,17 @@
   <p data-say="hardIntro"></p>
   <div id="hard-out" class="results small" data-testid="hard-out"></div>
 </section>
-<p class="credit" data-say="credit"></p>
+<section class="panel" data-panel="embed" hidden data-testid="embed-tab">
+  <p data-say="embedIntro"></p>
+  <kazoku-embed-panel id="embed-panel" sizes="280 360 480" size="360" aspect="1.1667" data-testid="embed-panel">
+    <div slot="options" class="embed-options">
+      <div class="fam-row"><span class="fam-label" id="embed-kind-label"></span><div class="fam-seg" id="embed-kind" role="group" aria-labelledby="embed-kind-label" data-testid="embed-kind"></div></div>
+      <div class="fam-row" data-embed-person><span class="fam-label" id="embed-gender-label"></span><div class="fam-seg" id="embed-gender" role="group" aria-labelledby="embed-gender-label"></div></div>
+      <div class="fam-row" data-embed-person><span class="fam-label" id="embed-era-label"></span><div class="fam-seg" id="embed-era" role="group" aria-labelledby="embed-era-label"></div></div>
+      <div class="fam-row"><span class="fam-label" id="embed-count-label"></span><div class="fam-seg" id="embed-count" role="group" aria-labelledby="embed-count-label"></div></div>
+      <div class="fam-row"><label class="fam-label" for="embed-seed" id="embed-seed-label"></label><input id="embed-seed" class="fam-field" data-mono="true" autocomplete="off" spellcheck="false"></div>
+    </div>
+  </kazoku-embed-panel>
+</section>
+<!--frame:credits-->
 <!--family:footer--></main><!--family:scripts--></body></html>

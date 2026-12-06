@@ -3,6 +3,8 @@
 import "@johnmorrisdotca/kazoku-ui/menu/define";
 import "@johnmorrisdotca/kazoku-ui/language-picker/define";
 import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
+import "@johnmorrisdotca/kazoku-ui/page-frame/define";
+import { startEmbedPanel } from "./panel.ts";
 import { capitalize, checkReading, edgeCases, family, givenNames, people, readingsOf, ruby, splitName, surnames, toCSV, toHalfWidthKatakana, toHiragana, toJSON, toKatakana, toRomaji, waysToWrite, fromRomaji, isKana } from "../src/full.ts";
 import type { Era, GenderOption, GivenName, NamePart, Person, Rarity } from "../src/types.ts";
 import { WORDS, type Lang } from "../scripts/words.ts";
@@ -172,11 +174,16 @@ function check() {
 }
 
 // ----- tabs and start -----
+let embedStarted = false;
 function showTab(tab: string) {
   state.tab = tab;
   document.querySelectorAll<HTMLButtonElement>("#tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
   document.querySelectorAll<HTMLElement>(".panel").forEach((p) => (p.hidden = p.dataset.panel !== tab));
   keep();
+  if (tab === "embed" && !embedStarted) {
+    embedStarted = true;
+    startEmbedPanel();
+  }
   if (tab === "hard" && !$("hard-out").childElementCount) $("hard-out").replaceChildren(...edgeCases().map((c) => { const card = nameCard(c.name); card.prepend(el("span", { className: "case" }, c.case)); return card; }));
 }
 document.querySelectorAll<HTMLButtonElement>("#tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab!)));
