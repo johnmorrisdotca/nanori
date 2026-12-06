@@ -10,8 +10,11 @@ import { gunzipSync } from "node:zlib";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 
-const day = process.env.NANORI_DAY ?? "2026-12-06";
-const SRC = process.env.NANORI_SOURCES ?? join(homedir(), "Projects", "backups", "nanori", `${day}-sources`);
+// With no NANORI_DAY, the newest <day>-sources folder in ~/Projects/backups/nanori is the one read.
+const BACKUPS = join(homedir(), "Projects", "backups", "nanori");
+const newest = existsSync(BACKUPS) ? readdirSync(BACKUPS).filter((name) => /^\d{4}-\d{2}-\d{2}-sources$/.test(name)).sort().at(-1)?.slice(0, 10) : undefined;
+const day = process.env.NANORI_DAY ?? newest ?? "2026-12-06";
+const SRC = process.env.NANORI_SOURCES ?? join(BACKUPS, `${day}-sources`);
 const OUT = "src/data";
 mkdirSync(OUT, { recursive: true });
 mkdirSync("data", { recursive: true });

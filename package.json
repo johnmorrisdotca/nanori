@@ -176,6 +176,7 @@
     "data": "node scripts/build-data.mjs && node scripts/quality.ts && node scripts/coverage.mjs && node scripts/strings-ja.ts",
     "quality": "node scripts/quality.ts && node scripts/coverage.mjs",
     "sources": "node scripts/fetch-sources.mjs",
+    "refresh": "node scripts/refresh-sources.mjs",
     "site": "pnpm build && node scripts/site.ts",
     "docs:site": "pnpm build && node scripts/docs-site.mjs build",
     "docs:check": "pnpm build && node scripts/docs-site.mjs check",

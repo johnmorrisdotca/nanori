@@ -28,6 +28,6 @@ What the Group's conditions ask, and where this package does it:
 - **Acknowledge the source** in the documentation and the site of whatever uses the file: this file, the README's Licence section and the head of the data file do. A page that shows names from `/jmnedict` must say so on that screen; the entry exports `JMNEDICT_CREDIT`, the line to show.
 - **Provide the licence**, or a link to it: [LICENSES/CC-BY-SA-4.0.txt](LICENSES/CC-BY-SA-4.0.txt) and the links above, shipped in the package.
 - **Share alike**: the `/jmnedict` data is CC BY-SA 4.0. Code that merely imports it is not changed by that and stays under its own licence. The main entry and `/full` contain nothing from JMnedict.
-- **Keep it current.** The Group asks for a procedure for updating its files regularly. `pnpm sources` fetches the newest JMnedict and `pnpm data` rebuilds the table; a monthly refresh is to be set up with the repository (see HANDOVER.md).
+- **Keep it current.** The Group asks for a procedure for updating its files regularly. `pnpm refresh` is that procedure, run by hand and never on a timer: it fetches the newest Wikidata, Unihan and JMnedict files into `~/Projects/backups/nanori/<day>-sources` (outside the repository), rebuilds every table with `scripts/build-data.mjs`, runs the quality and coverage checks, and shows the diff of `src/data`, `data/` and `docs/coverage.md`; then `pnpm check` and a commit. `pnpm sources` and `pnpm data` are its first and second halves.
 
 The date and SHA-256 of every file used are in `data/stats.json` (`sources`).
