@@ -14,8 +14,8 @@
       "ja": "名前の生成と、名前を扱う関数（よくある名前を収録）"
     },
     "./full": {
-      "en": "The same, with every name the sources give",
-      "ja": "同じ関数で、元データにあるすべての名前を使う"
+      "en": "Every name the sources give, with the same functions",
+      "ja": "元データにあるすべての名前（関数は同じ）"
     },
     "./jmnedict": {
       "en": "Dictionary lookups in JMnedict (CC BY-SA 4.0)",

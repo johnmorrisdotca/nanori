@@ -41,7 +41,8 @@
 .verdict[data-verdict="unlikely"] { color: var(--bad); font-weight: 600; }
 .credit { margin-top: 18px; color: var(--muted); font-size: .8rem; }
 @media (max-width: 700px) {
-  .fam-tabs button { font-size: .85rem; padding: 0 6px; }
+  .fam-tabs { flex-wrap: wrap; }
+  .fam-tabs button { flex: 1 1 auto; font-size: .85rem; padding: 0 6px; }
   .results { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .card { padding: 10px; }
   .card .kanji { font-size: 1.35rem; }

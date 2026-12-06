@@ -1,5 +1,5 @@
 /**
- * The same API as the main entry over every name the sources give: all the family and given names real people carry at least twice,
+ * Every name the sources give, with the same API as the main entry: all the family and given names real people carry at least twice,
  * and every jōyō and jinmeiyō kanji with its readings. Larger; import it when completeness matters more than size.
  */
 import givenCore from "./data/given-core.ts";

@@ -420,6 +420,8 @@ const shortMeaning = (ch) => {
     if (out && (out + ", " + g).length > 32) break;
     out = out ? `${out}, ${g}` : g;
   }
+  // one long gloss (之 "marks preceding phrase as modifier of following phrase") is cut at a word, with an ellipsis
+  if (out.length > 32) out = `${out.slice(0, 31).replace(/\s+\S*$/, "")}…`;
   return out;
 };
 for (const ch of new Set(ALL.flatMap((e) => [...e.kanji]))) {

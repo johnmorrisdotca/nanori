@@ -10,7 +10,7 @@ Every string the demo page shows, in English and Japanese, from `scripts/words.t
 | `tabGenerate` | Generate | 名前を作る |
 | `tabWays` | Ways to write | 名前の書き方 |
 | `tabConvert` | Convert | 変換 |
-| `tabHard` | Hard names | 変わった名前 |
+| `tabHard` | Unusual names | 変わった名前 |
 | `kind` | Kind | 種類 |
 | `kindPeople` | People | 人 |
 | `kindFamily` | Family names | 名字 |

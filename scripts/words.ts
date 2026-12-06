@@ -9,7 +9,7 @@ export const WORDS = {
     tabGenerate: "Generate",
     tabWays: "Ways to write",
     tabConvert: "Convert",
-    tabHard: "Hard names",
+    tabHard: "Unusual names",
     kind: "Kind",
     kindPeople: "People",
     kindFamily: "Family names",

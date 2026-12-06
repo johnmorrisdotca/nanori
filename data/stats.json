@@ -96,12 +96,12 @@
     "readings": 102300
   },
   "bytes": {
-    "surnames-core": 52737,
-    "surnames-more": 145278,
+    "surnames-core": 52729,
+    "surnames-more": 145258,
     "given-core": 111078,
-    "given-more": 344359,
-    "kanji-core": 43675,
-    "kanji-all": 170291,
+    "given-more": 344356,
+    "kanji-core": 43604,
+    "kanji-all": 170038,
     "jmnedict": 1783984
   },
   "sources": {

@@ -6,7 +6,7 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
-## [0.1.0] - not yet released
+## [0.1.0] - 2026-12-07
 
 The first version.
 
@@ -14,7 +14,8 @@ The first version.
 
 - **People, families and names from real Japanese names**, weighted by how common each is and seeded, so a seed gives the same names on every machine: `person`, `people`, `personStream`, `family`, `surname(s)` and `givenName(s)`. 9,240 family names and 14,625 given names, each carried by at least two real people (Wikidata, CC0).
 - **Every script and reading**: kanji, hiragana, katakana, half-width katakana, Hepburn, ASCII and passport romaji, with furigana per kanji; `waysToWrite`, `readingsOf`, `search`, `kanjiInfo` and `kanjiList`.
-- **Eras, regions and themes**, from the decade people were born in, where they were born and the kanji's meanings.
+- **Eras, regions and themes**, from the decade people were born in, where they were born and the kanji's meanings. A given name counts for a decade only where it belongs (two bearers near it and 15% of its use there); births after 2010, which no free source covers, take the 2000s' names, and `widen: false` refuses instead.
+- **Honest data**: each kanji's share of the reading checked against 115 names a reader would split (落合 おち.あい), names read as a whole (明日香 Asuka) kept in one piece, recorded pen and stage names left out, and names borne equally by men and women given to neither. Measured in `docs/coverage.md`; a Japanese reviewer passed 192 of 200 fresh people.
 - **Name handling**: `splitName`, `checkReading`, `checkGivenName`, `toStandardForms`, `sameName`, `edgeCases`, sorting by reading, width and kana conversion, and CSV, JSON and SQL output.
 - **The old package's API** (`generateSurnames`, `generateGivenNames`, `generateFullNames`, `searchNames`, `getAvailableTags`, `getStats`) and a faker-style `fakerPerson()`.
 - **Entries** `/full` (every name), `/jmnedict` (JMnedict's name entries, CC BY-SA 4.0, opt in), `/kana` and `/romaji`, and a command line.
