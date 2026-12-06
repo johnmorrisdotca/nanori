@@ -4,6 +4,25 @@
 
 Try it in the browser: [johnmorrisdotca.github.io/nanori](https://johnmorrisdotca.github.io/nanori/). Not on npm yet: the name and the first publish wait for the owner's yes.
 
+<table align="center">
+<tr>
+<td align="center" valign="top">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/nanori/main/docs/images/desk-dark.png">
+<img src="https://raw.githubusercontent.com/johnmorrisdotca/nanori/main/docs/images/desk-light.png" alt="The demo on a desk: the header, five tabs, rows of buttons for kind, gender, era, how common and how many, a seed box, and cards of Japanese people with furigana, romaji, katakana, birth year and the meaning of each kanji." width="560">
+</picture><br>
+<em>On a desk: the Generate tab, with twelve people from the seed "sakura".</em>
+</td>
+<td align="center" valign="top">
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/johnmorrisdotca/nanori/main/docs/images/phone-dark.png">
+<img src="https://raw.githubusercontent.com/johnmorrisdotca/nanori/main/docs/images/phone-light.png" alt="The demo on a phone: the header, the tabs, the seed box and cards of Japanese people with furigana, romaji, katakana and meanings." width="240">
+</picture><br>
+<em>On a phone: the same names, two to a row.</em>
+</td>
+</tr>
+</table>
+
 ## In 30 seconds
 
 ```sh
