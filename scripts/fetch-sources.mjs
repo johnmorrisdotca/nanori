@@ -12,30 +12,36 @@ mkdirSync(dir, { recursive: true });
 const AGENT = "nanori-data-build/0.1 (offline data build)";
 const ENDPOINT = "https://query.wikidata.org/sparql";
 
-async function save(name, url, init) {
+async function save(name, url, init, optional = false) {
   const file = join(dir, name);
-  if (existsSync(file)) return console.log(`kept   ${name}`);
+  if (existsSync(file)) {
+    console.log(`kept   ${name}`);
+    return true;
+  }
   for (let attempt = 1; attempt <= 6; attempt++) {
     await new Promise((r) => setTimeout(r, 1500));
     const res = await fetch(url, { headers: { "User-Agent": AGENT, ...(init?.headers ?? {}) }, signal: AbortSignal.timeout(120_000) }).catch((error) => ({ ok: false, status: String(error), headers: new Headers() }));
     if (res.ok) {
       const body = Buffer.from(await res.arrayBuffer());
       writeFileSync(file, body);
-      return console.log(`saved  ${name} ${body.length} bytes`);
+      console.log(`saved  ${name} ${body.length} bytes`);
+      return true;
     }
     console.log(`retry  ${name} (${res.status})`);
     const wait = Number(res.headers.get("retry-after")) || 10 * attempt;
     await new Promise((r) => setTimeout(r, wait * 1000));
   }
+  if (optional) return false;
   throw new Error(`could not fetch ${name}`);
 }
 
 const sparql = (query) => `${ENDPOINT}?query=${encodeURIComponent(query)}`;
 const tsv = { headers: { Accept: "text/tab-separated-values" } };
 
-const people = (from, to) => `SELECT ?p ?label ?kana ?sex ?birth ?pob ?famkana ?famlabel WHERE {
+const people = (from, to) => peopleBetween(`${from}-01-01`, `${to}-01-01`);
+const peopleBetween = (from, to) => `SELECT ?p ?label ?kana ?sex ?birth ?pob ?famkana ?famlabel WHERE {
   ?p wdt:P31 wd:Q5; wdt:P27 wd:Q17; wdt:P1814 ?kana; wdt:P569 ?birth.
-  FILTER(?birth >= "${from}-01-01"^^xsd:dateTime && ?birth < "${to}-01-01"^^xsd:dateTime)
+  FILTER(?birth >= "${from}"^^xsd:dateTime && ?birth < "${to}"^^xsd:dateTime)
   ?p rdfs:label ?label FILTER(lang(?label) = "ja")
   OPTIONAL { ?p wdt:P21 ?sex }
   OPTIONAL { ?p wdt:P19 ?pob }
@@ -45,7 +51,21 @@ const people = (from, to) => `SELECT ?p ?label ?kana ?sex ?birth ?pob ?famkana ?
 const spans = [[1868, 1890], [1890, 1910]];
 for (let y = 1910; y < 1935; y += 5) spans.push([y, y + 5]);
 for (let y = 1935; y < 2027; y++) spans.push([y, y + 1]);
-for (const [from, to] of spans) await save(`wikidata-people-${from}-${to}.tsv`, sparql(people(from, to)), tsv);
+for (const [from, to] of spans) {
+  const name = `wikidata-people-${from}-${to}.tsv`;
+  if (await save(name, sparql(people(from, to)), tsv, to - from === 1)) continue;
+  if (existsSync(join(dir, name))) continue;
+  // a busy year times out: ask for it a quarter at a time and join the four
+  const parts = [];
+  for (const [a, b] of [["01-01", "04-01"], ["04-01", "07-01"], ["07-01", "10-01"], ["10-01", null]]) {
+    const part = `${name}.q${a.slice(0, 2)}`;
+    await save(part, sparql(peopleBetween(`${from}-${a}`, b ? `${from}-${b}` : `${to}-01-01`)), tsv);
+    parts.push(readFileSync(join(dir, part), "utf8"));
+  }
+  writeFileSync(join(dir, name), parts.map((text, i) => (i === 0 ? text : text.slice(text.indexOf("\n") + 1))).join(""));
+  for (const [a] of [["01"], ["04"], ["07"], ["10"]]) (await import("node:fs")).rmSync(join(dir, `${name}.q${a}`));
+  console.log(`joined ${name} from four quarters`);
+}
 
 await save(
   "wikidata-birthplace-prefecture.tsv",
@@ -62,6 +82,6 @@ await save("Unihan.zip", "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.z
 await save("JMnedict.xml.gz", "http://ftp.edrdg.org/pub/Nihongo/JMnedict.xml.gz");
 
 const sums = {};
-for (const name of (await import("node:fs")).readdirSync(dir).filter((n) => !n.endsWith(".json")).sort()) sums[name] = createHash("sha256").update(readFileSync(join(dir, name))).digest("hex");
+for (const name of (await import("node:fs")).readdirSync(dir).filter((n) => !n.endsWith(".json") && !/\.q\d\d$/.test(n)).sort()) sums[name] = createHash("sha256").update(readFileSync(join(dir, name))).digest("hex");
 writeFileSync(join(dir, "sha256.json"), `${JSON.stringify({ retrieved: day, sha256: sums }, null, 2)}\n`);
 console.log(`done: ${Object.keys(sums).length} files in ${dir}`);

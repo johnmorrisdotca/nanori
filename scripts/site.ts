@@ -8,6 +8,6 @@ mkdirSync("site/ja", { recursive: true });
 writeFileSync("site/index.html", renderDemo("en"));
 writeFileSync("site/ja/index.html", renderDemo("ja"));
 for (const file of ["family.css", "nanori.css"]) cpSync(`demo/${file}`, `site/${file}`);
-await build({ entryPoints: { demo: "demo/demo.ts" }, outdir: "site", bundle: true, format: "esm", target: "es2022", minify: true, legalComments: "none", logLevel: "warning" });
+await build({ entryPoints: { demo: "demo/demo.ts" }, outdir: "site", bundle: true, format: "esm", target: "es2022", minify: true, legalComments: "none", charset: "utf8", logLevel: "warning" });
 writeFileSync("site/.nojekyll", "");
 console.log("site/ is ready");

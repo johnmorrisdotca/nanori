@@ -14,7 +14,7 @@ export function toStandardForms(text: string): string {
 
 /** True when two spellings are the same name but for old or variant kanji forms (髙橋 and 高橋). */
 export function sameName(a: string, b: string): boolean {
-  return toStandardForms(a.replace(/[\s　]/g, "")) === toStandardForms(b.replace(/[\s　]/g, ""));
+  return toStandardForms(a.replace(/[\s\u3000]/g, "")) === toStandardForms(b.replace(/[\s\u3000]/g, ""));
 }
 
 /** The competing package's eight tags, each as the themes that mean it, so code written for it keeps working. */
@@ -112,7 +112,7 @@ export function makeApi(nanori: Nanori) {
      * ー and the repeat marks. Family names are not limited this way.
      */
     checkGivenName(text: string): { ok: boolean; problems: Array<{ char: string; reason: string }> } {
-      const problems = [...text.replace(/[\s　]/g, "")].flatMap((ch) =>
+      const problems = [...text.replace(/[\s\u3000]/g, "")].flatMap((ch) =>
         isKana(ch) || /^[ー々ゝゞヽヾ]$/.test(ch) ? [] : !isKanjiChar(ch) ? [{ char: ch, reason: "not kanji or kana" }] : nanori.kanjiList(ch) === "other" ? [{ char: ch, reason: "not on the jōyō or jinmeiyō lists" }] : [],
       );
       return { ok: problems.length === 0 && text.trim().length > 0, problems };

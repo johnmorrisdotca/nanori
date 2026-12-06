@@ -26,7 +26,7 @@ const ENTRIES: Array<{ name: string; ja: string; entry: string; code?: string; b
 export async function costs(): Promise<Cost[]> {
   const out: Cost[] = [];
   for (const { name, ja, entry, code, budget } of ENTRIES) {
-    const result = await build({ ...(code ? { stdin: { contents: code, resolveDir: process.cwd(), loader: "ts" } } : { entryPoints: [entry] }), bundle: true, minify: true, format: "esm", target: "es2022", write: false, legalComments: "none", logLevel: "silent" });
+    const result = await build({ ...(code ? { stdin: { contents: code, resolveDir: process.cwd(), loader: "ts" } } : { entryPoints: [entry] }), bundle: true, minify: true, format: "esm", target: "es2022", write: false, legalComments: "none", charset: "utf8", logLevel: "silent" });
     const bytes = result.outputFiles[0]!.contents;
     out.push({ name, ja, import: entry, bytes: bytes.byteLength, gzip: gzipSync(bytes, { level: 9 }).byteLength, budget });
   }

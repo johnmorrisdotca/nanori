@@ -117,7 +117,7 @@ const bump = (dict, kanji, kana, n = 1) => {
 const split = [];
 const pending = [];
 for (const p of people.values()) {
-  const parts = toHira(p.kana).split(/[\s　・=＝]+/).filter(Boolean);
+  const parts = toHira(p.kana).split(/[\s\u3000・=＝]+/).filter(Boolean);
   if (parts.length !== 2 || !parts.every(isHira)) continue;
   const label = p.label.replace(/[・=＝]/g, " ");
   if (!/^[^\s]+(\s[^\s]+)?$/.test(label)) continue;

@@ -27,7 +27,7 @@ export interface FormatOptions {
   honorific?: Honorific;
   /** Only the family name or only the given name with the honorific, as people are usually addressed (佐藤さん). Default "full". */
   part?: "full" | "family" | "given";
-  /** What goes between the two names. Default a space (" "); use "　" for a full-width space or "" for none. */
+  /** What goes between the two names. Default a space (" "); use "\u3000" for a full-width space or "" for none. */
   separator?: string;
 }
 

@@ -1,4 +1,5 @@
 /** The command line: `npx @johnmorrisdotca/nanori --count 5 --gender female --seed x`. */
+/// <reference types="node" />
 import process from "node:process";
 import * as core from "./index.ts";
 import type { Era, GenderOption, Person, Rarity, Region } from "./types.ts";

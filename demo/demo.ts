@@ -197,7 +197,7 @@ $("again").addEventListener("click", () => {
   generate();
 });
 $("copy-all").addEventListener("click", () => void copy(shown.length ? shown.map((p) => `${p.name.kanji}\t${p.name.katakana}\t${p.name.romaji}`).join("\n") : [...$("results").querySelectorAll(".romaji")].map((r) => r.textContent).join("\n")));
-$("csv").addEventListener("click", () => download(`nanori-${state.seed}.csv`, "text/csv;charset=utf-8", `﻿${toCSV(shown)}`));
+$("csv").addEventListener("click", () => download(`nanori-${state.seed}.csv`, "text/csv;charset=utf-8", `\ufeff${toCSV(shown)}`));
 $("json").addEventListener("click", () => download(`nanori-${state.seed}.json`, "application/json", toJSON(shown)));
 $("ways").addEventListener("input", () => {
   const v = ($("ways") as HTMLInputElement).value.trim();

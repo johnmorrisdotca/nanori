@@ -381,7 +381,7 @@ export function createNanori(load: () => DataSources) {
       }
       return fail("could not find different given names for this family");
     };
-    const children = Array.from({ length: kids }, () => unique({ ...options, born: childRange, era: undefined, decade: undefined }, genderFor({ gender: options.gender }, random)));
+    const children = Array.from({ length: kids }, () => { const g = genderFor({ gender: options.gender }, random); return unique({ ...options, born: childRange, era: undefined, decade: undefined }, g === "unisex" ? (random() < 0.5 ? "female" : "male") : g); });
     const firstChild = Math.min(...children.map((c) => c.birthYear), childRange.to);
     const parentRange = { from: firstChild - 38, to: firstChild - 22 };
     const parents = [unique({ ...options, born: parentRange, era: undefined, decade: undefined, gender: "male" }, "male"), unique({ ...options, born: parentRange, era: undefined, decade: undefined, gender: "female" }, "female")];
@@ -471,12 +471,12 @@ export function createNanori(load: () => DataSources) {
   // ---------- handling real names ----------
   /** Splits a full name with no space (山田太郎) into family and given name, by the family names the data knows. With the reading too it is surer. */
   function splitName(full: string, reading?: string): { family: string; given: string; familyReading?: string; givenReading?: string; confidence: number } | null {
-    const text = full.replace(/[\s　]+/g, " ").trim();
+    const text = full.replace(/[\s\u3000]+/g, " ").trim();
     if (text.includes(" ")) {
       const [a, ...rest] = text.split(" ");
       return { family: a!, given: rest.join(""), confidence: 1 };
     }
-    const kana = reading ? toHiragana(reading.replace(/[\s　]/g, "")) : null;
+    const kana = reading ? toHiragana(reading.replace(/[\s\u3000]/g, "")) : null;
     const chars = [...text];
     const { surnames: s, given: g } = data();
     const options: Array<{ k: number; score: number; fr?: string; gr?: string }> = [];
@@ -513,8 +513,8 @@ export function createNanori(load: () => DataSources) {
    * from readings the kanji has; "unlikely" otherwise. Name readings are free in Japan, so "unlikely" is a warning, never a rejection.
    */
   function checkReading(written: string, furigana: string, kind?: "family" | "given"): { verdict: "known" | "plausible" | "unlikely"; parts: Array<{ char: string; reading: string }> | null } {
-    const kana = toHiragana(furigana.replace(/[\s　]/g, ""));
-    const text = written.replace(/[\s　]/g, "");
+    const kana = toHiragana(furigana.replace(/[\s\u3000]/g, ""));
+    const text = written.replace(/[\s\u3000]/g, "");
     const { surnames: s, given: g, kanji } = data();
     const pool = kind === "family" ? s : kind === "given" ? g : [...s, ...g];
     const known = pool.find((e) => e.kanji === text && e.kana === kana);
