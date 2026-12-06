@@ -1,0 +1,48 @@
+/* This package's own look, after family.css. */
+:root { --intro-room: 4.5rem; --intro-room-wide: 3rem; }
+/* on a phone the names come first, the choices after them */
+[data-panel="generate"] { grid-template-areas: "controls" "again" "actions" "results"; }
+@media (max-width: 700px) {
+  [data-panel="generate"] { grid-template-areas: "again" "results" "actions" "controls"; }
+}
+.controls { grid-area: controls; }
+.seedrow { grid-area: again; }
+.seedrow .fam-label { min-width: 6.5rem; }
+.actions { grid-area: actions; }
+.results { grid-area: results; }
+.fam-tabs { margin-bottom: 14px; overflow-x: auto; }
+.fam-tabs button { white-space: nowrap; padding: 0 10px; }
+.panel { display: grid; gap: 10px; }
+.panel[hidden] { display: none; }
+.panel h2 { margin: 10px 0 0; font-size: 1rem; }
+.panel > p { margin: 0; color: var(--muted); font-size: .9rem; }
+.controls { display: grid; gap: 8px; }
+.controls .fam-label { min-width: 6.5rem; }
+.controls .fam-row { flex-wrap: wrap; }
+#seed { width: 9rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.note { color: var(--muted); font-size: .85rem; }
+.results { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.results.small { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.card { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 12px; display: grid; gap: 3px; align-content: start; }
+.card .kanji { font-size: 1.7rem; line-height: 1.9; font-weight: 600; }
+.card.small .kanji { font-size: 1.4rem; line-height: 1.4; }
+.card rt { font-size: .5em; font-weight: 400; color: var(--muted); }
+.card .romaji { font-weight: 600; }
+.card .kana, .card .facts, .card .meaning { font-size: .8rem; color: var(--muted); }
+.card .meaning { font-style: italic; }
+.card .case { font-size: .75rem; color: var(--accent); font-weight: 600; }
+.card .copy { justify-self: start; min-height: 36px; margin-top: 4px; }
+.wide { width: 100%; max-width: 28rem; font-size: 1.1rem; }
+.pairs { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
+.pairs dt { color: var(--muted); font-size: .85rem; }
+.pairs dd { margin: 0; font-weight: 600; word-break: break-all; }
+.verdict[data-verdict="known"] { color: var(--good, inherit); font-weight: 600; }
+.verdict[data-verdict="unlikely"] { color: var(--bad); font-weight: 600; }
+.credit { margin-top: 18px; color: var(--muted); font-size: .8rem; }
+@media (max-width: 700px) {
+  .fam-tabs button { font-size: .85rem; padding: 0 6px; }
+  .results { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+  .card { padding: 10px; }
+  .card .kanji { font-size: 1.35rem; }
+}

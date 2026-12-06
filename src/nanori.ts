@@ -76,7 +76,8 @@ export function createNanori(load: () => DataSources) {
         const [kanji, reading, m, f, decades, themes] = line.split("|");
         const male = num(m);
         const female = num(f);
-        return { kind: "given", kanji: kanji!, pieces: reading!.includes(".") ? reading!.split(".") : null, kana: reading!.replace(/\./g, ""), count: male + female, m: male, f: female, decades: list(decades, DECADE_COUNT), regions: [], themes: themeBits(themes) };
+        const byDecade = list(decades, DECADE_COUNT);
+        return { kind: "given", kanji: kanji!, pieces: reading!.includes(".") ? reading!.split(".") : null, kana: reading!.replace(/\./g, ""), count: byDecade.reduce((a, b) => a + b, 0), m: male, f: female, decades: byDecade, regions: [], themes: themeBits(themes) };
       }),
     );
     const kanji = new Map<string, KanjiRow>();
@@ -143,7 +144,7 @@ export function createNanori(load: () => DataSources) {
       count: entry.count,
     };
   }
-  const maleShare = (e: Entry) => (e.count ? e.m / e.count : 0.5);
+  const maleShare = (e: Entry) => (e.m + e.f ? e.m / (e.m + e.f) : 0.5);
   const genderOf = (e: Entry): GivenName["gender"] => (maleShare(e) >= 0.8 ? "male" : maleShare(e) <= 0.2 ? "female" : "unisex");
   const madeGiven = new WeakMap<Entry, GivenName>();
   function givenName(entry: Entry): GivenName {
@@ -297,7 +298,8 @@ export function createNanori(load: () => DataSources) {
     const g = givenName(entry);
     const sex = gender === "unisex" ? (random() < maleShare(entry) ? "male" : "female") : gender;
     const family = namePart(surname);
-    return { family, given: g, gender: sex, name: fullName(family, g), ...birth(entry, gp.from, gp.to, random, todayOf(o)), ...(o.region ? { region: o.region } : {}) };
+    const asked = range(o);
+    return { family, given: g, gender: sex, name: fullName(family, g), ...birth(entry, asked.from, asked.to, random, todayOf(o)), ...(o.region ? { region: o.region } : {}) };
   }
   const genderFor = (o: PersonOptions, random: Random, femaleShare = 0.5): "male" | "female" | "unisex" => {
     const g = o.gender ?? "any";
@@ -385,7 +387,7 @@ export function createNanori(load: () => DataSources) {
   /** Several family names, never the same twice. */
   function surnames(options: PersonOptions & { count?: number } = {}): NamePart[] {
     const random = createRandom(options.seed);
-    return distinct(options.count ?? 10, () => pick(surnamePool(options), random)).map(namePart);
+    return distinct(options.count ?? 10, surnamePool(options), random).map(namePart);
   }
   /** A given name, picked by how common it is for the gender and era asked for. */
   function given(options: PersonOptions = {}): GivenName {
@@ -396,17 +398,16 @@ export function createNanori(load: () => DataSources) {
   function givens(options: PersonOptions & { count?: number } = {}): GivenName[] {
     const random = createRandom(options.seed);
     const p = givenPool(options, options.gender ?? "any");
-    return distinct(options.count ?? 10, () => pick(p, random)).map(givenName);
+    return distinct(options.count ?? 10, p, random).map(givenName);
   }
-  function distinct(count: number, draw: () => Entry): Entry[] {
+  /** `count` different names: drawn by weight, then, when draws keep repeating, the next most common ones not yet drawn. */
+  function distinct(count: number, p: { entries: Entry[]; cumulative: Float64Array }, random: Random): Entry[] {
     if (!Number.isInteger(count) || count < 0) fail(`count must be a whole number, 0 or more; got ${count}`);
-    const out = new Map<string, Entry>();
-    for (let tries = 0; out.size < count && tries < count * 50 + 100; tries++) {
-      const e = draw();
-      out.set(e.kanji + e.kana, e);
-    }
-    if (out.size < count) fail(`only ${out.size} different names fit these options`);
-    return [...out.values()];
+    if (p.entries.length < count) fail(`only ${p.entries.length} different names fit these options`);
+    const out = new Set<Entry>();
+    for (let tries = 0; out.size < count && tries < count * 20 + 50; tries++) out.add(pick(p, random));
+    if (out.size < count) for (const e of [...p.entries].sort((a, b) => b.count - a.count)) if (out.size < count) out.add(e);
+    return [...out];
   }
 
   // ---------- lookups ----------

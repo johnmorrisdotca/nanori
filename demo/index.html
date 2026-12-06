@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="{{lang}}"><head><!--family:head--></head>
+<body><main><!--family:header-->
+<div class="fam-tabs" role="tablist" id="tabs">
+  <button type="button" role="tab" data-tab="generate" aria-selected="true" data-say="tabGenerate"></button>
+  <button type="button" role="tab" data-tab="ways" aria-selected="false" data-say="tabWays"></button>
+  <button type="button" role="tab" data-tab="convert" aria-selected="false" data-say="tabConvert"></button>
+  <button type="button" role="tab" data-tab="hard" aria-selected="false" data-say="tabHard"></button>
+</div>
+
+<section class="panel" data-panel="generate" data-testid="generate">
+  <div class="controls">
+    <div class="fam-row"><span class="fam-label" data-say="kind"></span><span class="fam-seg" id="seg-kind" role="group" aria-label="{{kind}}"></span></div>
+    <div class="fam-row"><span class="fam-label" data-say="gender"></span><span class="fam-seg" id="seg-gender" role="group" aria-label="{{gender}}"></span></div>
+    <div class="fam-row"><span class="fam-label" data-say="era"></span><span class="fam-seg" id="seg-era" role="group" aria-label="{{era}}"></span></div>
+    <div class="fam-row"><span class="fam-label" data-say="rarity"></span><span class="fam-seg" id="seg-rarity" role="group" aria-label="{{rarity}}"></span></div>
+    <div class="fam-row"><span class="fam-label" data-say="count"></span><span class="fam-seg" id="seg-count" role="group" aria-label="{{count}}"></span></div>
+  </div>
+  <div class="fam-row seedrow"><label class="fam-label" for="seed" data-say="seed"></label><input id="seed" class="fam-field" data-mono="true" autocomplete="off" spellcheck="false" title="{{seedTip}}" data-testid="seed"><button type="button" id="again" class="fam-button" data-primary="true" data-say="again" data-testid="again"></button></div>
+  <div class="actions"><button type="button" id="copy-all" class="fam-button" data-say="copyAll"></button><button type="button" id="csv" class="fam-button" data-say="csv"></button><button type="button" id="json" class="fam-button" data-say="json"></button><span id="copied" class="note" aria-live="polite"></span></div>
+  <div id="results" class="results" data-testid="results" aria-live="polite"></div>
+</section>
+
+<section class="panel" data-panel="ways" hidden>
+  <p data-say="waysIntro"></p>
+  <input id="ways" class="fam-field wide" autocomplete="off" spellcheck="false" placeholder="{{waysPlaceholder}}" aria-label="{{tabWays}}" data-testid="ways">
+  <div id="ways-out" class="results small" data-testid="ways-out"></div>
+  <p data-say="readingsIntro"></p>
+  <input id="readings" class="fam-field wide" autocomplete="off" spellcheck="false" placeholder="{{readingsPlaceholder}}" aria-label="{{readingsPlaceholder}}">
+  <div id="readings-out" class="results small"></div>
+</section>
+
+<section class="panel" data-panel="convert" hidden>
+  <p data-say="convertIntro"></p>
+  <input id="convert" class="fam-field wide" autocomplete="off" spellcheck="false" placeholder="{{convertPlaceholder}}" aria-label="{{tabConvert}}" data-testid="convert">
+  <dl id="convert-out" class="pairs"></dl>
+  <h2 data-say="split"></h2>
+  <input id="split" class="fam-field wide" autocomplete="off" spellcheck="false" placeholder="{{splitPlaceholder}}" aria-label="{{split}}">
+  <dl id="split-out" class="pairs"></dl>
+  <h2 data-say="check"></h2>
+  <div class="fam-row"><input id="check-name" class="fam-field" placeholder="翔太" aria-label="{{checkName}}"><input id="check-kana" class="fam-field" placeholder="しょうた" aria-label="{{checkKana}}"></div>
+  <p id="check-out" class="verdict" aria-live="polite"></p>
+</section>
+
+<section class="panel" data-panel="hard" hidden>
+  <p data-say="hardIntro"></p>
+  <div id="hard-out" class="results small" data-testid="hard-out"></div>
+</section>
+<p class="credit" data-say="credit"></p>
+<!--family:footer--></main><!--family:scripts--></body></html>

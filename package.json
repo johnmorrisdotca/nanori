@@ -90,7 +90,7 @@
     "data": "node scripts/build-data.mjs",
     "sources": "node scripts/fetch-sources.mjs",
     "site": "pnpm build && node scripts/site.ts",
-    "dev": "pnpm site && node scripts/dev.ts",
+    "dev": "pnpm site && node scripts/dev.ts 8950",
     "test:demo": "pnpm site && playwright test",
     "screenshots": "pnpm site && node scripts/screenshots.ts",
     "family:readme": "node scripts/family-readme.mjs",

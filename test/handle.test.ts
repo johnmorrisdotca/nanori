@@ -1,0 +1,68 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { checkGivenName, checkReading, edgeCases, formatName, person, readingsOf, ruby, sameName, splitName, toCSV, toSQL, toStandardForms, waysToWrite, generateFullNames, generateSurnames, getStats, fakerPerson } from "../src/index.ts";
+
+test("split a full name with no space", () => {
+  assert.deepEqual(splitName("山田太郎"), { family: "山田", given: "太郎", familyReading: "やまだ", givenReading: "たろう", confidence: splitName("山田太郎")!.confidence });
+  assert.equal(splitName("佐藤 健")!.confidence, 1);
+  assert.equal(splitName("佐々木健一", "ささきけんいち")!.family, "佐々木");
+});
+
+test("ways to write a reading, and readings of a written name", () => {
+  const kiyoshi = waysToWrite("Kiyoshi");
+  assert.ok(kiyoshi.length >= 3 && kiyoshi.some((s) => s.kanji === "清"));
+  assert.deepEqual(waysToWrite("きよし").map((s) => s.kanji), kiyoshi.map((s) => s.kanji));
+  assert.equal(waysToWrite("Satoh", { kind: "family" })[0]!.kanji, "佐藤");
+  assert.equal(readingsOf("林", { kind: "family" })[0]!.hiragana, "はやし");
+});
+
+test("furigana checks: known, plausible, unlikely", () => {
+  assert.equal(checkReading("佐藤", "サトウ").verdict, "known");
+  assert.equal(checkReading("佐藤", "さとう", "family").parts?.map((p) => p.reading).join("|"), "さ|とう");
+  assert.equal(checkReading("佐藤", "たなか").verdict, "unlikely");
+});
+
+test("the law on given-name characters", () => {
+  assert.equal(checkGivenName("翔太").ok, true);
+  assert.equal(checkGivenName("さくら").ok, true);
+  assert.deepEqual(checkGivenName("髙子").problems.map((p) => p.char), ["髙"]);
+});
+
+test("old forms of kanji", () => {
+  assert.equal(toStandardForms("髙橋"), "高橋");
+  assert.ok(sameName("髙橋", "高橋") && sameName("山﨑", "山崎") && !sameName("高橋", "高田"));
+});
+
+test("edge cases are real names and cover the hard kinds", () => {
+  const cases = edgeCases();
+  assert.ok(cases.length >= 12, String(cases.length));
+  assert.ok(cases.some((c) => c.name.kanji.includes("々")));
+  assert.ok(cases.some((c) => c.name.romaji.includes("'")));
+});
+
+test("formatting: order, scripts, honorifics, ruby, CSV and SQL", () => {
+  const p = person({ seed: "fmt", today: "2026-12-06" });
+  assert.equal(formatName(p), `${p.family.kanji} ${p.given.kanji}`);
+  assert.equal(formatName(p, { script: "romaji" }), `${p.given.romaji} ${p.family.romaji}`);
+  assert.equal(formatName(p, { part: "family", honorific: "san" }), `${p.family.kanji}さん`);
+  assert.equal(formatName(p, { script: "ascii", part: "family", honorific: "sensei" }), `${p.family.ascii}-sensei`);
+  assert.match(ruby(p.family), /^<ruby>.*<rt>.*<\/rt>.*<\/ruby>$/);
+  assert.match(toCSV([p]), /^family_kanji,given_kanji,/);
+  assert.equal(toCSV([p]).split("\r\n").length, 3);
+  assert.match(toSQL([p], { table: "users" }), /^INSERT INTO users \(/);
+  assert.throws(() => toSQL([p], { table: "x; drop" }), /plain SQL name/);
+  assert.equal(toSQL([{ ...p, family: { ...p.family, kanji: "O'Neil" } }]).includes("'O''Neil'"), true);
+});
+
+test("the old package's API still works, without its cap of ten", () => {
+  assert.equal(generateSurnames({ count: 25, seed: 1 }).length, 25);
+  const full = generateFullNames({ count: 3, gender: "female", seed: 2 });
+  assert.ok(full.every((n) => n.gender === "female" && n.kanji.includes(" ") && typeof n.meaning === "string"));
+  assert.ok(getStats().surnames > 1000);
+});
+
+test("a faker-style person", () => {
+  const f = fakerPerson({ seed: 1, script: "romaji" });
+  assert.match(f.fullName(), /^[A-Z][^ ]+ [A-Z]/);
+  assert.match(fakerPerson({ seed: 1 }).lastName(), /^[\p{Script=Han}々ヶノ]+$/u);
+});
