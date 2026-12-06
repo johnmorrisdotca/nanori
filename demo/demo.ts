@@ -76,7 +76,7 @@ function personCard(p: Person, role?: string): HTMLElement {
     nameHtml(p),
     el("span", { className: "romaji" }, p.name.romaji),
     el("span", { className: "kana", lang: "ja" }, p.name.katakana),
-    el("span", { className: "facts" }, `${role ? `${role} · ` : ""}${genderWord(p.gender)} · ${say.born} ${p.birthYear} · ${say.age} ${p.age}`),
+    el("span", { className: "facts" }, `${role ? `${role} · ` : ""}${genderWord(p.gender)} · ${say.born.replace("{year}", String(p.birthYear))} · ${say.age.replace("{age}", String(p.age))}`),
     el("span", { className: "meaning" }, meanings(p.family) + (meanings(p.given) ? ` / ${meanings(p.given)}` : "")),
     button,
   );
