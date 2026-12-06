@@ -13,3 +13,7 @@ test("the check is kazoku-ui's, byte for byte", () => {
   assert.equal(standard.STANDARD_VERSION, RECORDED.version);
   assert.equal(createHash("sha256").update(readFileSync("scripts/check-standard.mjs")).digest("hex"), RECORDED.sha256);
 });
+
+test("the package has every item of the list", () => {
+  assert.deepEqual(standard.standardProblems("."), []);
+});

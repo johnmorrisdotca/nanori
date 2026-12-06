@@ -2,7 +2,7 @@
 
 **Nanori** is a Japanese name generator for test data, seed data and fiction: it makes realistic Japanese people from real family and given names, picked as often as real people carry them, with kanji, hiragana, katakana furigana, Hepburn romaji, gender, era and birth date, and it gives apps the helpers they need for real Japanese names (split a full name, convert kana and romaji, sort by reading, check furigana and name kanji). The name has two meanings: 名乗り (nanori) is "giving one's name", and nanori are also the kanji readings used only in names.
 
-Not on npm yet: the name and the first publish wait for the owner's yes.
+Try it in the browser: [johnmorrisdotca.github.io/nanori](https://johnmorrisdotca.github.io/nanori/). Not on npm yet: the name and the first publish wait for the owner's yes.
 
 ## In 30 seconds
 
@@ -14,9 +14,9 @@ npx @johnmorrisdotca/nanori --count 5 --seed demo
 import { person, people, toCSV } from "@johnmorrisdotca/nanori";
 
 const p = person({ seed: "demo", today: "2026-12-07" });
-p.name.kanji;    // "志村 貴子"
-p.name.katakana; // "シムラ タカコ"
-p.name.romaji;   // "Shimura Takako"
+p.name.kanji;    // "永野 貴子"
+p.name.katakana; // "ナガノ タカコ"
+p.name.romaji;   // "Nagano Takako"
 p.birthYear;     // 1974, a year people named 貴子 were born in
 
 const rows = people({ count: 500, seed: "fixtures" }); // the same 500 people on every machine
@@ -82,6 +82,192 @@ npm install @johnmorrisdotca/nanori
 
 The main import holds the most common names and stays small; import `@johnmorrisdotca/nanori/full` for every name, and `@johnmorrisdotca/nanori/jmnedict` for dictionary look-ups. `/kana` and `/romaji` hold the converters alone.
 
+### In a page, from a CDN
+
+A plain page needs no build step: import the module from jsDelivr (or unpkg) and write the names.
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nanori from jsDelivr</title>
+  </head>
+  <body>
+    <ul id="people" lang="ja"></ul>
+    <script type="module">
+      import { people } from "https://cdn.jsdelivr.net/npm/@johnmorrisdotca/nanori/dist/index.js";
+
+      const items = people({ count: 5, seed: "demo", today: "2026-12-07" }).map((one) =>
+        Object.assign(document.createElement("li"), { textContent: `${one.name.kanji} ${one.name.romaji}` }),
+      );
+      document.querySelector("#people").replaceChildren(...items);
+    </script>
+  </body>
+</html>
+```
+
+`/kana` and `/romaji` are small files of their own, so a page that only converts kana loads a few kilobytes: `https://unpkg.com/@johnmorrisdotca/nanori/dist/kana.js` and `.../romaji.js`.
+
+### With a bundler: Vite and webpack
+
+Import it like any package; the bundler keeps only what the page uses. With Vite:
+
+```ts
+import { people } from "@johnmorrisdotca/nanori";
+
+const items = people({ count: 5, seed: "demo", today: "2026-12-07" }).map((one) =>
+  Object.assign(document.createElement("li"), { textContent: `${one.name.kanji} ${one.name.romaji}` }),
+);
+document.querySelector("#people")!.replaceChildren(...items);
+```
+
+webpack takes the same import (see [docs/guides/bundlers.md](docs/guides/bundlers.md) for its config).
+
+### React, Vue, Svelte and Angular
+
+The names come back at once, with no `await`, so a component computes them in one line. React:
+
+```tsx
+import { people } from "@johnmorrisdotca/nanori";
+import { useMemo } from "react";
+
+export function PeopleList({ seed }: { seed: string }) {
+  const rows = useMemo(() => people({ count: 5, seed, today: "2026-12-07" }), [seed]);
+  return (
+    <ul id="people" lang="ja">
+      {rows.map((one) => (
+        <li key={one.name.kanji + one.name.hiragana}>
+          {one.name.kanji} {one.name.romaji}
+        </li>
+      ))}
+    </ul>
+  );
+}
+```
+
+Vue:
+
+```vue
+<script setup lang="ts">
+import { people } from "@johnmorrisdotca/nanori";
+import { computed } from "vue";
+
+const props = defineProps<{ seed: string }>();
+const rows = computed(() => people({ count: 5, seed: props.seed, today: "2026-12-07" }));
+</script>
+
+<template>
+  <ul id="people" lang="ja">
+    <li v-for="one in rows" :key="one.name.kanji + one.name.hiragana">{{ one.name.kanji }} {{ one.name.romaji }}</li>
+  </ul>
+</template>
+```
+
+Svelte:
+
+```svelte
+<script lang="ts">
+import { people } from "@johnmorrisdotca/nanori";
+
+let { seed }: { seed: string } = $props();
+const rows = $derived(people({ count: 5, seed, today: "2026-12-07" }));
+</script>
+
+<ul id="people" lang="ja">
+  {#each rows as one (one.name.kanji + one.name.hiragana)}
+    <li>{one.name.kanji} {one.name.romaji}</li>
+  {/each}
+</ul>
+```
+
+Angular:
+
+```ts
+import { Component, Input, type OnChanges, signal } from "@angular/core";
+import { type Person, people } from "@johnmorrisdotca/nanori";
+
+@Component({
+  selector: "app-people-list",
+  standalone: true,
+  template: `
+    <ul id="people" lang="ja">
+      @for (one of rows(); track one.name.kanji + one.name.hiragana) {
+        <li>{{ one.name.kanji }} {{ one.name.romaji }}</li>
+      }
+    </ul>
+  `,
+})
+export class PeopleListComponent implements OnChanges {
+  @Input() seed = "demo";
+  readonly rows = signal<readonly Person[]>(this.make());
+
+  ngOnChanges(): void {
+    this.rows.set(this.make());
+  }
+
+  private make(): Person[] {
+    return people({ count: 5, seed: this.seed, today: "2026-12-07" });
+  }
+}
+```
+
+All four are in [docs/guides/frameworks.md](docs/guides/frameworks.md), with server rendering for React.
+
+### In an iframe
+
+A site that cannot run script puts the embed page in an `<iframe>`; its address says which people to draw (`count`, `era`, `gender`, `kind`, `seed`, `lang`, `theme`).
+
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Nanori in an iframe</title>
+  </head>
+  <body>
+    <iframe
+      src="https://johnmorrisdotca.github.io/nanori/embed.html?count=3&era=showa&gender=female&seed=guide&lang=en"
+      title="Three women of the Showa era"
+      width="360"
+      height="420"
+      loading="lazy"
+      style="border: 0"
+    ></iframe>
+  </body>
+</html>
+```
+
+The demo's "Put it in your page" tab writes this, and the code for every way above, for the names you choose.
+
+### TypeScript and Node
+
+The types ship with the package (`Person`, `PersonOptions`, `Era` and the rest), and a wrong option is a compile error:
+
+```ts
+import { checkGivenName, type Era, type Person, type PersonOptions, people } from "@johnmorrisdotca/nanori";
+
+const era: Era = "showa";
+const options: PersonOptions = { seed: "typed", era, gender: "female", today: "2026-12-07" };
+const first: Person | undefined = people({ count: 3, ...options })[0];
+console.log(first?.name.kanji, first?.birthYear, checkGivenName("翔太").ok);
+
+export function refused(): void {
+  // @ts-expect-error "heian" is not an era
+  void people({ era: "heian" });
+}
+```
+
+On Node 22 and later the same import runs as it is, and `require` works too.
+
+```js
+import { people } from "@johnmorrisdotca/nanori";
+
+for (const one of people({ count: 3, seed: "demo", today: "2026-12-07" })) console.log(one.name.kanji, one.name.romaji);
+```
+
 ## Examples
 
 People for a test database:
@@ -109,7 +295,7 @@ import { fakerPerson } from "@johnmorrisdotca/nanori";
 
 const fake = fakerPerson({ seed: 42 });
 fake.lastName();                  // "小林"
-fake.firstName("female");         // "沙羅"
+fake.firstName("female");         // "智恵"
 fake.fullName({ sex: "male" });   // "上田 哲也"
 ```
 
@@ -151,7 +337,7 @@ import { formatName, ruby, person } from "@johnmorrisdotca/nanori";
 
 const p = person({ seed: 1, today: "2026-12-07" });
 formatName(p, { part: "family", honorific: "san" }); // "前田さん"
-formatName(p, { script: "romaji" });                  // "Mamoru Maeda" (Western order for romaji)
+formatName(p, { script: "romaji" });                  // "Kunihiko Maeda" (Western order for romaji)
 ruby(p.family);                                       // "<ruby>前<rt>まえ</rt>田<rt>だ</rt></ruby>"
 ```
 
@@ -316,6 +502,8 @@ pnpm install
 pnpm check          # lint, types, tests, build, the packed package, size budgets
 pnpm dev            # the demo on http://127.0.0.1:8950/
 pnpm test:demo      # the demo in a browser, on port 8951
+pnpm test:usage     # every example in examples/, built or opened as npm packs the package
+pnpm docs:check     # every example in the docs, type-checked and run
 pnpm sources && pnpm data   # download the sources again and rebuild the data
 ```
 
