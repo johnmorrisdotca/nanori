@@ -1,68 +1,75 @@
 {
   "built": "2026-12-06",
   "people": {
-    "inWikidataFiles": 164228,
-    "split": 156923,
-    "penNames": 1348,
-    "used": 152094
+    "inWikidataFiles": 164152,
+    "split": 156869,
+    "penNames": 1340,
+    "artNamesNotCounted": 668,
+    "used": 152024
+  },
+  "famous": {
+    "livingNotable": 8402,
+    "core": 3668,
+    "more": 2641
   },
   "surnames": {
-    "all": 18990,
-    "kept": 9240,
+    "all": 18981,
+    "kept": 9234,
     "core": 2000,
-    "coreShareOfPeople": 0.8125,
-    "keptPeople": 142344,
-    "aligned": 9103
+    "coreShareOfPeople": 0.8126,
+    "keptPeople": 142277,
+    "aligned": 9097
   },
   "given": {
+    "sexSlips": 40,
     "withItemSex": 3456,
-    "all": 43238,
-    "kept": 14625,
-    "core": 3024,
-    "aligned": 14033,
-    "readings": 3913,
-    "male": 11070,
-    "female": 3349
+    "all": 42859,
+    "kept": 14553,
+    "core": 3023,
+    "aligned": 13963,
+    "readings": 3880,
+    "male": 11023,
+    "female": 3353
   },
   "decades": {
-    "1860": 325,
-    "1870": 1701,
-    "1880": 2576,
-    "1890": 3507,
-    "1900": 4929,
-    "1910": 4940,
-    "1920": 7099,
-    "1930": 9589,
-    "1940": 12758,
-    "1950": 14028,
-    "1960": 14716,
-    "1970": 15392,
-    "1980": 16732,
-    "1990": 12305,
-    "2000": 2601,
+    "1860": 319,
+    "1870": 1673,
+    "1880": 2517,
+    "1890": 3413,
+    "1900": 4789,
+    "1910": 4907,
+    "1920": 7090,
+    "1930": 9578,
+    "1940": 12747,
+    "1950": 14022,
+    "1960": 14710,
+    "1970": 15376,
+    "1980": 16725,
+    "1990": 12302,
+    "2000": 2599,
     "2010": 37,
     "2020": 1
   },
   "regions": [
     [
       "hokkaido",
-      4225
+      4223
     ],
     [
       "tohoku",
-      5990
+      5984
     ],
     [
       "kanto",
-      37368
+      37344
     ],
     [
       "chubu",
-      11200
+      11197
     ],
     [
       "kansai",
-      16820
+      16815
     ],
     [
       "chugoku",
@@ -70,11 +77,11 @@
     ],
     [
       "shikoku",
-      2512
+      2511
     ],
     [
       "kyushu",
-      8738
+      8735
     ],
     [
       "okinawa",
@@ -82,13 +89,13 @@
     ]
   ],
   "kanji": {
-    "inNames": 1826,
-    "table": 3189,
+    "inNames": 1821,
+    "table": 3187,
     "core": 864,
     "joyo": 2140,
     "jinmeiyo": 864,
     "variants": 35,
-    "withNameReadings": 1717
+    "withNameReadings": 1713
   },
   "jmnedict": {
     "created": "2026-12-06",
@@ -96,22 +103,28 @@
     "readings": 102300
   },
   "bytes": {
-    "surnames-core": 52729,
-    "surnames-more": 145258,
-    "given-core": 111078,
-    "given-more": 344356,
-    "kanji-core": 43604,
-    "kanji-all": 170038,
-    "jmnedict": 1783984
+    "surnames-core": 52732,
+    "surnames-more": 145127,
+    "given-core": 110973,
+    "given-more": 342529,
+    "famous-core": 7404,
+    "famous-more": 5576,
+    "kanji-core": 43582,
+    "kanji-all": 169899,
+    "jmnedict": 1805584
   },
   "sources": {
     "retrieved": "2026-12-06",
     "sha256": {
       "JMnedict.xml.gz": "ceeddb3f746e51390a64dc5ae6224b7491db97e25b9b4d7a49d10ed17dda98ed",
       "Unihan.zip": "4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e",
+      "edrdg-jmnedict-doc.html": "d1b2c11db31460c7c245d16489a02182fa49c20671e0be62138d6d8ff7703516",
+      "edrdg-licence.html": "52f60ea9ca68170a2f0663d7dba381ebf1bd57c17a3347dfe21153865c156692",
+      "wikidata-art-names.tsv": "ef577c5dd09dbca4ee5cf804afb44faf1a9ba8b90525009772e780a99b99fcb3",
       "wikidata-birth-names.tsv": "2237ad73d52c0c70632f1a0f98cc5de02b32a915af95ad649d967c442c7c0ce4",
       "wikidata-birthplace-prefecture.tsv": "6bf8e4f6cd1d4cb3e9fbec9b9fcbdde271a5162a9f36f4d4becffaaf8ae6497f",
       "wikidata-given-name-items.tsv": "138d0cedc6ea8239d2cc0f944f8b588806b26a91f0ad5cf43ed5915c4f7eaa21",
+      "wikidata-living-notable.tsv": "9016440f8ff7a866cd15b396d1134c9e9564a0f70e8b79a56b74973af254dbe9",
       "wikidata-people-1868-1890.tsv": "57b114a402d09e755cf3bce4dba8c14b5beb31993b584e29e852135fe9bb66f2",
       "wikidata-people-1890-1910.tsv": "630d74734ba8ca56a126b58a4469581d6d2c40b5e5e0787726082ec5b5744692",
       "wikidata-people-1910-1915.tsv": "06bba4b2fca33f3cc64c4cc12e35bfa82fa57d369949fcec0b37bd1c7376eeec",
@@ -212,7 +225,16 @@
       "wikidata-people-2025-2026.tsv": "79b33ce767f940b3aa41f8e14cb9bf3417dd2a1b72b2ee369e6ec43118908712",
       "wikidata-people-2026-2027.tsv": "79b33ce767f940b3aa41f8e14cb9bf3417dd2a1b72b2ee369e6ec43118908712",
       "wikidata-prefectures.tsv": "92db3801512d36f37b87ae3d436e52d456e657935597d797dec94d757554780c",
-      "wikidata-stage-names.tsv": "7e0b50b33dd42af0eebd16d9697c99c409b8a8706ba6070cb617b97bb4ea0efc"
+      "wikidata-stage-names.tsv": "fc596d263b547db4b51e41a3f24aedddb49f43f3ea9c0fd859bd8c9ad1ccbc89"
+    },
+    "added": {
+      "2026-12-07": [
+        "wikidata-stage-names.tsv (three more occupations)",
+        "wikidata-art-names.tsv",
+        "wikidata-living-notable.tsv",
+        "edrdg-licence.html",
+        "edrdg-jmnedict-doc.html"
+      ]
     }
   }
 }

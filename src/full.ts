@@ -2,6 +2,8 @@
  * Every name the sources give, with the same API as the main entry: all the family and given names real people carry at least twice,
  * and every jōyō and jinmeiyō kanji with its readings. Larger; import it when completeness matters more than size.
  */
+import famousCore from "./data/famous-core.ts";
+import famousMore from "./data/famous-more.ts";
 import givenCore from "./data/given-core.ts";
 import givenMore from "./data/given-more.ts";
 import kanjiAll from "./data/kanji-all.ts";
@@ -11,7 +13,7 @@ import { makeApi } from "./api.ts";
 import { createNanori } from "./nanori.ts";
 import type { FamilyOptions, GenderOption, PeopleOptions, PersonOptions } from "./types.ts";
 
-const full = createNanori(() => ({ surnames: [surnamesCore, surnamesMore], given: [givenCore, givenMore], kanji: [kanjiAll] }));
+const full = createNanori(() => ({ surnames: [surnamesCore, surnamesMore], given: [givenCore, givenMore], kanji: [kanjiAll], famous: [famousCore, famousMore] }));
 const api = makeApi(full);
 
 /**

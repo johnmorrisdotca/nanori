@@ -26,10 +26,10 @@
     "people": 500,
     "offEra": 36,
     "wrongGender": 0,
-    "thinGender": 2,
+    "thinGender": 0,
     "reiwaVariety": {
-      "male": 136,
-      "female": 156
+      "male": 144,
+      "female": 160
     },
     "byGroup": {
       "meiji": {
@@ -60,7 +60,7 @@
         "people": 80,
         "offEra": 30,
         "wrongGender": 0,
-        "thinGender": 2
+        "thinGender": 0
       },
       "default": {
         "people": 100,

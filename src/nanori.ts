@@ -1,15 +1,17 @@
 /** The generator and the lookups over one set of data (the small core, or the full set). */
 import { DECADE_PEOPLE, FIRST_DECADE, JINMEIYO, JOYO, PEOPLE, THEME_KEYS, VARIANTS } from "./data/lists.ts";
-import { isKana, isKanjiChar, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
+import { isKana, isKanjiChar, normalizeWidth, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
 import { createRandom, pickWeighted, type Random } from "./random.ts";
 import { capitalize, fromRomaji, romajiKey, toRomaji } from "./romaji.ts";
-import type { Era, Family, FamilyOptions, FullName, GenderOption, GivenName, KanjiList, KanjiPart, NamePart, PeopleOptions, Person, PersonOptions, PickOptions, Region, Spelling, Stats, Theme } from "./types.ts";
+import type { Era, Family, SplitResult, FamilyOptions, FullName, GenderOption, GivenName, KanjiList, KanjiPart, NamePart, PeopleOptions, Person, PersonOptions, PickOptions, Region, Spelling, Stats, Theme } from "./types.ts";
 
 /** The text tables a data set is made of (see scripts/build-data.mjs for their lines). */
 export interface DataSources {
   surnames: string[];
   given: string[];
   kanji: string[];
+  /** The hashes of the written full names of famous living people (see nameHash), packed as scripts/build-data.mjs writes them. */
+  famous?: string[];
 }
 
 interface Entry {
@@ -49,22 +51,24 @@ interface KanjiRow {
  */
 export const REGIONS: readonly Region[] = ["hokkaido", "tohoku", "kanto", "chubu", "kansai", "chugoku", "shikoku", "kyushu", "okinawa"];
 /**
- * The years of each era that `era` takes: the first year (inclusive) and the last year (exclusive) of Meiji, Taishō, Shōwa, Heisei and Reiwa.
+ * The days of each era that `era` takes, as the government lists them: the first day and the last day, both inclusive, as YYYY-MM-DD.
+ * An emperor's last day is also his successor's first (1912-07-30, 1926-12-25), so those two days belong to both eras. Reiwa is open:
+ * its `to` is null, and it runs through `today`.
  *
  * @example
  * ```ts
  * import { ERAS } from "@johnmorrisdotca/nanori";
  *
- * console.log(ERAS.showa, ERAS.heisei);
+ * console.log(ERAS.showa, ERAS.reiwa);
  * ```
  */
-export const ERAS: Readonly<Record<Era, { from: number; to: number }>> = {
-  meiji: { from: 1868, to: 1912 },
-  taisho: { from: 1912, to: 1926 },
-  showa: { from: 1926, to: 1989 },
-  heisei: { from: 1989, to: 2019 },
-  reiwa: { from: 2019, to: 2026 },
-};
+export const ERAS: Readonly<Record<Era, { readonly from: string; readonly to: string | null }>> = Object.freeze({
+  meiji: Object.freeze({ from: "1868-10-23", to: "1912-07-30" }),
+  taisho: Object.freeze({ from: "1912-07-30", to: "1926-12-25" }),
+  showa: Object.freeze({ from: "1926-12-25", to: "1989-01-07" }),
+  heisei: Object.freeze({ from: "1989-01-08", to: "2019-04-30" }),
+  reiwa: Object.freeze({ from: "2019-05-01", to: null }),
+});
 const DEFAULT_BORN = { from: 1950, to: 2007 };
 const DECADE_COUNT = 17;
 const LAST_YEAR = FIRST_DECADE + DECADE_COUNT * 10 - 1;
@@ -87,13 +91,41 @@ function freeze<T extends NamePart>(part: T): T {
   return Object.freeze(part);
 }
 
+const VARIANT_OF = new Map<string, string>();
+for (let i = 0, chars = [...VARIANTS]; i + 1 < chars.length; i += 2) VARIANT_OF.set(chars[i]!, chars[i + 1]!);
+/** A written full name as it is compared: no spaces or dots, old kanji forms as the new (髙 as 高), half-width kana as full. */
+export const writtenKey = (name: string): string => [...normalizeWidth(name).replace(/[\s・･.]/g, "")].map((ch) => VARIANT_OF.get(ch) ?? ch).join("");
+/** The top 20 bits of FNV-1a over the UTF-16 code units: how the famous names are stored, so the package holds no list of real people's names. */
+export const nameHash = (key: string): number => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 0x01000193);
+  return h >>> 12;
+};
+const LETTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+/** The sorted hashes back from their gaps: each letter gives 5 bits, and one of the second 32 letters says more follow. */
+function unpackHashes(packed: readonly string[], into: Set<number>): Set<number> {
+  for (const text of packed) {
+    let last = 0;
+    let gap = 0;
+    for (const ch of text) {
+      const d = LETTERS.indexOf(ch);
+      gap = gap * 32 + (d & 31);
+      if (d < 32) {
+        into.add((last += gap));
+        gap = 0;
+      }
+    }
+  }
+  return into;
+}
+
 function fail(message: string): never {
   throw new RangeError(`nanori: ${message}`);
 }
 
 /** Makes the whole API over one data set. Parsing waits for the first call. */
 export function createNanori(load: () => DataSources) {
-  let parsed: { surnames: Entry[]; given: Entry[]; kanji: Map<string, KanjiRow> } | null = null;
+  let parsed: { surnames: Entry[]; given: Entry[]; kanji: Map<string, KanjiRow>; famous: Set<number> } | null = null;
   const data = () => {
     if (parsed) return parsed;
     const src = load();
@@ -128,7 +160,7 @@ export function createNanori(load: () => DataSources) {
           kun: (kun ?? "").split(" ").filter(Boolean),
         });
       }
-    parsed = { surnames, given, kanji };
+    parsed = { surnames, given, kanji, famous: unpackHashes(src.famous ?? [], new Set()) };
     return parsed;
   };
 
@@ -191,19 +223,85 @@ export function createNanori(load: () => DataSources) {
     return g;
   }
 
-  // ---------- pools ----------
-  function range(o: PersonOptions): { from: number; to: number } {
-    if (o.era) return ERAS[o.era] ?? fail(`unknown era "${o.era}"; use meiji, taisho, showa, heisei or reiwa`);
-    if (o.decade !== undefined) {
-      if (!Number.isInteger(o.decade) || o.decade % 10 !== 0) fail(`decade must be a year ending in 0, such as 1950; got ${o.decade}`);
-      return { from: o.decade, to: o.decade + 9 };
-    }
-    if (o.born) {
-      if (!(o.born.from <= o.born.to)) fail("born.from must not be after born.to");
-      return o.born;
-    }
-    return DEFAULT_BORN;
+  // ---------- dates ----------
+  // Days are counted from 1970-01-01 in the proleptic Gregorian calendar; a calendar day is the same on every machine.
+  const DAY = 86_400_000;
+  const dayOf = (y: number, m: number, d: number) => Date.UTC(y, m - 1, d) / DAY;
+  const dateOf = (day: number) => {
+    const t = new Date(day * DAY);
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  };
+  const parseDay = (text: string, what: string) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(text);
+    const day = m ? dayOf(Number(m[1]), Number(m[2]), Number(m[3])) : NaN;
+    const back = Number.isNaN(day) ? null : dateOf(day);
+    if (!m || !back || back.y !== Number(m[1]) || back.m !== Number(m[2]) || back.d !== Number(m[3])) fail(`${what} is not a date in YYYY-MM-DD: ${text}`);
+    return day;
+  };
+  // A Date is read as the calendar day it is in Japan (UTC+9, which has no summer time), so a seed gives the same ages on every machine.
+  function todayOf(o: PersonOptions): number {
+    const t = o.today;
+    if (typeof t === "string") return parseDay(t, "today");
+    const date = t === undefined ? new Date() : t;
+    if (!(date instanceof Date) || Number.isNaN(date.getTime())) fail(`today must be a Date or a YYYY-MM-DD string; got ${String(t)}`);
+    return Math.floor((date.getTime() + 9 * 3_600_000) / DAY);
   }
+  /** The years asked for, as the first and last day (both inclusive, the last no later than today) and their years. */
+  interface Span {
+    fromDay: number;
+    toDay: number;
+    from: number;
+    to: number;
+  }
+  function span(o: PersonOptions, today: number): Span {
+    let fromDay: number;
+    let toDay: number;
+    if (o.era !== undefined) {
+      const era = Object.hasOwn(ERAS, o.era) ? ERAS[o.era] : fail(`unknown era "${String(o.era)}"; use meiji, taisho, showa, heisei or reiwa`);
+      fromDay = parseDay(era.from, "era");
+      toDay = era.to === null ? today : parseDay(era.to, "era");
+    } else if (o.decade !== undefined) {
+      if (!Number.isInteger(o.decade) || o.decade % 10 !== 0) fail(`decade must be a year ending in 0, such as 1950; got ${String(o.decade)}`);
+      fromDay = dayOf(o.decade, 1, 1);
+      toDay = dayOf(o.decade + 9, 12, 31);
+    } else if (o.born !== undefined) {
+      const { from, to } = o.born ?? {};
+      if (!Number.isInteger(from) || !Number.isInteger(to)) fail(`born.from and born.to must be whole years; got ${String(from)} and ${String(to)}`);
+      if (from! > to!) fail("born.from must not be after born.to");
+      fromDay = dayOf(from!, 1, 1);
+      toDay = dayOf(to!, 12, 31);
+    } else {
+      fromDay = dayOf(DEFAULT_BORN.from, 1, 1);
+      toDay = dayOf(DEFAULT_BORN.to, 12, 31);
+    }
+    toDay = Math.min(toDay, today);
+    if (fromDay > toDay) {
+      const t = dateOf(today);
+      fail(`no birth date is possible: the years asked for start after today (${t.y}-${String(t.m).padStart(2, "0")}-${String(t.d).padStart(2, "0")})`);
+    }
+    return { fromDay, toDay, from: dateOf(fromDay).y, to: dateOf(toDay).y };
+  }
+
+  // ---------- options ----------
+  /** Every option is checked before any pool is looked up, so a wrong value fails the same way every time. */
+  function check(o: PersonOptions & { count?: number; femaleShare?: number; unique?: unknown; children?: number }): void {
+    if (o === null || typeof o !== "object") fail("options must be an object");
+    if (o.length !== undefined && !(Number.isInteger(o.length) && o.length >= 1 && o.length <= 5)) fail(`length must be 1 to 5; got ${String(o.length)}`);
+    if (o.themes !== undefined) {
+      if (!Array.isArray(o.themes)) fail("themes must be an array");
+      for (const t of o.themes) if (!(THEME_KEYS as readonly string[]).includes(t)) fail(`unknown theme "${String(t)}"; the themes are ${THEME_KEYS.join(", ")}`);
+    }
+    if (o.rarity !== undefined && !["common", "mixed", "rare"].includes(o.rarity)) fail(`rarity must be common, mixed or rare; got "${String(o.rarity)}"`);
+    if (o.region !== undefined && !REGIONS.includes(o.region)) fail(`unknown region "${String(o.region)}"; use ${REGIONS.join(", ")}`);
+    if (o.gender !== undefined && !["male", "female", "unisex", "any"].includes(o.gender)) fail(`gender must be male, female, unisex or any; got "${String(o.gender)}"`);
+    if (o.widen !== undefined && typeof o.widen !== "boolean") fail(`widen must be true or false; got ${String(o.widen)}`);
+    if (o.avoidFamous !== undefined && typeof o.avoidFamous !== "boolean") fail(`avoidFamous must be true or false; got ${String(o.avoidFamous)}`);
+    if (o.exclude !== undefined && (!Array.isArray(o.exclude) || o.exclude.some((n) => typeof n !== "string"))) fail("exclude must be an array of names");
+    if (o.unique !== undefined && o.unique !== true && o.unique !== false && o.unique !== "written") fail(`unique must be true, false or "written"; got ${String(o.unique)}`);
+    span(o, todayOf(o));
+  }
+
+  // ---------- pools ----------
   const decadeIndex = (year: number) => Math.max(0, Math.min(DECADE_COUNT - 1, Math.floor((year - FIRST_DECADE) / 10)));
   // A name belongs to a decade when two or more of its bearers were born within ten years either side of it and, counted against how many
   // people of the data were born in each decade, at least 15% of its use falls there: a stray bearer (one 貞雄 born in 2000, one 洋子 in
@@ -235,12 +333,7 @@ export function createNanori(load: () => DataSources) {
   }
   const pools = new Map<string, { entries: Entry[]; cumulative: Float64Array }>();
   function filterBasic(entries: Entry[], o: PickOptions): Entry[] {
-    if (o.length !== undefined && !(Number.isInteger(o.length) && o.length >= 1 && o.length <= 5)) fail(`length must be 1 to 5; got ${o.length}`);
-    const wanted = o.themes?.length ? o.themes.reduce((bits, t) => {
-      const i = THEME_KEYS.indexOf(t);
-      if (i < 0) fail(`unknown theme "${t}"; the themes are ${THEME_KEYS.join(", ")}`);
-      return bits | (1 << i);
-    }, 0) : 0;
+    const wanted = o.themes?.length ? o.themes.reduce((bits, t) => bits | (1 << THEME_KEYS.indexOf(t)), 0) : 0;
     return entries.filter((e) => (o.length === undefined || [...e.kanji].length === o.length) && (!wanted || e.themes & wanted));
   }
   function rarityWeights(entries: Entry[], weights: number[], rarity: PickOptions["rarity"] = "common"): number[] {
@@ -279,13 +372,11 @@ export function createNanori(load: () => DataSources) {
   }
   function surnamePool(o: PersonOptions) {
     const r = o.region === undefined ? -1 : REGIONS.indexOf(o.region);
-    if (o.region !== undefined && r < 0) fail(`unknown region "${o.region}"; use ${REGIONS.join(", ")}`);
     const key = `s|${r}|${o.rarity}|${o.length}|${o.themes?.join(",")}`;
     return pool(key, () => filterBasic(data().surnames, o), (e) => (r < 0 ? e.count : e.regions[r]!), o.rarity);
   }
-  function givenPool(o: PersonOptions, gender: GenderOption) {
-    const { from, to } = range(o);
-    if (!["male", "female", "unisex", "any"].includes(gender)) fail(`gender must be male, female, unisex or any; got "${gender}"`);
+  function givenPool(o: PersonOptions, gender: GenderOption, years: Span) {
+    const { from, to } = years;
     // widen the years until there are names: few notable people were born after 2010
     for (let widen = 0; widen <= (o.widen === false ? 0 : 60); widen += 10) {
       const last = widen + 10 > (o.widen === false ? 0 : 60);
@@ -313,41 +404,30 @@ export function createNanori(load: () => DataSources) {
   };
 
   // ---------- people ----------
-  function todayOf(o: PersonOptions): { y: number; m: number; d: number } {
-    const t = o.today === undefined ? new Date() : typeof o.today === "string" ? new Date(`${o.today}T00:00:00Z`) : o.today;
-    if (Number.isNaN(t.getTime())) fail(`today is not a date: ${String(o.today)}`);
-    return typeof o.today === "string" ? { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() } : { y: t.getFullYear(), m: t.getMonth() + 1, d: t.getDate() };
-  }
-  function birth(entry: Entry, from: number, to: number, random: Random, today: { y: number; m: number; d: number }) {
-    const hi = Math.min(to, today.y);
-    const lo = Math.min(from, hi);
-    // the decade by how many of the name's bearers were born in it and how many of its years are in the range, then a day within both
-    const weights: number[] = [];
-    const decades: number[] = [];
+  // The decade by how many of the name's bearers were born in it and how many of its days are in the span, then a day in both, evenly.
+  function birth(entry: Entry, years: Span, random: Random, today: number) {
     const fit = eraFit(entry);
-    for (let d = decadeIndex(lo); d <= decadeIndex(hi); d++) {
-      const start = FIRST_DECADE + d * 10;
-      decades.push(d);
-      weights.push(fit[d]! * (Math.min(hi, start + 9) - Math.max(lo, start) + 1));
+    const days: number[] = [];
+    const starts: number[] = [];
+    const decades: number[] = [];
+    for (let decade = Math.floor(years.from / 10) * 10; decade <= years.to; decade += 10) {
+      const a = Math.max(years.fromDay, dayOf(decade, 1, 1));
+      const b = Math.min(years.toDay, dayOf(decade + 9, 12, 31));
+      starts.push(a);
+      days.push(b - a + 1);
+      decades.push(decadeIndex(decade));
     }
-    // no bearer born in the range (a name taken from the nearest decades): any year in it
-    if (decades.every((d) => !fit[d])) decades.forEach((d, i) => (weights[i] = Math.min(hi, FIRST_DECADE + d * 10 + 9) - Math.max(lo, FIRST_DECADE + d * 10) + 1));
+    let weights = days.map((n, i) => (fit[decades[i]!] ?? 0) * n);
+    // no bearer born in the span (a name taken from the nearest decades): any day in it
+    if (weights.every((w) => !w)) weights = days;
     let run = 0;
     const cumulative = weights.map((w) => (run += w));
-    const decade = FIRST_DECADE + decades[pickWeighted(cumulative, random)]! * 10;
-    const y0 = Math.max(lo, decade);
-    const y1 = Math.min(hi, decade + 9);
-    const year = y0 + Math.floor(random() * (y1 - y0 + 1));
-    const month = 1 + Math.floor(random() * 12);
-    const days = new Date(Date.UTC(year, month, 0)).getUTCDate();
-    let day = 1 + Math.floor(random() * days);
-    let m = month;
-    if (year === today.y && (m > today.m || (m === today.m && day > today.d))) {
-      m = today.m;
-      day = Math.max(1, today.d - 1 - Math.floor(random() * 3)) || 1;
-    }
-    const age = today.y - year - (today.m < m || (today.m === m && today.d < day) ? 1 : 0);
-    return { birthYear: year, birthDate: `${year}-${String(m).padStart(2, "0")}-${String(day).padStart(2, "0")}`, age: Math.max(0, age) };
+    const i = pickWeighted(cumulative, random);
+    const day = starts[i]! + Math.floor(random() * days[i]!);
+    const b = dateOf(day);
+    const t = dateOf(today);
+    const age = t.y - b.y - (t.m < b.m || (t.m === b.m && t.d < b.d) ? 1 : 0);
+    return { birthYear: b.y, birthDate: `${b.y}-${String(b.m).padStart(2, "0")}-${String(b.d).padStart(2, "0")}`, age };
   }
   function fullName(family: NamePart, given: NamePart): FullName {
     return {
@@ -360,64 +440,93 @@ export function createNanori(load: () => DataSources) {
       passport: `${family.passport} ${given.passport}`,
     };
   }
-  function makePerson(o: PersonOptions, random: Random, gender: "male" | "female" | "unisex", familyEntry?: Entry): Person {
-    const surname = familyEntry ?? pick(surnamePool(o), random);
-    const gp = givenPool(o, gender);
-    const entry = pick(gp, random);
+  // A name equal to a famous living person's, or one the caller excludes, is drawn again: the written name is compared, so another reading
+  // of the same characters does not slip through.
+  const keys = new WeakMap<Entry, string>();
+  const keyOf = (e: Entry) => keys.get(e) ?? (keys.set(e, writtenKey(e.kanji)), keys.get(e)!);
+  function blocked(o: PersonOptions, family: Entry, given: Entry, excluded: Set<string> | null): boolean {
+    const key = keyOf(family) + keyOf(given);
+    return (o.avoidFamous !== false && data().famous.has(nameHash(key))) || (excluded !== null && excluded.has(key));
+  }
+  const excludedOf = (o: PersonOptions) => (o.exclude?.length ? new Set(o.exclude.map(writtenKey)) : null);
+  /** The day ages count to and the span of birth dates, worked out once for a batch. */
+  const whenOf = (o: PersonOptions) => {
+    const today = todayOf(o);
+    return { today, years: span(o, today) };
+  };
+  function makePerson(o: PersonOptions, random: Random, gender: "male" | "female" | "unisex", familyEntry?: Entry, excluded = excludedOf(o), when = whenOf(o)): Person {
+    const { today, years } = when;
+    const gp = givenPool(o, gender, years);
+    let surname = familyEntry ?? pick(surnamePool(o), random);
+    let entry = pick(gp, random);
+    for (let tries = 1; blocked(o, surname, entry, excluded); tries++) {
+      if (tries >= 100) fail("every name drawn is a famous person's or an excluded one; ask for other options, or set avoidFamous: false");
+      if (!familyEntry && tries % 4 === 0) surname = pick(surnamePool(o), random);
+      entry = pick(gp, random);
+    }
     const g = givenName(entry);
     const sex = gender === "unisex" ? (random() < maleShare(entry) ? "male" : "female") : gender;
     const family = namePart(surname);
-    const asked = range(o);
-    return { family, given: g, gender: sex, name: fullName(family, g), ...birth(entry, asked.from, asked.to, random, todayOf(o)), ...(o.region ? { region: o.region } : {}) };
+    return { family, given: g, gender: sex, name: fullName(family, g), ...birth(entry, years, random, today), ...(o.region ? { region: o.region } : {}) };
   }
-  const genderFor = (o: PersonOptions, random: Random, femaleShare = 0.5): "male" | "female" | "unisex" => {
+  const genderFor = (o: PersonOptions, random: Random): "male" | "female" | "unisex" => {
     const g = o.gender ?? "any";
-    if (g === "any") return random() < femaleShare ? "female" : "male";
-    if (g !== "male" && g !== "female" && g !== "unisex") fail(`gender must be male, female, unisex or any; got "${g}"`);
-    return g;
+    return g === "any" ? (random() < 0.5 ? "female" : "male") : g;
   };
 
   /** One made-up person: a real family name, a real given name that fits the gender and era, a birth date and an age. */
   function person(options: PersonOptions = {}): Person {
+    check(options);
     const random = createRandom(options.seed);
     return makePerson(options, random, genderFor(options, random));
   }
 
-  /** A seeded stream of people: each call gives the next one. Options given to a call are laid over the stream's. */
-  function personStream(options: PersonOptions = {}): (over?: PersonOptions) => Person {
+  /** A seeded stream of people: each call gives the next one. Options given to a call are laid over the stream's; the seed is the stream's own. */
+  function personStream(options: PersonOptions = {}): (over?: Omit<PersonOptions, "seed">) => Person {
+    check(options);
     const random = createRandom(options.seed);
     return (over = {}) => {
+      if (over !== null && typeof over === "object" && "seed" in over && (over as PersonOptions).seed !== undefined) fail("a stream's seed is set when the stream is made; make another personStream for another seed");
       const o = { ...options, ...over };
+      check(o);
       return makePerson(o, random, genderFor(o, random));
     };
   }
 
-  /** Many made-up people, by default never the same full name twice. Fast for tens of thousands. */
+  /** Many made-up people, by default never the same full name with the same reading twice. Fast for tens of thousands. */
   function people(options: PeopleOptions = {}): Person[] {
+    check(options);
     const count = options.count ?? 10;
-    if (!Number.isInteger(count) || count < 0) fail(`count must be a whole number, 0 or more; got ${count}`);
+    if (!Number.isInteger(count) || count < 0) fail(`count must be a whole number, 0 or more; got ${String(count)}`);
     const share = options.femaleShare ?? 0.5;
-    if (!(share >= 0 && share <= 1)) fail(`femaleShare must be 0 to 1; got ${share}`);
+    if (!(typeof share === "number" && share >= 0 && share <= 1)) fail(`femaleShare must be 0 to 1; got ${String(share)}`);
     const random = createRandom(options.seed);
+    // with gender "any", exactly round(count × femaleShare) women: each person is a woman with the chance the women still to place have
+    // among the places left, so the order is random and the total exact
+    const asked = options.gender ?? "any";
+    let womenLeft = Math.round(count * share);
     const out: Person[] = [];
     const seen = new Set<string>();
     const unique = options.unique ?? true;
-    let women = 0;
+    const keyOf = (p: Person) => (unique === "written" ? writtenKey(p.name.kanji) : `${p.name.kanji}|${p.name.hiragana}`);
+    const excluded = excludedOf(options);
+    const when = whenOf(options);
     for (let i = 0; i < count; i++) {
-      let gender = genderFor(options, random, share);
-      // keep the balance close to the share asked for
-      if ((options.gender ?? "any") === "any") gender = women < Math.round((i + 1) * share) ? "female" : women > Math.round(i * share) ? "male" : gender;
+      let gender: "male" | "female" | "unisex" = asked === "any" ? "male" : asked;
+      if (asked === "any" && random() < womenLeft / (count - i)) {
+        gender = "female";
+        womenLeft--;
+      }
       let p: Person | null = null;
       for (let tries = 0; tries < 200; tries++) {
-        const candidate = makePerson(options, random, gender);
-        if (!unique || !seen.has(candidate.name.kanji + candidate.name.hiragana)) {
+        const candidate = makePerson(options, random, gender, undefined, excluded, when);
+        if (!unique || !seen.has(keyOf(candidate))) {
           p = candidate;
           break;
         }
       }
       if (!p) fail(`could not find ${count} different names with these options; ask for fewer, or set unique: false`);
-      seen.add(p.name.kanji + p.name.hiragana);
-      if (p.gender === "female") women++;
+      seen.add(keyOf(p));
       out.push(p);
     }
     return out;
@@ -425,15 +534,18 @@ export function createNanori(load: () => DataSources) {
 
   /** A family: two parents and their children sharing one family name, with no given name twice and birth years that fit. */
   function family(options: FamilyOptions = {}): Family {
+    check(options);
     const random = createRandom(options.seed);
     const kids = options.children ?? 2;
-    if (!Number.isInteger(kids) || kids < 0 || kids > 12) fail(`children must be 0 to 12; got ${kids}`);
+    if (!Number.isInteger(kids) || kids < 0 || kids > 12) fail(`children must be 0 to 12; got ${String(kids)}`);
     const surname = pick(surnamePool(options), random);
-    const childRange = range(options.era || options.decade !== undefined || options.born ? options : { born: { from: 1985, to: 2020 } });
+    const childOptions: PersonOptions = options.era || options.decade !== undefined || options.born ? options : { ...options, born: { from: 1985, to: 2020 } };
+    const childYears = span(childOptions, todayOf(options));
     const used = new Set<string>();
-    const unique = (o: PersonOptions, gender: "male" | "female") => {
+    const excluded = excludedOf(options);
+    const unique = (o: PersonOptions, gender: "male" | "female" | "unisex") => {
       for (let tries = 0; tries < 100; tries++) {
-        const p = makePerson(o, random, gender, surname);
+        const p = makePerson(o, random, gender, surname, excluded);
         if (!used.has(p.given.kanji) && !used.has(p.given.hiragana)) {
           used.add(p.given.kanji);
           used.add(p.given.hiragana);
@@ -442,31 +554,36 @@ export function createNanori(load: () => DataSources) {
       }
       return fail("could not find different given names for this family");
     };
-    const children = Array.from({ length: kids }, () => { const g = genderFor({ gender: options.gender }, random); return unique({ ...options, born: childRange, era: undefined, decade: undefined }, g === "unisex" ? (random() < 0.5 ? "female" : "male") : g); });
-    const firstChild = Math.min(...children.map((c) => c.birthYear), childRange.to);
-    const parentRange = { from: firstChild - 38, to: firstChild - 22 };
-    const parents = [unique({ ...options, born: parentRange, era: undefined, decade: undefined, gender: "male" }, "male"), unique({ ...options, born: parentRange, era: undefined, decade: undefined, gender: "female" }, "female")];
+    // the children follow `gender` as person() does: "unisex" gives unisex names, "any" a boy or a girl
+    const children = Array.from({ length: kids }, () => unique(childOptions, genderFor({ gender: options.gender }, random)));
+    const firstChild = Math.min(...children.map((c) => c.birthYear), childYears.to);
+    const parentYears = { from: firstChild - 38, to: firstChild - 22 };
+    const parents = [unique({ ...options, born: parentYears, era: undefined, decade: undefined, gender: "male" }, "male"), unique({ ...options, born: parentYears, era: undefined, decade: undefined, gender: "female" }, "female")];
     return { family: parents[0]!.family, parents, children: children.sort((a, b) => a.birthDate.localeCompare(b.birthDate)) };
   }
 
   /** A family name, picked by how common it is. */
   function surname(options: PersonOptions = {}): NamePart {
+    check(options);
     return namePart(pick(surnamePool(options), createRandom(options.seed)));
   }
   /** Several family names, never the same twice. */
   function surnames(options: PersonOptions & { count?: number } = {}): NamePart[] {
+    check(options);
     const random = createRandom(options.seed);
     return distinct(options.count ?? 10, surnamePool(options), random).map(namePart);
   }
   /** A given name, picked by how common it is for the gender and era asked for. */
   function given(options: PersonOptions = {}): GivenName {
+    check(options);
     const random = createRandom(options.seed);
-    return givenName(pick(givenPool(options, options.gender === "any" || !options.gender ? "any" : options.gender), random));
+    return givenName(pick(givenPool(options, options.gender ?? "any", span(options, todayOf(options))), random));
   }
   /** Several given names, never the same twice. */
   function givens(options: PersonOptions & { count?: number } = {}): GivenName[] {
+    check(options);
     const random = createRandom(options.seed);
-    const p = givenPool(options, options.gender ?? "any");
+    const p = givenPool(options, options.gender ?? "any", span(options, todayOf(options)));
     return distinct(options.count ?? 10, p, random).map(givenName);
   }
   /** `count` different names: drawn by weight, then, when draws keep repeating, the next most common ones not yet drawn. */
@@ -482,7 +599,7 @@ export function createNanori(load: () => DataSources) {
   // ---------- lookups ----------
   /** Reading in hiragana for kana or romaji input; null when it is neither. */
   function readingOf(text: string): string | null {
-    const t = text.trim();
+    const t = normalizeWidth(text).trim();
     if (isKana(t.replace(/\s/g, ""))) return toHiragana(t.replace(/\s/g, ""));
     if (/^[a-zA-ZÀ-ſ' -]+$/.test(t)) return fromRomaji(t);
     return null;
@@ -494,7 +611,7 @@ export function createNanori(load: () => DataSources) {
    */
   function waysToWrite(reading: string, options: { kind?: "family" | "given" } = {}): Spelling[] {
     const kana = readingOf(reading);
-    const key = /[a-z]/i.test(reading) ? romajiKey(reading) : null;
+    const key = /[a-z]/i.test(normalizeWidth(reading)) ? romajiKey(normalizeWidth(reading)) : null;
     const { surnames: s, given: g } = data();
     const all = options.kind === "family" ? s : options.kind === "given" ? g : [...s, ...g];
     return all.filter((e) => (kana !== null && e.kana === kana) || (key !== null && romajiKey(toRomaji(e.pieces ?? [e.kana], "ascii")) === key)).sort((a, b) => b.count - a.count).map(spelling);
@@ -503,11 +620,12 @@ export function createNanori(load: () => DataSources) {
   function readingsOf(written: string, options: { kind?: "family" | "given" } = {}): Spelling[] {
     const { surnames: s, given: g } = data();
     const all = options.kind === "family" ? s : options.kind === "given" ? g : [...s, ...g];
-    return all.filter((e) => e.kanji === written.trim()).sort((a, b) => b.count - a.count).map(spelling);
+    const text = normalizeWidth(written).trim();
+    return all.filter((e) => e.kanji === text).sort((a, b) => b.count - a.count).map(spelling);
   }
   /** Names whose kanji, kana, romaji or kanji meanings contain the query, most common first. */
   function search(query: string, options: { kind?: "family" | "given"; gender?: GenderOption; limit?: number } = {}): Array<NamePart | GivenName> {
-    const q = query.trim();
+    const q = normalizeWidth(query).trim();
     if (!q) return [];
     const kana = readingOf(q);
     const key = /[a-z]/i.test(q) ? romajiKey(q) : null;
@@ -530,52 +648,94 @@ export function createNanori(load: () => DataSources) {
   }
 
   // ---------- handling real names ----------
-  /** Splits a full name with no space (山田太郎) into family and given name, by the family names the data knows. With the reading too it is surer. */
-  function splitName(full: string, reading?: string): { family: string; given: string; familyReading?: string; givenReading?: string; confidence: number } | null {
-    const text = full.replace(/[\s\u3000]+/g, " ").trim();
+  const NAME_TEXT = /^[々〆ヶヵノ之ー\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+$/u;
+  /**
+   * Splits a full name with no space (山田太郎) into family and given name, by the family names the data knows. With the reading too it is
+   * surer, and the reading is checked: a reading part is given only when it fits (`reading` says how), never made up. Text that is not
+   * a Japanese name (letters, digits) gives null.
+   */
+  function splitName(full: string, reading?: string): SplitResult | null {
+    const text = normalizeWidth(full).replace(/\s+/g, " ").trim();
+    if (!text || !NAME_TEXT.test(text.replace(/ /g, ""))) return null;
+    const kana = reading === undefined ? null : toHiragana(normalizeWidth(reading).replace(/\s/g, ""));
+    if (kana !== null && !isKana(kana)) return null;
+    const { surnames: s, given: g } = data();
+    // how the reading fits one part: real people write it so, every kanji can take its share, or neither
+    const fits = (written: string, part: string, kind: "family" | "given"): "known" | "plausible" | "mismatch" => {
+      const v = checkReading(written, part, kind).verdict;
+      return v === "known" || v === "plausible" ? v : "mismatch";
+    };
     if (text.includes(" ")) {
       const [a, ...rest] = text.split(" ");
-      return { family: a!, given: rest.join(""), confidence: 1 };
+      const family = a!;
+      const given = rest.join("");
+      if (kana === null) return { family, given, confidence: 1 };
+      return withReading(family, given, kana, 1);
     }
-    const kana = reading ? toHiragana(reading.replace(/[\s\u3000]/g, "")) : null;
+    // the reading, if given, decides where it falls between the two names
+    function withReading(family: string, given: string, kana: string, confidence: number): SplitResult {
+      let best: { fr: string; gr: string; fv: ReturnType<typeof fits>; gv: ReturnType<typeof fits> } | null = null;
+      const rank = (v: ReturnType<typeof fits>) => (v === "known" ? 2 : v === "plausible" ? 1 : 0);
+      for (let cut = 1; cut < kana.length; cut++) {
+        const fr = kana.slice(0, cut);
+        const gr = kana.slice(cut);
+        const fv = fits(family, fr, "family");
+        const gv = fits(given, gr, "given");
+        if (!best || rank(fv) + rank(gv) > rank(best.fv) + rank(best.gv)) best = { fr, gr, fv, gv };
+      }
+      if (!best || best.fv === "mismatch" || best.gv === "mismatch") return { family, given, reading: "mismatch", confidence: Math.min(confidence, 0.5) };
+      const how = best.fv === "known" && best.gv === "known" ? "known" : "plausible";
+      return { family, given, familyReading: best.fr, givenReading: best.gr, reading: how, confidence: how === "known" ? confidence : Math.min(confidence, 0.9) };
+    }
     const chars = [...text];
-    const { surnames: s, given: g } = data();
-    const options: Array<{ k: number; score: number; fr?: string; gr?: string }> = [];
+    const options: Array<{ k: number; score: number }> = [];
     for (let k = 1; k < chars.length; k++) {
       const fam = chars.slice(0, k).join("");
       const giv = chars.slice(k).join("");
-      let famHits = s.filter((e) => e.kanji === fam);
-      let givHits = g.filter((e) => e.kanji === giv);
-      if (kana) {
-        famHits = famHits.filter((e) => kana.startsWith(e.kana));
-        givHits = givHits.filter((e) => famHits.some((f) => f.kana + e.kana === kana) || (famHits.length === 0 && kana.endsWith(e.kana)));
-      }
-      const fc = famHits.reduce((n, e) => n + e.count, 0);
-      const gc = givHits.reduce((n, e) => n + e.count, 0);
+      const fc = s.filter((e) => e.kanji === fam).reduce((n, e) => n + e.count, 0);
+      const gc = g.filter((e) => e.kanji === giv).reduce((n, e) => n + e.count, 0);
       const score = (fc ? Math.log(1 + fc) * 2 : 0) + (gc ? Math.log(1 + gc) : 0);
-      if (score > 0) {
-        const fr = famHits.sort((a, b) => b.count - a.count)[0]?.kana;
-        options.push({ k, score, fr, gr: kana && fr ? kana.slice(fr.length) : givHits.sort((a, b) => b.count - a.count)[0]?.kana });
-      }
+      if (score > 0) options.push({ k, score });
     }
     if (!options.length) {
       if (chars.length < 2) return null;
       const k = chars.length >= 4 ? 2 : 1;
-      return { family: chars.slice(0, k).join(""), given: chars.slice(k).join(""), confidence: 0.2 };
+      const family = chars.slice(0, k).join("");
+      const given = chars.slice(k).join("");
+      return kana === null ? { family, given, confidence: 0.2 } : withReading(family, given, kana, 0.2);
+    }
+    // with a reading, a split the reading fits beats one it does not
+    if (kana !== null) {
+      const tried = options.map((o) => ({ o, r: withReading(chars.slice(0, o.k).join(""), chars.slice(o.k).join(""), kana, 1) }));
+      const fitting = tried.filter((t) => t.r.reading !== "mismatch");
+      const pool = fitting.length ? fitting : tried;
+      pool.sort((a, b) => (a.r.reading === "known" ? 0 : 1) - (b.r.reading === "known" ? 0 : 1) || b.o.score - a.o.score);
+      const best = pool[0]!;
+      const total = pool.reduce((n, t) => n + t.o.score, 0);
+      const share = Math.round((best.o.score / total) * (pool.length === 1 && best.o.score > 3 ? 1 : 0.9) * 100) / 100;
+      return { ...best.r, confidence: Math.min(best.r.confidence, share) };
     }
     options.sort((a, b) => b.score - a.score);
     const best = options[0]!;
     const total = options.reduce((n, o) => n + o.score, 0);
-    return { family: chars.slice(0, best.k).join(""), given: chars.slice(best.k).join(""), ...(best.fr ? { familyReading: best.fr } : {}), ...(best.gr ? { givenReading: best.gr } : {}), confidence: Math.round((best.score / total) * (options.length === 1 && best.score > 3 ? 1 : 0.9) * 100) / 100 };
+    const family = chars.slice(0, best.k).join("");
+    const given = chars.slice(best.k).join("");
+    const top = (list: Entry[], written: string) => list.filter((e) => e.kanji === written).sort((a, b) => b.count - a.count)[0]?.kana;
+    const fr = top(s, family);
+    const gr = top(g, given);
+    return { family, given, ...(fr ? { familyReading: fr } : {}), ...(gr ? { givenReading: gr } : {}), confidence: Math.round((best.score / total) * (options.length === 1 && best.score > 3 ? 1 : 0.9) * 100) / 100 };
   }
 
   /**
    * Does this furigana fit this name? "known" when real people write the name so; "plausible" when every kanji can take its share of the reading
-   * from readings the kanji has; "unlikely" otherwise. Name readings are free in Japan, so "unlikely" is a warning, never a rejection.
+   * from readings the kanji has; "unlikely" otherwise; "invalid" when the furigana is not kana or the name is not written in kanji and kana.
+   * Since 26 May 2025 the family register records a reading, which must be one generally accepted for the name's characters; an unusual
+   * reading can still be registered with proof that it is in use. So "unlikely" is a warning to check with the person, never a legal ruling.
    */
-  function checkReading(written: string, furigana: string, kind?: "family" | "given"): { verdict: "known" | "plausible" | "unlikely"; parts: Array<{ char: string; reading: string }> | null } {
-    const kana = toHiragana(furigana.replace(/[\s\u3000]/g, ""));
-    const text = written.replace(/[\s\u3000]/g, "");
+  function checkReading(written: string, furigana: string, kind?: "family" | "given"): { verdict: "known" | "plausible" | "unlikely" | "invalid"; parts: Array<{ char: string; reading: string }> | null } {
+    const kana = toHiragana(normalizeWidth(furigana).replace(/\s/g, ""));
+    const text = normalizeWidth(written).replace(/\s/g, "");
+    if (!isKana(kana) || !NAME_TEXT.test(text)) return { verdict: "invalid", parts: null };
     const { surnames: s, given: g, kanji } = data();
     const pool = kind === "family" ? s : kind === "given" ? g : [...s, ...g];
     const known = pool.find((e) => e.kanji === text && e.kana === kana);

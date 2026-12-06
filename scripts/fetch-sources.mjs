@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
+import { fetchLiving } from "./fetch-living.mjs";
 
 const day = process.env.NANORI_DAY ?? "2026-12-06";
 const dir = process.env.NANORI_SOURCES ?? join(homedir(), "Projects", "backups", "nanori", `${day}-sources`);
@@ -76,14 +77,22 @@ await save(
   tsv,
 );
 await save("wikidata-prefectures.tsv", sparql(`SELECT ?pref ?iso ?ja ?en WHERE { ?pref wdt:P31 wd:Q50337; wdt:P300 ?iso. ?pref rdfs:label ?ja FILTER(lang(?ja) = "ja") ?pref rdfs:label ?en FILTER(lang(?en) = "en") }`), tsv);
-// people known by a stage or ring name, which are not names a family gives: sumo wrestlers, rakugo performers, kabuki actors, professional wrestlers, haiku poets
-await save("wikidata-stage-names.tsv", sparql(`SELECT DISTINCT ?p WHERE { VALUES ?occ { wd:Q2727289 wd:Q11620676 wd:Q48146261 wd:Q13474373 wd:Q11386386 } ?p wdt:P27 wd:Q17; wdt:P1814 []; wdt:P106 ?occ. }`), tsv);
+// people known by a stage or ring name, which are not names a family gives: sumo wrestlers, rakugo performers, kabuki actors, professional
+// wrestlers, haiku poets, and the traditional arts whose schools give their members names (shamisen players, nihon-buyō dancers, jōruri chanters)
+await save("wikidata-stage-names.tsv", sparql(`SELECT DISTINCT ?p WHERE { VALUES ?occ { wd:Q2727289 wd:Q11620676 wd:Q48146261 wd:Q13474373 wd:Q11386386 wd:Q51844772 wd:Q105581958 wd:Q100951393 } ?p wdt:P27 wd:Q17; wdt:P1814 []; wdt:P106 ?occ. }`), tsv);
+// painters, nihonga painters, ukiyo-e artists, calligraphers and potters: those born before 1912 were mostly known by an art name (号 gō)
+await save("wikidata-art-names.tsv", sparql(`SELECT DISTINCT ?p WHERE { VALUES ?occ { wd:Q1028181 wd:Q16485594 wd:Q33082999 wd:Q3303330 wd:Q3400050 } ?p wdt:P27 wd:Q17; wdt:P1814 []; wdt:P106 ?occ. }`), tsv);
 // people whose label is not the name they were born with: a recorded birth name (P1477) or pseudonym (P742) marks a pen or stage name
 await save("wikidata-birth-names.tsv", sparql(`SELECT DISTINCT ?p ?birth ?pseudonym WHERE { ?p wdt:P27 wd:Q17; wdt:P1814 []. { ?p wdt:P1477 ?birth } UNION { ?p wdt:P742 ?pseudonym } }`), tsv);
 // given-name items (male, female or unisex given name) with their kana: whom a name is given to, for names with few bearers
 await save("wikidata-given-name-items.tsv", sparql(`SELECT ?item ?type ?label ?kana WHERE { VALUES ?type { wd:Q12308941 wd:Q11879590 wd:Q3409032 } ?item wdt:P31 ?type; wdt:P1814 ?kana. OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label) = "ja") } }`), tsv);
+// which of the people are alive, and on how many Wikimedia sites: the full names of the famous ones are the ones generation avoids
+await fetchLiving(dir, new Date(`${day}T00:00:00Z`));
 await save("Unihan.zip", "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip");
 await save("JMnedict.xml.gz", "http://ftp.edrdg.org/pub/Nihongo/JMnedict.xml.gz");
+// the Group's licence and the JMnedict documentation, which the licence asks a software package to carry (copied to LICENSES/EDRDG by the build)
+await save("edrdg-licence.html", "https://www.edrdg.org/edrdg/licence.html");
+await save("edrdg-jmnedict-doc.html", "https://www.edrdg.org/enamdict/enamdict_doc.html");
 
 const sums = {};
 for (const name of (await import("node:fs")).readdirSync(dir).filter((n) => !n.endsWith(".json") && !/\.q\d\d$/.test(n)).sort()) sums[name] = createHash("sha256").update(readFileSync(join(dir, name))).digest("hex");

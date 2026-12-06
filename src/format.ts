@@ -49,7 +49,7 @@ const HONORIFIC: Record<Honorific, { ja: string; romaji: string }> = {
  * ```
  */
 export interface FormatOptions {
-  /** "japanese" puts the family name first (佐藤 一郎), "western" the given name first (Ichirō Satō). Default: Japanese for Japanese scripts, Western for romaji. */
+  /** "japanese" puts the family name first (佐藤 一郎, SATO ICHIRO), "western" the given name first (Ichirō Satō). Default: family first for Japanese scripts and passport, given first for romaji and ascii. */
   order?: "japanese" | "western";
   /** Which script. Default "kanji". */
   script?: Script;
@@ -62,6 +62,8 @@ export interface FormatOptions {
 }
 
 const isRoman = (script: Script) => script === "romaji" || script === "ascii" || script === "passport";
+// a passport, and `name.passport`, put the family name first
+const givenFirst = (script: Script) => script === "romaji" || script === "ascii";
 
 /**
  * A person's name as text, in the order, script and with the title asked for.
@@ -79,7 +81,7 @@ const isRoman = (script: Script) => script === "romaji" || script === "ascii" ||
  */
 export function formatName(person: Pick<Person, "family" | "given">, options: FormatOptions = {}): string {
   const script = options.script ?? "kanji";
-  const order = options.order ?? (isRoman(script) ? "western" : "japanese");
+  const order = options.order ?? (givenFirst(script) ? "western" : "japanese");
   const family = person.family[script];
   const given = person.given[script];
   const part = options.part ?? "full";
@@ -99,7 +101,7 @@ const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "
  * A name with furigana as HTML ruby: each kanji over its own reading when the split is known, otherwise the whole reading over the whole name. Kana are left bare.
  *
  * @param name A family name, a given name, or a person.
- * @param options `kana` (`"hiragana"` or `"katakana"`) for the readings, and `separator` between the two names of a person.
+ * @param options `kana` (`"hiragana"` or `"katakana"`) for the readings, and `separator` between the two names of a person, as text (it is escaped too).
  * @returns HTML text, escaped, to put inside a page.
  * @example
  * ```ts
@@ -111,7 +113,7 @@ const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "
  * ```
  */
 export function ruby(name: NamePart | Pick<Person, "family" | "given">, options: { kana?: "hiragana" | "katakana"; separator?: string } = {}): string {
-  if ("family" in name) return `${ruby(name.family, options)}${options.separator ?? " "}${ruby(name.given, options)}`;
+  if ("family" in name) return `${ruby(name.family, options)}${escapeHtml(options.separator ?? " ")}${ruby(name.given, options)}`;
   const kata = options.kana === "katakana";
   const conv = (s: string) => (kata ? s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)) : s);
   if (name.parts.every((p) => p.reading !== null)) {

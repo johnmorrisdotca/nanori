@@ -16,12 +16,12 @@ Measured from the data built on ${s.built} (\`data/stats.json\`, written by \`pn
 ## People the counts come from
 
 - ${n(s.people.inWikidataFiles)} Japanese people in Wikidata with a birth date (1868 on) and a name in kana; ${n(s.people.split)} split into family and given name; ${n(s.people.used)} kept (both names well formed).
-- Left out: people known by a stage or ring name by their work (sumo, rakugo, kabuki, professional wrestling, haiku), and ${n(s.people.penNames)} more whose Wikidata entry records a pseudonym equal to their name, or a birth name in Japanese that does not hold their given name (pen and stage names such as 泉 鏡花 Izumi Kyōka, born 泉 鏡太郎).
+- Left out: people known by a stage or ring name by their work (sumo, rakugo, kabuki, professional wrestling, haiku, and the shamisen, nihon-buyō and jōruri schools, whose names such as 清元 Kiyomoto are not family names), and ${n(s.people.penNames)} more whose Wikidata entry records a pseudonym equal to their name, or a birth name in Japanese that does not hold their given name (pen and stage names such as 泉 鏡花 Izumi Kyōka, born 泉 鏡太郎).${s.people.artNamesNotCounted ? ` The given names of ${n(s.people.artNamesNotCounted)} painters, calligraphers and potters born before 1912, mostly art names (号 gō, such as 五雲 Goun), are not counted; their family names are.` : ""}${s.famous ? `\n- Famous living people: ${n(s.famous.livingNotable)} of the people are alive and have Wikipedia articles in ten or more languages; ${n(s.famous.core)} of their full names can be made from the main import and ${n(s.famous.more)} more from \`/full\`, and generation draws again whenever it makes one (stored as hashes).` : ""}
 
 ## Family names
 
 - ${n(s.surnames.kept)} family names (kanji with reading) carried by at least two people; ${n(s.surnames.all)} seen in all.
-- The main import holds the ${n(s.surnames.core)} most common, which cover **${pct(s.surnames.coreShareOfPeople)}** of the people counted; \`/full\` holds all ${n(s.surnames.kept)}, which cover ${pct(s.surnames.keptPeople / s.people.used)}.
+- The main import holds the ${n(s.surnames.core)} most common, which cover **${pct(s.surnames.coreShareOfPeople * s.surnames.keptPeople / s.people.used)}** of all ${n(s.people.used)} people counted (${pct(s.surnames.coreShareOfPeople)} of those whose family name is kept); \`/full\` holds all ${n(s.surnames.kept)}, which cover ${pct(s.surnames.keptPeople / s.people.used)} of all the people counted.
 - ${n(s.surnames.aligned)} of them have each kanji's share of the reading.
 
 ## Given names

@@ -22,6 +22,10 @@ Options for people:
   --rarity <r>         common (default), mixed or rare
   --region <r>         hokkaido, tohoku, kanto, chubu, kansai, chugoku, shikoku, kyushu or okinawa
   --seed <text>        the same seed gives the same people
+  --today <yyyy-mm-dd> the day ages count to (default today in Japan); with --seed and
+                       the same version, the same output every time
+  --unique-written     never the same written name twice, whatever the reading
+  --allow-famous       allow full names written as a famous living person's
   --format <f>         table (default), csv, json or sql
   --full               use every name, not only the common ones
   --help               this text
@@ -35,7 +39,7 @@ function args(argv: string[]) {
     if (a.startsWith("--")) {
       const [key, value] = a.slice(2).split("=", 2) as [string, string | undefined];
       if (value !== undefined) flags[key] = value;
-      else if (argv[i + 1] !== undefined && !argv[i + 1]!.startsWith("--") && !["full", "help"].includes(key)) flags[key] = argv[++i]!;
+      else if (argv[i + 1] !== undefined && !argv[i + 1]!.startsWith("--") && !["full", "help", "unique-written", "allow-famous"].includes(key)) flags[key] = argv[++i]!;
       else flags[key] = true;
     } else rest.push(a);
   }
@@ -73,6 +77,9 @@ async function main() {
     ...(flags.rarity ? { rarity: flags.rarity as Rarity } : {}),
     ...(flags.region ? { region: flags.region as Region } : {}),
     ...(typeof flags.seed === "string" ? { seed: flags.seed } : {}),
+    ...(typeof flags.today === "string" ? { today: flags.today } : {}),
+    ...(flags["unique-written"] ? { unique: "written" as const } : {}),
+    ...(flags["allow-famous"] ? { avoidFamous: false } : {}),
   });
   const format = flags.format ?? "table";
   if (format === "csv") return out(api.toCSV(people));

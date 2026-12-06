@@ -38,7 +38,7 @@
 .pairs dt { color: var(--muted); font-size: .85rem; }
 .pairs dd { margin: 0; font-weight: 600; word-break: break-all; }
 .verdict[data-verdict="known"] { color: var(--good, inherit); font-weight: 600; }
-.verdict[data-verdict="unlikely"] { color: var(--bad); font-weight: 600; }
+.verdict[data-verdict="unlikely"], .verdict[data-verdict="invalid"] { color: var(--bad); font-weight: 600; }
 .credit { margin-top: 18px; color: var(--muted); font-size: .8rem; }
 @media (max-width: 700px) {
   .fam-tabs { flex-wrap: wrap; }

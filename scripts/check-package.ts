@@ -20,7 +20,7 @@ try {
   const pack = JSON.parse(run("npm", ["pack", "--json", "--ignore-scripts", "--pack-destination", scratch], root)) as Array<{ filename: string; size: number; unpackedSize: number; files: Array<{ path: string }> }>;
   const files = pack[0]!.files.map((f) => f.path);
   if (files.some((f) => /^(demo|docs|scripts|test|e2e|site|src)\//.test(f))) throw new Error("Source, tests or the demo entered the npm package");
-  for (const need of ["LICENSE", "NOTICE.md", "README.md", "dist/index.js", "dist/index.d.ts", "dist/full.js", "dist/jmnedict.js", "dist/cli.js", "LICENSES/CC-BY-SA-4.0.txt"]) if (!files.includes(need)) throw new Error(`${need} is missing from the npm package`);
+  for (const need of ["LICENSE", "NOTICE.md", "README.md", "dist/index.js", "dist/index.d.ts", "dist/full.js", "dist/jmnedict.js", "dist/cli.js", "LICENSES/CC-BY-SA-4.0.txt", "LICENSES/EDRDG/licence.html", "LICENSES/EDRDG/enamdict_doc.html", "LICENSES/EDRDG/JMnedict-DTD.xml"]) if (!files.includes(need)) throw new Error(`${need} is missing from the npm package`);
   writeFileSync(join(scratch, "package.json"), '{ "name": "scratch", "private": true, "type": "module" }\n');
   run("npm", ["install", "--ignore-scripts", "--no-audit", "--no-fund", join(scratch, pack[0]!.filename)], scratch);
   const imports = Object.keys(pkg.exports).filter((key) => key !== "./package.json").map((key) => (key === "." ? pkg.name : `${pkg.name}/${key.slice(2)}`));

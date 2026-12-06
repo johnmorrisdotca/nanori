@@ -5,7 +5,7 @@ const HIRA_END = 0x3096;
 const KATA_OFFSET = 0x60;
 
 /**
- * Katakana to hiragana. Half-width katakana are made full width first. Anything else (kanji, ー, letters) is kept as it is.
+ * Katakana to hiragana, with the repeat marks ヽヾ as ゝゞ. Half-width katakana are made full width first. Anything else (kanji, ー, letters) is kept as it is.
  *
  * @param text The text to change.
  * @returns The text with every katakana turned into hiragana.
@@ -20,13 +20,13 @@ export function toHiragana(text: string): string {
   let out = "";
   for (const ch of normalizeWidth(text)) {
     const code = ch.codePointAt(0)!;
-    out += code >= 0x30a1 && code <= 0x30f6 ? String.fromCodePoint(code - KATA_OFFSET) : ch;
+    out += (code >= 0x30a1 && code <= 0x30f6) || code === 0x30fd || code === 0x30fe ? String.fromCodePoint(code - KATA_OFFSET) : ch;
   }
   return out;
 }
 
 /**
- * Hiragana to katakana, as most forms ask for フリガナ (furigana). Anything else is kept as it is.
+ * Hiragana to katakana, as most forms ask for フリガナ (furigana), with the repeat marks ゝゞ as ヽヾ. Anything else is kept as it is.
  *
  * @param text The text to change.
  * @returns The text with every hiragana turned into katakana.
@@ -41,7 +41,7 @@ export function toKatakana(text: string): string {
   let out = "";
   for (const ch of normalizeWidth(text)) {
     const code = ch.codePointAt(0)!;
-    out += code >= HIRA_START && code <= HIRA_END ? String.fromCodePoint(code + KATA_OFFSET) : ch;
+    out += (code >= HIRA_START && code <= HIRA_END) || code === 0x309d || code === 0x309e ? String.fromCodePoint(code + KATA_OFFSET) : ch;
   }
   return out;
 }
@@ -89,7 +89,9 @@ export function toHalfWidthKatakana(text: string): string {
 }
 
 /**
- * Half-width katakana to full width, full-width letters, digits and spaces to ordinary ones, and runs of spaces to one. Kanji are never changed: old forms such as 髙 and 﨑 stay as they were typed.
+ * Half-width katakana to full width, full-width letters, digits and spaces to ordinary ones, and runs of spaces to one. A kana followed by a
+ * separate voicing mark (カ and U+3099, or カ゛) becomes one character (ガ), so the same sound always compares equal. Kanji are never
+ * changed: old forms such as 髙 and 﨑 stay as they were typed.
  *
  * @param text The text a person typed.
  * @returns The text in one width.
@@ -123,8 +125,30 @@ export function normalizeWidth(text: string): string {
     else if (ch === "ﾟ") out += "゜";
     else out += ch;
   }
-  return out.replace(/ {2,}/g, " ");
+  return out.replace(/ {2,}/g, " ").replace(/([\u3041-\u3096\u309d\u30a1-\u30fa\u30fd])([\u3099-\u309c])/gu, (pair, kana: string, mark: string) => {
+    const joined = (kana + (mark === "\u309b" ? "\u3099" : mark === "\u309c" ? "\u309a" : mark)).normalize("NFC");
+    return [...joined].length === 1 ? joined : pair;
+  });
 }
+
+/**
+ * The repeat marks written out: ゝ repeats the kana before it, ゞ repeats it voiced (すゞき is すずき). Romaji and sorting use it.
+ *
+ * @param hiragana A reading in hiragana (turn katakana into hiragana first).
+ * @returns The reading with every ゝ and ゞ replaced by the kana it stands for.
+ * @example
+ * ```ts
+ * import { expandRepeats } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(expandRepeats("すゞき"), expandRepeats("いすゞ"));
+ * ```
+ */
+export const expandRepeats = (hiragana: string): string =>
+  hiragana.replace(/(.)([ゝゞ])/gu, (_, prev: string, mark: string) => {
+    const plain = prev.normalize("NFD")[0]!;
+    const voiced = (plain + "\u3099").normalize("NFC");
+    return prev + (mark === "ゞ" && voiced.length === 1 ? voiced : plain);
+  });
 
 /**
  * True when every character is hiragana (ー and ゝゞ count).
@@ -198,7 +222,7 @@ for (const [vowel, row] of Object.entries({ あ: "あかさたなはまやらわ
  * ```
  */
 export function gojuonKey(reading: string): string {
-  const hira = [...toHiragana(reading)];
+  const hira = [...expandRepeats(toHiragana(reading))];
   let base = "";
   let marks = "";
   for (let i = 0; i < hira.length; i++) {

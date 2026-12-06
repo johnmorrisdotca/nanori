@@ -1,5 +1,5 @@
 /** Kana to romaji in Hepburn (with long-vowel marks, plain ASCII, or as a Japanese passport writes it), and romaji back to kana. */
-import { toHiragana } from "./kana.ts";
+import { expandRepeats, toHiragana } from "./kana.ts";
 
 const BASE: Record<string, string> = {
   あ: "a", い: "i", う: "u", え: "e", お: "o",
@@ -18,7 +18,13 @@ const SMALL_V: Record<string, string> = { ぁ: "a", ぃ: "i", ぅ: "u", ぇ: "e"
 const MACRON: Record<string, string> = { a: "ā", i: "ī", u: "ū", e: "ē", o: "ō" };
 
 /**
- * How romaji is written: "hepburn" marks long vowels (Satō), "ascii" does not (Sato), "passport" is as a Japanese passport writes it (SATO, HOMMA).
+ * How romaji is written. "hepburn" is modified Hepburn (as in Kenkyūsha's dictionary and the Library of Congress table): long vowels with a
+ * macron (Satō, Sarī), ん as n before every consonant (Honma, Nanba) and n' before a vowel or y (Jun'ichi). "ascii" is the same without
+ * macrons or long vowels (Sato). "passport" is the Hepburn of Japanese passports (the Ministry of Foreign Affairs' table): upper case,
+ * no long vowels (SATO, YUKO, SARI), M before B, M and P (HOMMA, NAMBA), no apostrophe.
+ *
+ * A long vowel is joined only inside one piece of a reading: give the reading split by kanji when you have it, since まつうら as one
+ * string is MATSURA, while ["まつ", "うら"] (松浦) is MATSUURA.
  *
  * @example
  * ```ts
@@ -33,6 +39,8 @@ export type RomajiStyle = "hepburn" | "ascii" | "passport";
 /** The syllables of the reading, each with the piece (kanji or morpheme) it belongs to. */
 function syllables(pieces: readonly string[]): Array<[string, number]> {
   const chars: Array<[string, number]> = pieces.flatMap((piece, index) => [...toHiragana(piece)].map((ch) => [ch, index] as [string, number]));
+  // ゝ and ゞ repeat the kana before them (すゞき is suzuki)
+  for (let i = 1; i < chars.length; i++) if (chars[i]![0] === "ゝ" || chars[i]![0] === "ゞ") chars[i]![0] = [...expandRepeats(chars[i - 1]![0] + chars[i]![0])].at(-1)!;
   const out: Array<[string, number]> = [];
   let double = false;
   for (let i = 0; i < chars.length; i++) {
@@ -53,7 +61,7 @@ function syllables(pieces: readonly string[]): Array<[string, number]> {
       const head = ({ ふ: "f", ゔ: "v", う: "w", て: "t", で: "d", つ: "ts" } as Record<string, string>)[ch]!;
       syl = head + SMALL_V[next]!;
       i++;
-    } else if (ch === "ー") syl = out.length ? out[out.length - 1]![0].slice(-1) : "";
+    } else if (ch === "ー") syl = "ー";
     else syl = BASE[ch] ?? ch;
     if (double && syl) syl = (syl.startsWith("ch") ? "t" : syl[0]) + syl;
     double = false;
@@ -84,7 +92,13 @@ export function toRomaji(kana: string | readonly string[], style: RomajiStyle = 
     const [syl, seg] = parts[i]!;
     const [prevSyl, prevSeg] = parts[i - 1] ?? ["", -1];
     const prev = out.slice(-1);
-    const sameVowel = syl.length === 1 && syl === prev && syl !== "i" && prevSyl !== "n";
+    // the long-sound mark always lengthens the vowel before it (サリー is Sarī); a written vowel only within one piece, and never after
+    // の (せのお is Senoo: の is a particle, not part of a long vowel), nor い after i (にいがた is Niigata)
+    if (syl === "ー") {
+      if (style === "hepburn" && MACRON[prev]) out = out.slice(0, -1) + MACRON[prev];
+      continue;
+    }
+    const sameVowel = syl.length === 1 && syl === prev && syl !== "i" && prevSyl !== "n" && !(syl === "o" && prevSyl === "no");
     const ou = syl === "u" && prev === "o" && prevSyl !== "n" && parts[i + 1]?.[0] !== "e";
     if ((sameVowel || ou) && seg === prevSeg && prevSyl.length > 0) {
       if (style === "hepburn") out = out.slice(0, -1) + MACRON[prev];

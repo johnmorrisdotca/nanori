@@ -73,6 +73,7 @@ Every string the demo page shows, in English and Japanese, from `scripts/words.t
 | `known` | Known: real people write it so | 実際にある読み方です |
 | `plausible` | Plausible: each kanji can be read so | 漢字ごとに見れば、ありうる読み方です |
 | `unlikely` | Unlikely: check with the person | あまりない読み方です。本人に確認してください |
+| `invalid` | Not a name and a reading in kana | 名前とかなの読みを入力してください |
 | `hardIntro` | Real names that break forms and databases. Use them in tests. | 入力フォームやデータベースで問題になりやすい、実在の名前です。テストに使ってください。 |
 | `meaningOf` | Meaning | 意味 |
 | `credit` | Names from Wikidata (CC0). Kanji meanings from the Unicode Character Database (Unihan). Nothing here is a real person: real family and given names are put together at random. | 名前はWikidata（CC0）、漢字の意味はUnicode文字データベース（Unihan）のデータを使っています。ここに出てくるのは実在の人物ではありません。実在する名字と下の名前を、ランダムに組み合わせています。 |

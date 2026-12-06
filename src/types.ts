@@ -28,7 +28,7 @@ export type Gender = "male" | "female";
 export type GenderOption = Gender | "unisex" | "any";
 
 /**
- * An era of the Japanese calendar: Meiji 1868–1912, Taishō 1912–1926, Shōwa 1926–1989, Heisei 1989–2019, Reiwa 2019 on.
+ * An era of the Japanese calendar: Meiji 1868-10-23 to 1912-07-30, Taishō to 1926-12-25, Shōwa to 1989-01-07, Heisei 1989-01-08 to 2019-04-30, Reiwa from 2019-05-01 (`ERAS`).
  *
  * @example
  * ```ts
@@ -258,22 +258,33 @@ export interface PickOptions {
 export interface PersonOptions extends PickOptions {
   /** Which given names. Default "any" (half male, half female for people). */
   gender?: GenderOption;
-  /** Names of people born in this era. */
+  /** People born in this era, from its first day to its last (`ERAS`); Reiwa runs through `today`. */
   era?: Era;
   /** Names of people born in this decade (1950 for the 1950s). */
   decade?: number;
-  /** Names of people born between these years, inclusive. Default 1950 to 2007, adults today. `era` and `decade` take precedence. */
+  /** People born between these whole years, inclusive, and no later than `today`. Default 1950 to 2007, adults today. `era` and `decade` take precedence. */
   born?: { from: number; to: number };
   /** Family names typical of a region. */
   region?: Region;
-  /** The date ages are counted to: a Date or YYYY-MM-DD. Default today. Set it for output that never changes. */
+  /**
+   * The date ages are counted to and no birth date passes: "YYYY-MM-DD" (that day exactly), or a Date, read as the day it is in Japan
+   * (UTC+9) so it gives the same day on every machine. Default: today in Japan. Set it, with the seed, for output that never changes.
+   */
   today?: Date | string;
   /**
    * What to do when the years asked for have too few named people in the data (births after about 2005 are thin in Wikidata).
    * Default true: take the given names from the nearest decades that have them, widening ten years at a time (the birth dates stay in
-   * the years asked for). false: only names whose bearers were born in those years, and an error when there are none.
+   * the years asked for). false: only names with at least one counted bearer born in a decade the years touch, and an error when there
+   * are none. Either way the birth date is inside the years asked for; the counts are by decade, so a strict name fits the decade, not the day.
    */
   widen?: boolean;
+  /**
+   * Default true: a full name written the same as a famous living person's (Wikidata: people with Wikipedia articles in ten or more languages) is drawn again,
+   * whatever its reading. false turns the check off.
+   */
+  avoidFamous?: boolean;
+  /** Written full names never to give ("山田太郎", spaces and old kanji forms ignored), such as your own staff's, for public demos. */
+  exclude?: readonly string[];
 }
 
 /**
@@ -292,8 +303,11 @@ export interface PeopleOptions extends PersonOptions {
   count?: number;
   /** The share of women when `gender` is "any", 0 to 1. Default 0.5. */
   femaleShare?: number;
-  /** Never the same full name twice. Default true. */
-  unique?: boolean;
+  /**
+   * Default true: never the same full name with the same reading twice (佐藤 健 read けん and 佐藤 健 read たける are two names).
+   * "written": never the same written full name twice, whatever the reading. false: repeats allowed.
+   */
+  unique?: boolean | "written";
 }
 
 /**
@@ -374,4 +388,31 @@ export interface Stats {
   themes: Theme[];
   /** The share of the source's people whose family name is in the data loaded, 0 to 1. */
   familyNameCoverage: number;
+}
+
+/**
+ * What `splitName` finds: the two names, their readings when they are known or fit, how the reading given fits, and how sure the split is.
+ *
+ * @example
+ * ```ts
+ * import { splitName, type SplitResult } from "@johnmorrisdotca/nanori";
+ *
+ * const r: SplitResult | null = splitName("山田太郎", "やまだたろう");
+ * console.log(r?.family, r?.given, r?.reading);
+ * ```
+ */
+export interface SplitResult {
+  family: string;
+  given: string;
+  /** The family name's reading: the most common one in the data, or, when a reading was given, its part that fits. */
+  familyReading?: string;
+  /** The given name's reading, the same way. Never given when the reading does not fit. */
+  givenReading?: string;
+  /**
+   * Only when a reading was given: "known" when real people write both names so, "plausible" when the kanji can take it, "mismatch" when
+   * no split of the reading fits the names (then no reading part is given).
+   */
+  reading?: "known" | "plausible" | "mismatch";
+  /** 0 to 1: 1 only for a split given with a space or a single clear split whose reading, if given, is known. */
+  confidence: number;
 }

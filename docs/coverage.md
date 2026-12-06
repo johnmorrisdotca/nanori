@@ -4,41 +4,42 @@ Measured from the data built on 2026-12-06 (`data/stats.json`, written by `pnpm 
 
 ## People the counts come from
 
-- 164,228 Japanese people in Wikidata with a birth date (1868 on) and a name in kana; 156,923 split into family and given name; 152,094 kept (both names well formed).
-- Left out: people known by a stage or ring name by their work (sumo, rakugo, kabuki, professional wrestling, haiku), and 1,348 more whose Wikidata entry records a pseudonym equal to their name, or a birth name in Japanese that does not hold their given name (pen and stage names such as 泉 鏡花 Izumi Kyōka, born 泉 鏡太郎).
+- 164,152 Japanese people in Wikidata with a birth date (1868 on) and a name in kana; 156,869 split into family and given name; 152,024 kept (both names well formed).
+- Left out: people known by a stage or ring name by their work (sumo, rakugo, kabuki, professional wrestling, haiku, and the shamisen, nihon-buyō and jōruri schools, whose names such as 清元 Kiyomoto are not family names), and 1,340 more whose Wikidata entry records a pseudonym equal to their name, or a birth name in Japanese that does not hold their given name (pen and stage names such as 泉 鏡花 Izumi Kyōka, born 泉 鏡太郎). The given names of 668 painters, calligraphers and potters born before 1912, mostly art names (号 gō, such as 五雲 Goun), are not counted; their family names are.
+- Famous living people: 8,402 of the people are alive and have Wikipedia articles in ten or more languages; 3,668 of their full names can be made from the main import and 2,641 more from `/full`, and generation draws again whenever it makes one (stored as hashes).
 
 ## Family names
 
-- 9,240 family names (kanji with reading) carried by at least two people; 18,990 seen in all.
-- The main import holds the 2,000 most common, which cover **81.3%** of the people counted; `/full` holds all 9,240, which cover 93.6%.
-- 9,103 of them have each kanji's share of the reading.
+- 9,234 family names (kanji with reading) carried by at least two people; 18,981 seen in all.
+- The main import holds the 2,000 most common, which cover **76.1%** of all 152,024 people counted (81.3% of those whose family name is kept); `/full` holds all 9,234, which cover 93.6% of all the people counted.
+- 9,097 of them have each kanji's share of the reading.
 
 ## Given names
 
-- 14,625 given names (written form with reading) carried by at least two people; 43,238 seen in all; 3,913 different readings.
-- Mostly male: 11,070; mostly female: 3,349; the rest borne by both. 3,456 also have a Wikidata given-name item saying whom the name is for, which settles a tie; a name still even (one man, one woman) is given only when `gender: "unisex"` is asked for.
-- The main import holds 3,024: the most common overall and the most common of every decade.
-- 14,033 of them have each kanji's share of the reading. A name read as a whole (熟字訓 jukujikun such as 明日香 Asuka, 長谷川 Hasegawa, 服部 Hattori) has no split: its furigana goes over the whole name. `test/splits.test.ts` holds 115 names whose split a reader would give.
+- 14,553 given names (written form with reading) carried by at least two people; 42,859 seen in all; 3,880 different readings.
+- Mostly male: 11,023; mostly female: 3,353; the rest borne by both. 3,456 also have a Wikidata given-name item saying whom the name is for, which settles a tie; a name still even (one man, one woman) is given only when `gender: "unisex"` is asked for.
+- The main import holds 3,023: the most common overall and the most common of every decade.
+- 13,963 of them have each kanji's share of the reading. A name read as a whole (熟字訓 jukujikun such as 明日香 Asuka, 長谷川 Hasegawa, 服部 Hattori) has no split: its furigana goes over the whole name. `test/splits.test.ts` holds 115 names whose split a reader would give.
 
 People counted by the decade they were born in (this is what eras are drawn from):
 
 | Decade | People |
 |---|---|
-| 1860s | 325 |
-| 1870s | 1,701 |
-| 1880s | 2,576 |
-| 1890s | 3,507 |
-| 1900s | 4,929 |
-| 1910s | 4,940 |
-| 1920s | 7,099 |
-| 1930s | 9,589 |
-| 1940s | 12,758 |
-| 1950s | 14,028 |
-| 1960s | 14,716 |
-| 1970s | 15,392 |
-| 1980s | 16,732 |
-| 1990s | 12,305 |
-| 2000s | 2,601 |
+| 1860s | 319 |
+| 1870s | 1,673 |
+| 1880s | 2,517 |
+| 1890s | 3,413 |
+| 1900s | 4,789 |
+| 1910s | 4,907 |
+| 1920s | 7,090 |
+| 1930s | 9,578 |
+| 1940s | 12,747 |
+| 1950s | 14,022 |
+| 1960s | 14,710 |
+| 1970s | 15,376 |
+| 1980s | 16,725 |
+| 1990s | 12,302 |
+| 2000s | 2,599 |
 | 2010s | 37 |
 | 2020s | 1 |
 
@@ -46,19 +47,19 @@ People counted by the decade they were born in (this is what eras are drawn from
 
 | Region | People |
 |---|---|
-| hokkaido | 4,225 |
-| tohoku | 5,990 |
-| kanto | 37,368 |
-| chubu | 11,200 |
-| kansai | 16,820 |
+| hokkaido | 4,223 |
+| tohoku | 5,984 |
+| kanto | 37,344 |
+| chubu | 11,197 |
+| kansai | 16,815 |
 | chugoku | 4,554 |
-| shikoku | 2,512 |
-| kyushu | 8,738 |
+| shikoku | 2,511 |
+| kyushu | 8,735 |
 | okinawa | 574 |
 
 ## Kanji
 
-- 2,140 jōyō (常用漢字) and 864 jinmeiyō (人名用漢字) kanji, all in `/full` with meaning and strokes; 1,826 different kanji appear in the names; 1,717 have the readings real names give them, with counts.
+- 2,140 jōyō (常用漢字) and 864 jinmeiyō (人名用漢字) kanji, all in `/full` with meaning and strokes; 1,821 different kanji appear in the names; 1,713 have the readings real names give them, with counts.
 - 35 old and variant forms (異体字) with their standard forms.
 
 ## The dictionary (`/jmnedict`, opt-in)
@@ -74,9 +75,9 @@ People counted by the decade they were born in (this is what eras are drawn from
 | Given name far from the birth year, all 500 | 51 | 36 |
 | the same, leaving out Reiwa | 41 of 420 | 6 of 420 |
 | the same, Reiwa only | 10 of 80 | 30 of 80 |
-| Different given names among 200 Reiwa boys, 200 Reiwa girls | 13, 20 | 136, 156 |
+| Different given names among 200 Reiwa boys, 200 Reiwa girls | 13, 20 | 144, 160 |
 | Given name whose bearers are mostly the other sex | 0 | 0 |
-| Given name with fewer than two bearers of known sex | 2 | 2 |
+| Given name with fewer than two bearers of known sex | 2 | 0 |
 | Names borne equally by men and women, given to men | 206 names | 0 |
 | People with a recorded pen or stage name counted | 1,348 | 0 |
 | Known splits wrong (`test/splits.test.ts`) | 16 of 115 | 0 of 115 |

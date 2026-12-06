@@ -91,6 +91,9 @@ const REGION_OF_PREF = (iso) => {
 };
 
 const stageNames = new Set(existsSync(join(SRC, "wikidata-stage-names.tsv")) ? readFileSync(join(SRC, "wikidata-stage-names.tsv"), "utf8").split("\n").slice(1).map(qid).filter(Boolean) : []);
+// painters, calligraphers and potters born before 1912 were mostly known by an art name (号 gō, 五雲 Goun): their family name counts, their given name does not
+const artNames = new Set(existsSync(join(SRC, "wikidata-art-names.tsv")) ? readFileSync(join(SRC, "wikidata-art-names.tsv"), "utf8").split("\n").slice(1).map(qid).filter(Boolean) : []);
+const ART_NAMES_BEFORE = 1912;
 // a recorded birth name (P1477) or pseudonym (P742): the label may be a pen or stage name
 const bornAs = new Map();
 if (existsSync(join(SRC, "wikidata-birth-names.tsv"))) {
@@ -183,8 +186,10 @@ for (let pass = 0; pass < 3; pass++) {
 }
 
 // ---------- keep plausible names ----------
-// rakugo and other stage houses (春風亭, 林家 はやしや) are not family names
-const okSurname = (kanji, kana) => !/亭$/.test(kanji) && !(/家$/.test(kanji) && /や$/.test(kana)) && NAME_CHAR.test(kanji) && KANJI.test(kanji) && [...kanji].length <= 5 && kana.length >= 1 && kana.length <= 10;
+// rakugo and other stage houses (春風亭, 林家 はやしや) are not family names, nor are the names of the schools of traditional music and dance
+// that their members take on (清元 Kiyomoto, 常磐津 Tokiwazu, 富本 Tomimoto, 杵屋 Kineya, 稀音家 Kineie, 豊竹 Toyotake, 花柳 Hanayagi)
+const SCHOOL_NAMES = new Set(["清元", "常磐津", "富本", "杵屋", "稀音家", "豊竹", "花柳"]);
+const okSurname = (kanji, kana) => !SCHOOL_NAMES.has(kanji) && !/亭$/.test(kanji) && !(/家$/.test(kanji) && /や$/.test(kana)) && NAME_CHAR.test(kanji) && KANJI.test(kanji) && [...kanji].length <= 5 && kana.length >= 1 && kana.length <= 10;
 const okGiven = (kanji, kana) => NAME_CHAR.test(kanji) && [...kanji].length <= 5 && kana.length >= 1 && kana.length <= 10 && (KANJI.test(kanji) || toHira(kanji) === kana);
 const surnames = new Map();
 const given = new Map();
@@ -205,6 +210,7 @@ const isPenName = (s) => {
   return births.length > 0 && !births.some((b) => b === label || b.endsWith(s.givKanji));
 };
 let usedPeople = 0;
+let artGiven = 0;
 let penNames = 0;
 const penList = [];
 for (const s of split) {
@@ -220,6 +226,10 @@ for (const s of split) {
   const fam = entry(surnames, s.famKanji, s.famKana);
   fam.count++;
   if (s.pref) fam.regions[REGION_OF_PREF(s.pref)]++;
+  if (artNames.has(s.id) && s.year < ART_NAMES_BEFORE) {
+    artGiven++;
+    continue;
+  }
   const giv = entry(given, s.givKanji, s.givKana);
   giv.count++;
   if (s.sex) giv[s.sex]++;
@@ -229,6 +239,43 @@ const keep = (map, test) => [...map.values()].filter(test).sort((a, b) => b.coun
 const SURNAMES = keep(surnames, (e) => e.count >= MIN_PEOPLE);
 // A given name is kept when two people carry it and their sexes agree enough to say who carries it; kana-only names need three.
 const GIVEN = keep(given, (e) => e.count >= (KANJI.test(e.kanji) ? MIN_PEOPLE : 3) && e.m + e.f > 0);
+// A thin name (three bearers or fewer, two kanji or more) with one bearer recorded against what its last kanji almost always marks (花 in
+// 夏花 Kahana: 97% or more of 100 or more other bearers), and not against what its reading marks in other spellings (麻也 まや stays, as
+// まや is a girl's reading), takes that bearer as a slip in the source: the sex is not counted, the bearer is.
+const lean = new Map();
+const readingLean = new Map();
+const add = (map, key, e) => {
+  const l = map.get(key) ?? { m: 0, f: 0 };
+  l.m += e.m;
+  l.f += e.f;
+  map.set(key, l);
+};
+for (const e of GIVEN) {
+  const last = [...e.kanji].at(-1);
+  if (KANJI.test(last)) add(lean, last, e);
+  add(readingLean, e.kana, e);
+}
+const sexSlips = [];
+for (const e of GIVEN) {
+  const chars = [...e.kanji];
+  const l = lean.get(chars.at(-1));
+  if (!l || chars.length < 2 || e.m + e.f > 3) continue;
+  const m = l.m - e.m;
+  const f = l.f - e.f;
+  if (m + f < 100) continue;
+  const r = readingLean.get(e.kana);
+  const rm = r.m - e.m;
+  const rf = r.f - e.f;
+  // the reading's other spellings, when there are a few, must not lean the other way
+  const readingSays = (share) => rm + rf < 3 || share >= 0.5;
+  if (e.m === 1 && e.f >= 1 && f / (m + f) >= 0.97 && readingSays(rf / (rm + rf))) {
+    e.m = 0;
+    sexSlips.push(`${e.kanji} ${e.kana} m`);
+  } else if (e.f === 1 && e.m >= 1 && m / (m + f) >= 0.97 && readingSays(rm / (rm + rf))) {
+    e.f = 0;
+    sexSlips.push(`${e.kanji} ${e.kana} f`);
+  }
+}
 
 // ---------- reading of each kanji: Unihan's readings, then what real names teach ----------
 // Names that are read as a whole, not kanji by kanji (熟字訓 jukujikun and other set readings): such a name keeps its reading in one piece.
@@ -483,6 +530,59 @@ const GIVEN_CORE = GIVEN.filter((e) => coreSet.has(e));
 sizes["given-core"] = writeData("given-core", GIVEN_CORE.map(givenLine), WIKIDATA, "Data: CC0 1.0.");
 sizes["given-more"] = writeData("given-more", GIVEN.filter((e) => !coreSet.has(e)).map(givenLine), WIKIDATA, "Data: CC0 1.0.");
 
+// ---------- full names of famous living people, which generation avoids ----------
+// The written full names of the people of the source who are alive and famous (Wikipedia articles in 10 or more languages), kept only
+// when the data can make them (a family name and a given name of the entry put together), and stored as 20-bit hashes, sorted, as the
+// gaps between them in a varint of 64 letters (a letter from the second 32 means more follows): the package holds no list of real
+// people's names, and a name that only shares a hash is drawn again for nothing, about once in 300 draws.
+const FAMOUS_LINKS = 10;
+const VARIANT_OF = new Map();
+for (let i = 0, chars = [...ITAIJI]; i + 1 < chars.length; i += 2) VARIANT_OF.set(chars[i], chars[i + 1]);
+const writtenKey = (name) => [...name.normalize("NFC").replace(/[\s\u3000・･.]/g, "")].map((ch) => VARIANT_OF.get(ch) ?? ch).join("");
+const nameHash = (key) => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 0x01000193);
+  return h >>> 12;
+};
+const LETTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+const packHashes = (set) => {
+  let out = "";
+  let last = 0;
+  for (const h of [...set].sort((a, b) => a - b)) {
+    let gap = h - last;
+    last = h;
+    const digits = [];
+    do {
+      digits.unshift(gap & 31);
+      gap >>>= 5;
+    } while (gap);
+    out += digits.map((d, i) => LETTERS[i < digits.length - 1 ? d + 32 : d]).join("");
+  }
+  return out;
+};
+const famousCore = new Set();
+const famousMore = new Set();
+let livingNotable = 0;
+if (existsSync(join(SRC, "wikidata-living-notable.tsv"))) {
+  const keys = (list) => new Set(list.map((e) => writtenKey(e.kanji)));
+  const [coreFam, coreGiv, allFam, allGiv] = [keys(SURNAMES.slice(0, CORE_SURNAMES)), keys(GIVEN_CORE), keys(SURNAMES), keys(GIVEN)];
+  for (const line of readFileSync(join(SRC, "wikidata-living-notable.tsv"), "utf8").split("\n").slice(1)) {
+    const [id, links] = line.split("\t");
+    const person = people.get(qid(id));
+    if (!person || Number(strip(links)) < FAMOUS_LINKS) continue;
+    livingNotable++;
+    const key = writtenKey(person.label);
+    const chars = [...key];
+    const can = (fam, giv) => chars.some((_, k) => k > 0 && fam.has(chars.slice(0, k).join("")) && giv.has(chars.slice(k).join("")));
+    if (can(coreFam, coreGiv)) famousCore.add(nameHash(key));
+    else if (can(allFam, allGiv)) famousMore.add(nameHash(key));
+  }
+}
+for (const h of famousCore) famousMore.delete(h);
+const LIVING = `Wikidata (CC0 1.0): the people of the source who are alive and have Wikipedia articles in ${FAMOUS_LINKS} or more languages, read on ${day}, as hashes of their written full names`;
+sizes["famous-core"] = writeData("famous-core", [packHashes(famousCore)], LIVING, "Data: CC0 1.0.");
+sizes["famous-more"] = writeData("famous-more", [packHashes(famousMore)], LIVING, "Data: CC0 1.0.");
+
 // kanji: meaning|strokes|list (j jōyō, n jinmeiyō, blank other)|name readings with counts
 const listOf = (ch) => (KANJI_INFO.get(ch)?.joyo ? "j" : KANJI_INFO.get(ch)?.jinmeiyo ? "n" : "");
 const kanjiLine = (ch) => {
@@ -535,8 +635,9 @@ if (existsSync(join(SRC, "JMnedict.xml.gz"))) {
   for (const m of xml.matchAll(/<entry>([\s\S]*?)<\/entry>/g)) {
     const body = m[1];
     const types = [...body.matchAll(/<name_type>&([a-z]+);<\/name_type>/g)].map((t) => t[1]);
-    const kind = types.includes("surname") ? "s" : types.includes("fem") ? "f" : types.includes("masc") ? "m" : types.includes("given") ? "g" : null;
-    if (!kind) continue;
+    // an entry can be several kinds at once (かおる is male and female): every one is kept
+    const kinds = [["surname", "s"], ["masc", "m"], ["fem", "f"], ["given", "g"]].filter(([type]) => types.includes(type)).map(([, k]) => k);
+    if (!kinds.length) continue;
     const kebs = [...body.matchAll(/<keb>([^<]+)<\/keb>/g)].map((k) => k[1]);
     const rebs = [...body.matchAll(/<reb>([^<]+)<\/reb>/g)].map((r) => toHira(r[1]));
     if (!rebs.length) continue;
@@ -544,13 +645,19 @@ if (existsSync(join(SRC, "JMnedict.xml.gz"))) {
     for (const r of rebs) {
       if (!isHira(r)) continue;
       if (!byReading.has(r)) byReading.set(r, { s: new Set(), m: new Set(), f: new Set(), g: new Set() });
-      for (const k of kebs.length ? kebs : [r]) byReading.get(r)[kind].add(k);
+      for (const kind of kinds) for (const k of kebs.length ? kebs : [r]) byReading.get(r)[kind].add(k);
     }
   }
   const lines = [...byReading].sort((a, b) => (a[0] < b[0] ? -1 : 1)).map(([r, v]) => [r, [...v.s].join(","), [...v.m].join(","), [...v.f].join(","), [...v.g].join(",")].join("|").replace(/\|+$/, ""));
   const JM = `JMnedict (${created}), the property of the Electronic Dictionary Research and Development Group, used under CC BY-SA 4.0 and the Group's licence (https://www.edrdg.org/edrdg/licence.html)`;
   sizes.jmnedict = writeData("jmnedict", lines, JM, "Data: CC BY-SA 4.0. Copyright the Electronic Dictionary Research and Development Group.");
   jm = { created, entries, readings: byReading.size };
+  // the Group's licence asks a software package to carry copies of the documentation and the licence: the DTD at the head of the file
+  // (its own documentation), the JMnedict page and the licence page, unchanged
+  mkdirSync("LICENSES/EDRDG", { recursive: true });
+  writeFileSync("LICENSES/EDRDG/JMnedict-DTD.xml", xml.slice(0, xml.indexOf("<JMnedict>")));
+  for (const [from, to] of [["edrdg-licence.html", "licence.html"], ["edrdg-jmnedict-doc.html", "enamdict_doc.html"]])
+    if (existsSync(join(SRC, from))) writeFileSync(join("LICENSES/EDRDG", to), readFileSync(join(SRC, from)));
 }
 
 // ---------- the counts, for docs/coverage.md and the tests ----------
@@ -563,9 +670,10 @@ const decadePeople = new Array(DECADES).fill(0);
 for (const e of GIVEN) e.decades.forEach((n, i) => (decadePeople[i] += n));
 const stats = {
   built: day,
-  people: { inWikidataFiles: people.size, split: split.length, penNames, used: usedPeople },
+  people: { inWikidataFiles: people.size, split: split.length, penNames, artNamesNotCounted: artGiven, used: usedPeople },
+  famous: { livingNotable, core: famousCore.size, more: famousMore.size },
   surnames: { all: surnames.size, kept: SURNAMES.length, core: Math.min(CORE_SURNAMES, SURNAMES.length), coreShareOfPeople: Number(coverage(SURNAMES, CORE_SURNAMES).toFixed(4)), keptPeople: surnamePeople, aligned: SURNAMES.filter((e) => e.parts).length },
-  given: { withItemSex: GIVEN.filter((e) => sexMark(e)).length, all: given.size, kept: GIVEN.length, core: GIVEN_CORE.length, aligned: GIVEN.filter((e) => e.parts).length, readings: new Set(GIVEN.map((e) => e.kana)).size, male: GIVEN.filter((e) => e.m > e.f).length, female: GIVEN.filter((e) => e.f > e.m).length },
+  given: { sexSlips: sexSlips.length, withItemSex: GIVEN.filter((e) => sexMark(e)).length, all: given.size, kept: GIVEN.length, core: GIVEN_CORE.length, aligned: GIVEN.filter((e) => e.parts).length, readings: new Set(GIVEN.map((e) => e.kana)).size, male: GIVEN.filter((e) => e.m > e.f).length, female: GIVEN.filter((e) => e.f > e.m).length },
   decades: Object.fromEntries(decadePeople.map((n, i) => [FIRST_DECADE + i * 10, n])),
   regions: ["hokkaido", "tohoku", "kanto", "chubu", "kansai", "chugoku", "shikoku", "kyushu", "okinawa"].map((r, i) => [r, SURNAMES.reduce((n, e) => n + e.regions[i], 0)]),
   kanji: { inNames: nameKanji.size, table: allKanji.size, core: coreKanji.size, joyo: [...joyo].length, jinmeiyo: [...jinmeiyo].length, variants: variants.length, withNameReadings: nameReadings.size },
@@ -574,7 +682,7 @@ const stats = {
   sources,
 };
 // NANORI_DIAG names a file outside the repository for the build's working notes (the pen names left out)
-if (process.env.NANORI_DIAG) writeFileSync(process.env.NANORI_DIAG, `${JSON.stringify({ penNames: penList }, null, 1)}\n`);
+if (process.env.NANORI_DIAG) writeFileSync(process.env.NANORI_DIAG, `${JSON.stringify({ penNames: penList, sexSlips }, null, 1)}\n`);
 writeFileSync("data/stats.json", `${JSON.stringify(stats, null, 2)}\n`);
 console.log(JSON.stringify({ ...stats, sources: Object.keys(sources.sha256 ?? {}).length }, null, 2));
 console.log("hash of the data:", createHash("sha256").update(readdirSync(OUT).sort().map((f) => readFileSync(join(OUT, f))).join("")).digest("hex").slice(0, 16));

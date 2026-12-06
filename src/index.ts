@@ -2,6 +2,7 @@
  * Realistic Japanese people from real names, weighted by how common each name is: kanji, kana, romaji, gender, era, birth date and
  * name-handling helpers. This entry holds the core data (the most common names). `/full` holds every name the sources give.
  */
+import famousCore from "./data/famous-core.ts";
 import givenCore from "./data/given-core.ts";
 import kanjiCore from "./data/kanji-core.ts";
 import surnamesCore from "./data/surnames-core.ts";
@@ -9,7 +10,7 @@ import { makeApi } from "./api.ts";
 import { createNanori } from "./nanori.ts";
 import type { FamilyOptions, GenderOption, PeopleOptions, PersonOptions } from "./types.ts";
 
-const core = /* @__PURE__ */ createNanori(() => ({ surnames: [surnamesCore], given: [givenCore], kanji: [kanjiCore] }));
+const core = /* @__PURE__ */ createNanori(() => ({ surnames: [surnamesCore], given: [givenCore], kanji: [kanjiCore], famous: [famousCore] }));
 const legacy = /* @__PURE__ */ makeApi(core);
 
 /**
