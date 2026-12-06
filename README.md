@@ -1,0 +1,332 @@
+# Nanori 名乗り
+
+**Nanori** is a Japanese name generator for test data, seed data and fiction: it makes realistic Japanese people from real family and given names, picked as often as real people carry them, with kanji, hiragana, katakana furigana, Hepburn romaji, gender, era and birth date, and it gives apps the helpers they need for real Japanese names (split a full name, convert kana and romaji, sort by reading, check furigana and name kanji). The name has two meanings: 名乗り (nanori) is "giving one's name", and nanori are also the kanji readings used only in names.
+
+Not on npm yet: the name and the first publish wait for the owner's yes.
+
+## In 30 seconds
+
+```sh
+npx @johnmorrisdotca/nanori --count 5 --seed demo
+```
+
+```ts
+import { person, people, toCSV } from "@johnmorrisdotca/nanori";
+
+const p = person({ seed: "demo", today: "2026-12-07" });
+p.name.kanji;    // "志村 貴子"
+p.name.katakana; // "シムラ タカコ"
+p.name.romaji;   // "Shimura Takako"
+p.birthYear;     // 1974, a year people named 貴子 were born in
+
+const rows = people({ count: 500, seed: "fixtures" }); // the same 500 people on every machine
+toCSV(rows);
+```
+
+## Who it is for
+
+- Developers and designers who need realistic Japanese people for test data, seed data, demos and screenshots, in place of faker's small ja locale.
+- Developers handling real Japanese names in forms: splitting a full name, converting kana and romaji, checking a furigana field, sorting by reading, and testing with the names that break systems.
+- Writers and game makers naming characters by era, gender and theme.
+
+## Features
+
+### What's in it
+
+- **Real names, weighted by how common they are.** 9,310 family names and 14,739 given names, each carried by at least two real people (Wikidata, CC0). 佐藤 comes up as often as it does in a class list; nothing is made by joining kanji.
+- **`rarity`**: `common` (true to life, the default), `mixed`, or `rare`.
+- **Seeded**: a seed string gives the same names on every machine and in every browser.
+- **Every way to write a name**: kanji, hiragana, katakana, half-width katakana, Hepburn with long-vowel marks (Satō), plain ASCII (Sato) and passport style (SATO, HOMMA), and each kanji with the reading it takes and its meaning.
+- **Eras that the data supports**: given names by the decade their bearers were born in, from the 1870s; `era: "showa"` or `decade: 1950` gives names that people born then carry (恵子, 美智子, 雅之), a birth date in those years and an age.
+- **Many readings, many spellings**: `waysToWrite("Haruto")` and `readingsOf("林")`, from real people's names; `/jmnedict` adds JMnedict's 333,047 name entries.
+- **Order, honorifics and furigana**: Japanese or Western order, さん, 様, 君, ちゃん, 先生, and ruby HTML with each kanji over its own reading.
+- **Regions**: family names typical of Okinawa, Tōhoku and seven other regions, from where people were born.
+- **Themes**: 20 themes from the kanji's meanings (sea, sky, seasons, flowers, colours, virtue, numbers, birth order and more).
+- **Validation**: is a kanji allowed in a given name today (jōyō and jinmeiyō, all 2,140 + 864), stroke counts, does a furigana fit a name, old kanji forms (髙 and 高).
+- **Test data at scale**: `people({ count: 10000 })` in under 0.1 s, unique full names, exact gender balance, CSV, JSON and SQL.
+- **Families**: `family()` gives two parents and children sharing one family name, with birth years that fit.
+- **A command line** that prints a table or writes CSV, JSON or SQL.
+- **The `nihon-name-generator` API** (`generateSurnames`, `generateGivenNames`, `generateFullNames`, `searchNames`, `getAvailableTags`, `getStats`) and a faker-style `fakerPerson()`, so it can stand in for either.
+- TypeScript, ESM, no runtime dependencies, Node 22+ and every modern browser.
+
+### Compared with nihon-name-generator
+
+Measured on 2026-12-07 (theirs from version 1.0.0's `lib/database.js`; ours from `data/stats.json`).
+
+| | nihon-name-generator 1.0.0 | nanori |
+|---|---|---|
+| Family names | 331 rows, 266 different | 2,000 in the main import, 9,310 in `/full` |
+| Given names | 2,106 rows, some made by joining kanji (十広, 不二博) | 3,024 in the main import, 14,739 in `/full`, all carried by real people |
+| Picked by how common | no (佐藤 as likely as the rarest) | yes, with `rarity` |
+| Seed | no | yes |
+| Readings per written name | one | all that real people use (25 ways to write きよし Kiyoshi) |
+| Romaji | without long vowels (Sato) | Hepburn with marks, ASCII and passport |
+| Katakana, half-width katakana | no | yes |
+| Per-kanji reading and meaning | no | yes |
+| Era or birth year | no | by decade, 1870s on |
+| Tags | 8 | 20 themes |
+| Count per call | at most 10 | any (10,000 in under 0.1 s) |
+| Unique people, families, CSV/JSON/SQL, CLI | no | yes |
+| Name helpers (split, convert, sort, validate) | no | yes |
+| Types | no | TypeScript |
+| Module | CommonJS | ESM (and `require` on Node 22+) |
+| Size, bundled and minified (gzip) | 280 KB (41 KB) | main import 306 KB (124 KB); `/full` 1.2 MB (393 KB); `toRomaji` alone 4 KB (2 KB) |
+
+## Use it in your project
+
+### Install
+
+```sh
+npm install @johnmorrisdotca/nanori
+```
+
+The main import holds the most common names and stays small; import `@johnmorrisdotca/nanori/full` for every name, and `@johnmorrisdotca/nanori/jmnedict` for dictionary look-ups. `/kana` and `/romaji` hold the converters alone.
+
+## Examples
+
+People for a test database:
+
+```ts
+import { people, toSQL } from "@johnmorrisdotca/nanori";
+
+const seed = people({ count: 200, seed: "db-seed", today: "2026-12-07" });
+const sql = toSQL(seed, { table: "users" }); // INSERT INTO users (family_kanji, given_kanji, family_kana, …) VALUES …
+```
+
+A Playwright or Storybook fixture that never changes:
+
+```ts
+import { person } from "@johnmorrisdotca/nanori";
+
+export const customer = person({ seed: "checkout-test", gender: "female", today: "2026-12-07" });
+// fill the form with customer.family.kanji, customer.given.kanji, customer.family.katakana, customer.given.katakana
+```
+
+In place of faker's ja locale:
+
+```ts
+import { fakerPerson } from "@johnmorrisdotca/nanori";
+
+const fake = fakerPerson({ seed: 42 });
+fake.lastName();                  // "小林"
+fake.firstName("female");         // "沙羅"
+fake.fullName({ sex: "male" });   // "上田 哲也"
+```
+
+Every way to write a name, and its readings:
+
+```ts
+import { waysToWrite, readingsOf } from "@johnmorrisdotca/nanori/full";
+
+waysToWrite("Kiyoshi").map((s) => s.kanji); // ["清", "潔", "清志", "清司", "清史", "澄", …] (25), most common first
+readingsOf("翔").map((s) => s.hiragana);     // ["しょう", "かける", "つばさ"]
+readingsOf("中島").map((s) => s.hiragana);   // ["なかじま", "なかしま"]
+```
+
+Handling a name typed into a form:
+
+```ts
+import { splitName, checkReading, checkGivenName, toKatakana, normalizeWidth, sortByReading } from "@johnmorrisdotca/nanori";
+
+splitName("山田太郎");            // { family: "山田", given: "太郎", familyReading: "やまだ", givenReading: "たろう", confidence: 1 }
+checkReading("翔太", "しょうた"); // { verdict: "known", parts: [{ char: "翔", reading: "しょう" }, { char: "太", reading: "た" }] }
+checkGivenName("髙子");           // { ok: false, problems: [{ char: "髙", reason: "not on the jōyō or jinmeiyō lists" }] }
+toKatakana(normalizeWidth("ﾔﾏﾀﾞ")); // "ヤマダ"
+sortByReading(rows, (r) => r.family.hiragana); // gojūon order
+```
+
+Hard real names for testing a form:
+
+```ts
+import { edgeCases } from "@johnmorrisdotca/nanori";
+
+for (const { case: why, name } of edgeCases()) console.log(why, name.kanji, name.romaji);
+// an old or variant kanji form (異体字) 齋藤 Saitō; a one-kanji family name 森 Mori; the repeat mark 々 佐々木 Sasaki; …
+```
+
+Formatting:
+
+```ts
+import { formatName, ruby, person } from "@johnmorrisdotca/nanori";
+
+const p = person({ seed: 1, today: "2026-12-07" });
+formatName(p, { part: "family", honorific: "san" }); // "前田さん"
+formatName(p, { script: "romaji" });                  // "Mamoru Maeda" (Western order for romaji)
+ruby(p.family);                                       // "<ruby>前<rt>まえ</rt>田<rt>だ</rt></ruby>"
+```
+
+The command line:
+
+```sh
+npx @johnmorrisdotca/nanori --count 20 --gender female --era showa --seed x
+npx @johnmorrisdotca/nanori --count 1000 --format csv > people.csv
+npx @johnmorrisdotca/nanori ways Haruto --full
+npx @johnmorrisdotca/nanori split 佐藤健太
+```
+
+## API
+
+Every function takes one options object; every option is optional.
+
+| Function | Gives |
+|---|---|
+| `person(options?)` | one `Person`: `family`, `given`, `gender`, `name` (each script), `birthDate`, `birthYear`, `age` |
+| `people(options?)` | `count` people (10), unique by default, `femaleShare` (0.5) kept exactly |
+| `personStream(options?)` | a function giving the next person on each call |
+| `family(options?)` | `{ family, parents, children }` sharing one family name |
+| `surname`, `surnames`, `givenName`, `givenNames` | names alone |
+| `waysToWrite(reading)`, `readingsOf(written)` | spellings, most common first |
+| `search(query)` | names by kanji, kana, romaji or meaning |
+| `kanjiInfo(char)`, `kanjiList(char)` | meaning, strokes, list (`joyo`, `jinmeiyo`, `other`), name readings |
+| `splitName(full, reading?)`, `checkReading(written, furigana)`, `checkGivenName(text)` | name handling |
+| `toStandardForms`, `sameName` | old kanji forms (髙 → 高) |
+| `edgeCases()` | hard real names for tests |
+| `formatName`, `ruby`, `toRows`, `toCSV`, `toJSON`, `toSQL` | output |
+| `toHiragana`, `toKatakana`, `toHalfWidthKatakana`, `normalizeWidth`, `compareReadings`, `sortByReading` | kana |
+| `toRomaji(kana, style)`, `fromRomaji`, `romajiKey` | romaji |
+| `stats()` | counts |
+
+Options: `seed`, `gender` (`male`, `female`, `unisex`, `any`), `era` (`meiji`, `taisho`, `showa`, `heisei`, `reiwa`), `decade` (1950), `born` (`{ from, to }`, default 1950 to 2007), `rarity`, `region`, `length` (characters), `themes`, `today` (the date ages count to; set it for output that never changes).
+
+Name objects are shared and frozen: copy one before changing it. Errors are `RangeError`s that say what was wrong and what is allowed.
+
+## Theming
+
+The package draws nothing; the demo uses the family's stylesheet.
+
+## Limits
+
+- The counts are of notable people in Wikidata, not the whole population: there are more men than women and more people born 1920 to 1990. Family names follow the population well; given names after 2010 are thin, so `era: "reiwa"` takes names from the nearest decades with data (the birth dates stay in the years asked for). See [docs/coverage.md](docs/coverage.md).
+- Meanings are Unihan's short English glosses, in both languages.
+- Ages count to today unless `today` is given, so output with a seed but no `today` changes age on birthdays.
+
+## Accessibility
+
+The demo's choices are buttons in rows with pressed states, its tabs are tabs, and results update in a live region. Ruby furigana are real `<ruby>` elements.
+
+## Browser and runtime support
+
+Node 22 and later (ESM and `require`), and every browser that runs ES2022.
+
+## Languages
+
+The demo is in English and Japanese; every Japanese string is listed beside its English in [docs/strings-ja.md](docs/strings-ja.md). Names are Japanese with romaji.
+
+## Roadmap
+
+- Given names after 2010, if the owners of a yearly ranking give permission.
+- A monthly refresh of the sources.
+- The family's documentation site and embed page.
+
+## Architecture
+
+`scripts/fetch-sources.mjs` downloads the raw sources outside the repository; `scripts/build-data.mjs` turns them into text tables in `src/data/`; `src/nanori.ts` reads a table on first use and picks by weight with a seeded generator. [docs/design.md](docs/design.md) says why.
+
+## The name
+
+名乗り (nanori) is "giving one's name", and nanori are the kanji readings used only in names, which is what this package is full of.
+
+## Where it comes from, and where it is used
+
+Names from Wikidata (CC0); kanji meanings, strokes and lists from Unihan; the opt-in dictionary from JMnedict. Every source and what was taken is in [NOTICE.md](NOTICE.md) and [docs/provenance.md](docs/provenance.md).
+
+### The family
+
+<!-- family:start (made by scripts/family-readme.mjs from scripts/family-template.mjs; change those, not this) -->
+Nanori is one of forty-two packages, each made for the same site, each at
+[github.com/johnmorrisdotca](https://github.com/johnmorrisdotca) or [github.com/spxis](https://github.com/spxis). The code of every one is MIT.
+
+**Games — board**
+
+- [Domino](https://github.com/johnmorrisdotca/domino) (ドミノ): dominoes and Mexican Train. [Demo](https://johnmorrisdotca.github.io/domino/).
+- [Gunjin](https://github.com/johnmorrisdotca/gunjin) (軍人): five hidden-rank strategy games with pass-the-device play. [Demo](https://johnmorrisdotca.github.io/gunjin/).
+- [Narabe](https://github.com/johnmorrisdotca/narabe) (並べ): one rules engine for abstract board games, from gomoku and Reversi to Go and checkers. [Demo](https://johnmorrisdotca.github.io/narabe/).
+- [Sugoroku](https://github.com/johnmorrisdotca/sugoroku) (双六): backgammon and its variants, with the doubling cube and match play. [Demo](https://johnmorrisdotca.github.io/sugoroku/).
+- [Tenka](https://github.com/johnmorrisdotca/tenka) (天下): world conquest for two to six, on a map of the real world. [Demo](https://johnmorrisdotca.github.io/tenka/).
+
+**Games — cards & tiles**
+
+- [Fuda Cards](https://github.com/johnmorrisdotca/fuda-cards) (札): collectible card frames with a true thickness, foil, stacks, wear and a binder, as two web components. [Demo](https://johnmorrisdotca.github.io/fuda-cards/).
+- [Hitotsu](https://github.com/johnmorrisdotca/hitotsu) (一つ): a colour-card shedding game for two to eight, with the house rules people play. [Demo](https://johnmorrisdotca.github.io/hitotsu/).
+- [Jarajara](https://github.com/johnmorrisdotca/jarajara) (ジャラジャラ): mahjong tiles drawn as SVG, stacked layouts, and the matching solitaire Awase. [Demo](https://johnmorrisdotca.github.io/jarajara/).
+- [Kumimoji](https://github.com/johnmorrisdotca/kumimoji) (組み文字): a crossword tile race, in English and Japanese kana. [Demo](https://johnmorrisdotca.github.io/kumimoji/).
+- [Toranpu](https://github.com/johnmorrisdotca/toranpu) (トランプ): a deck of playing cards, card games with computer players, and solitaires. [Demo](https://johnmorrisdotca.github.io/toranpu/).
+
+**Games — puzzles**
+
+- [Houseki](https://github.com/johnmorrisdotca/houseki) (宝石): gem and stone matching puzzles: falling triplets, stone collapse, colour chains and gem swap. [Demo](https://johnmorrisdotca.github.io/houseki/).
+- [Jirai](https://github.com/johnmorrisdotca/jirai) (地雷): minesweeper on shaped grids with verified no-guess boards. [Demo](https://johnmorrisdotca.github.io/jirai/).
+- [Karakuri](https://github.com/johnmorrisdotca/karakuri) (からくり): eight hyper-casual puzzle games, some of them physics: draw a shield, pull pins, cut ropes, slide blocks, pour tubes. [Demo](https://johnmorrisdotca.github.io/karakuri/).
+- [Kazu](https://github.com/johnmorrisdotca/kazu) (数): grid number puzzles: Sudoku and its variants, Futoshiki and Skyscrapers. [Demo](https://johnmorrisdotca.github.io/kazu/).
+- [Kyuubu](https://github.com/johnmorrisdotca/kyuubu) (キューブ): a turning cube for the browser, 2×2 to 7×7, with record solves to replay. [Demo](https://johnmorrisdotca.github.io/kyuubu/).
+- [Meikyuu](https://github.com/johnmorrisdotca/meikyuu) (迷宮): mazes on squares, hexagons, triangles and circles, made from a seed and drawn through with a finger or the mouse. [Demo](https://johnmorrisdotca.github.io/meikyuu/).
+- [Suido](https://github.com/johnmorrisdotca/suido) (水道): a pipe puzzle: turn the pieces until the water reaches every drain. [Demo](https://johnmorrisdotca.github.io/suido/).
+- [Tobiishi](https://github.com/johnmorrisdotca/tobiishi) (飛び石): peg solitaire with nine boards and seeded solvable challenges. [Demo](https://johnmorrisdotca.github.io/tobiishi/).
+- [Tsunagi](https://github.com/johnmorrisdotca/tsunagi) (繋ぎ): a line-joining logic puzzle whose every level has exactly one answer. [Demo](https://johnmorrisdotca.github.io/tsunagi/).
+
+**Games — dice & random**
+
+- [Korokoro](https://github.com/johnmorrisdotca/korokoro) (コロコロ): dice, with notation, exact odds, real sounds and the dice of many games. [Demo](https://johnmorrisdotca.github.io/korokoro/).
+- [Tane](https://github.com/johnmorrisdotca/tane) (種): seeded random numbers and daily seeds, the same in every browser and on every server. [Demo](https://johnmorrisdotca.github.io/tane/).
+
+**Language**
+
+- [Bushu](https://github.com/johnmorrisdotca/bushu) (部首): find a kanji by the parts it is made of. [Demo](https://johnmorrisdotca.github.io/bushu/).
+- [Hikidashi](https://github.com/johnmorrisdotca/hikidashi) (引き出し): a drawer of small Japanese text tools: era dates, kanji numerals, readings and sentence difficulty. [Demo](https://johnmorrisdotca.github.io/hikidashi/).
+- [Jisho](https://github.com/johnmorrisdotca/jisho) (辞書): words of Japanese looked up by reading or written form, and the grades, JLPT levels, readings and look-alike pairs of 2,999 kanji. [Demo](https://johnmorrisdotca.github.io/jisho/).
+- [Kotoba](https://github.com/johnmorrisdotca/kotoba) (言葉): word lists and word-game rules in English, French, German and Japanese. [Demo](https://johnmorrisdotca.github.io/kotoba/).
+- [Nanori](https://github.com/johnmorrisdotca/nanori) (名乗り): realistic Japanese people for test data, weighted by how common each real name is, with readings, romaji, eras and name-handling helpers. [Demo](https://johnmorrisdotca.github.io/nanori/). Not on npm yet.
+
+**Space Program X**
+
+- [Chikyu Earth](https://github.com/johnmorrisdotca/chikyu-earth) (地球): a line-drawn globe that turns at the Earth's own rate, with an optional realistic Earth from space and markers for any place. [Demo](https://johnmorrisdotca.github.io/chikyu-earth/).
+- [Hoshi Stars](https://github.com/johnmorrisdotca/hoshi-stars) (星): the stars you can see without a telescope, with names, colours and distances, the constellations with their lines and boundaries, and the Messier objects, drawn on any of seven sky maps. [Demo](https://johnmorrisdotca.github.io/hoshi-stars/).
+- [Uchusen Rockets](https://github.com/johnmorrisdotca/uchusen-rockets) (宇宙船): rockets drawn from sourced sizes, as line drawings and 3D views you can take apart and turn, with a check that a rocket really goes together. [Demo](https://johnmorrisdotca.github.io/uchusen-rockets/).
+- [Wakusei Planets](https://github.com/johnmorrisdotca/wakusei-planets) (惑星): the Sun, the planets and their moons, as line drawings, shaded drawings and painted surface maps, with their real sizes, tilt and rotation. [Demo](https://johnmorrisdotca.github.io/wakusei-planets/).
+
+**Geography & data**
+
+- [address-plus](https://github.com/johnmorrisdotca/address-plus) (アドレスプラス): parse and format addresses in the United States, Canada, Japan, Australia, France, Germany and the United Kingdom. [Demo](https://johnmorrisdotca.github.io/address-plus/).
+- [Chizu](https://github.com/johnmorrisdotca/chizu) (地図): maps of the world and of countries' regions, in English and Japanese, with a quiz and callouts. [Demo](https://johnmorrisdotca.github.io/chizu/).
+- [Hako Devices](https://github.com/johnmorrisdotca/hako-devices) (箱): line drawings and 3D views of computers, phones, consoles and NAS boxes, from published sizes. [Demo](https://johnmorrisdotca.github.io/hako-devices/).
+- [Hata](https://github.com/johnmorrisdotca/hata) (旗): country and regional flags as SVG, at their true proportions and keyed by ISO code. [Demo](https://johnmorrisdotca.github.io/hata/).
+- [Koyomi Calendars](https://github.com/johnmorrisdotca/koyomi-calendars) (暦): calendar-page icons and whole months as SVG, in light and dark, with page-turning from one day to the next. [Demo](https://johnmorrisdotca.github.io/koyomi-calendars/).
+- [Kuni](https://github.com/johnmorrisdotca/kuni) (国): countries and their regions, with ISO codes and names in English and Japanese. [Demo](https://johnmorrisdotca.github.io/kuni/).
+
+**Sports**
+
+- [Dougu Sports](https://github.com/johnmorrisdotca/dougu-sports) (道具): sports emblems as SVG: trophies, medals, crests, and the ball and gear of every sport, with optional 3D turning. [Demo](https://johnmorrisdotca.github.io/dougu-sports/).
+- [Kyogijo Stadiums](https://github.com/johnmorrisdotca/kyogijo-stadiums) (競技場): sports fields, rinks, courts and ballparks drawn to scale as SVG, with each team and the score on them. [Demo](https://johnmorrisdotca.github.io/kyogijo-stadiums/).
+- [Meigen Sports](https://github.com/johnmorrisdotca/meigen-sports) (名言): sports quotations and on-this-day history. [Demo](https://johnmorrisdotca.github.io/meigen-sports/).
+- [Senshu Jerseys](https://github.com/johnmorrisdotca/senshu-jerseys) (選手): sports jerseys, sweaters, kits, caps, helmets and retired-number banners as SVG, front and back, with optional 2.5D turning. [Demo](https://johnmorrisdotca.github.io/senshu-jerseys/).
+- [Taisen Brackets](https://github.com/johnmorrisdotca/taisen-brackets) (対戦): a sport-agnostic tournament bracket, drawn as SVG, from a list of ties. [Demo](https://johnmorrisdotca.github.io/taisen-brackets/).
+
+**Developer tools**
+
+- [REST in Pieces](https://github.com/spxis/rest-in-pieces) (レスト・イン・ピーシーズ): seeded test data and REST APIs for frontend development, with latency and error drills. [Demo](https://spxis.github.io/rest-in-pieces/).
+
+
+**This package is Nanori.** The demos of all forty-two share one header and footer, so each links the rest.
+<!-- family:end -->
+
+## Development
+
+```sh
+pnpm install
+pnpm check          # lint, types, tests, build, the packed package, size budgets
+pnpm dev            # the demo on http://127.0.0.1:8950/
+pnpm test:demo      # the demo in a browser, on port 8951
+pnpm sources && pnpm data   # download the sources again and rebuild the data
+```
+
+## Contributing
+
+Every name must come from a named real-name source; never join kanji to make one. See [AGENTS.md](AGENTS.md).
+
+## Changes
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## Licence
+
+The code is MIT ([LICENSE](LICENSE)). The data keeps its sources' licences: names CC0 1.0 (Wikidata); kanji meanings and lists Unicode License v3 (Unihan); the `/jmnedict` entry CC BY-SA 4.0, JMnedict being the property of the Electronic Dictionary Research and Development Group, used under the Group's licence (https://www.edrdg.org/edrdg/licence.html). Show `JMNEDICT_CREDIT` wherever you show names from `/jmnedict`. Details in [NOTICE.md](NOTICE.md).
