@@ -4,60 +4,60 @@ Measured from the data built on 2026-12-06 (`data/stats.json`, written by `pnpm 
 
 ## People the counts come from
 
-- 108,547 Japanese people in Wikidata with a birth date (1868 on) and a name in kana; 103,759 split into family and given name; 102,546 kept (both names well formed).
+- 164,228 Japanese people in Wikidata with a birth date (1868 on) and a name in kana; 156,923 split into family and given name; 153,318 kept (both names well formed).
 
 ## Family names
 
-- 7,061 family names (kanji with reading) carried by at least two people; 14,841 seen in all.
-- The main import holds the 2,000 most common, which cover **83.3%** of the people counted; `/full` holds all 7,061, which cover 92.4%.
-- 7,014 of them have each kanji's share of the reading.
+- 9,310 family names (kanji with reading) carried by at least two people; 19,095 seen in all.
+- The main import holds the 2,000 most common, which cover **81.1%** of the people counted; `/full` holds all 9,310, which cover 93.6%.
+- 9,248 of them have each kanji's share of the reading.
 
 ## Given names
 
-- 10,399 given names (written form with reading) carried by at least two people; 31,629 seen in all; 3,367 different readings.
-- Mostly male: 8,864; mostly female: 1,414; the rest borne by both.
-- The main import holds 3,009: the most common overall and the most common of every decade.
-- 10,112 of them have each kanji's share of the reading.
+- 14,739 given names (written form with reading) carried by at least two people; 43,595 seen in all; 3,953 different readings.
+- Mostly male: 11,161; mostly female: 3,374; the rest borne by both.
+- The main import holds 3,024: the most common overall and the most common of every decade.
+- 14,193 of them have each kanji's share of the reading.
 
 People counted by the decade they were born in (this is what eras are drawn from):
 
 | Decade | People |
 |---|---|
-| 1860s | 322 |
-| 1870s | 1,732 |
-| 1880s | 2,620 |
-| 1890s | 3,579 |
-| 1900s | 5,047 |
-| 1910s | 5,070 |
-| 1920s | 7,271 |
-| 1930s | 9,746 |
-| 1940s | 12,860 |
-| 1950s | 14,023 |
-| 1960s | 14,433 |
-| 1970s | 4,412 |
-| 1980s | 0 |
-| 1990s | 0 |
-| 2000s | 0 |
-| 2010s | 0 |
-| 2020s | 0 |
+| 1860s | 326 |
+| 1870s | 1,726 |
+| 1880s | 2,591 |
+| 1890s | 3,539 |
+| 1900s | 4,988 |
+| 1910s | 4,986 |
+| 1920s | 7,187 |
+| 1930s | 9,730 |
+| 1940s | 12,901 |
+| 1950s | 14,168 |
+| 1960s | 14,836 |
+| 1970s | 15,468 |
+| 1980s | 16,788 |
+| 1990s | 12,336 |
+| 2000s | 2,609 |
+| 2010s | 38 |
+| 2020s | 1 |
 
 ## Regions (family names by where people were born)
 
 | Region | People |
 |---|---|
-| hokkaido | 0 |
-| tohoku | 0 |
-| kanto | 0 |
-| chubu | 0 |
-| kansai | 0 |
-| chugoku | 0 |
-| shikoku | 0 |
-| kyushu | 0 |
-| okinawa | 0 |
+| hokkaido | 4,257 |
+| tohoku | 6,068 |
+| kanto | 37,825 |
+| chubu | 11,322 |
+| kansai | 16,991 |
+| chugoku | 4,617 |
+| shikoku | 2,533 |
+| kyushu | 8,831 |
+| okinawa | 580 |
 
 ## Kanji
 
-- 2,140 jōyō (常用漢字) and 864 jinmeiyō (人名用漢字) kanji, all in `/full` with meaning and strokes; 1,681 different kanji appear in the names; 1,575 have the readings real names give them, with counts.
+- 2,140 jōyō (常用漢字) and 864 jinmeiyō (人名用漢字) kanji, all in `/full` with meaning and strokes; 1,830 different kanji appear in the names; 1,737 have the readings real names give them, with counts.
 - 35 old and variant forms (異体字) with their standard forms.
 
 ## The dictionary (`/jmnedict`, opt-in)

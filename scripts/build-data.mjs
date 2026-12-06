@@ -178,6 +178,8 @@ const entry = (map, kanji, kana) => {
 let usedPeople = 0;
 for (const s of split) {
   if (!okSurname(s.famKanji, s.famKana) || !okGiven(s.givKanji, s.givKana)) continue;
+  // a given name in katakana after the war, or katakana mixed with kanji (マリ子), is nearly always a stage name
+  if (/[ァ-ヺ]/.test(s.givKanji) && (s.year >= 1945 || KANJI.test(s.givKanji))) continue;
   usedPeople++;
   const fam = entry(surnames, s.famKanji, s.famKana);
   fam.count++;
@@ -345,7 +347,7 @@ const surnameLine = (e) => [e.kanji, reading(e), e.count.toString(36), nums(e.re
 const givenLine = (e) => [e.kanji, reading(e), e.m.toString(36), e.f.toString(36), nums(e.decades), themesOf(e, true)].join("|");
 const WIKIDATA = "Wikidata (CC0 1.0): the names of Japanese people with a birth date and a name in kana (P1814), read on " + day;
 function writeData(name, lines, what, licence) {
-  const text = `${HEADER(what)}// ${licence}\nexport default ${JSON.stringify(lines.join("\n"))};\n`;
+  const text = `${HEADER(what)}// ${licence}\nconst data: string = ${JSON.stringify(lines.join("\n"))};\nexport default data;\n`;
   writeFileSync(join(OUT, `${name}.ts`), text);
   return text.length;
 }
