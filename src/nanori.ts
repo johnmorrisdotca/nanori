@@ -1,5 +1,5 @@
 /** The generator and the lookups over one set of data (the small core, or the full set). */
-import { FIRST_DECADE, JINMEIYO, JOYO, PEOPLE, THEME_KEYS, VARIANTS } from "./data/lists.ts";
+import { DECADE_PEOPLE, FIRST_DECADE, JINMEIYO, JOYO, PEOPLE, THEME_KEYS, VARIANTS } from "./data/lists.ts";
 import { isKana, isKanjiChar, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
 import { createRandom, pickWeighted, type Random } from "./random.ts";
 import { capitalize, fromRomaji, romajiKey, toRomaji } from "./romaji.ts";
@@ -23,6 +23,10 @@ interface Entry {
   decades: number[];
   regions: number[];
   themes: number;
+  /** Whom Wikidata's item for this given name says it is for: 1 male, 0 female, 0.5 both, -1 not known. */
+  item: number;
+  /** The bearers by decade, counting only the decades the name belongs to (see eraFit). */
+  fit?: number[];
 }
 
 interface KanjiRow {
@@ -76,16 +80,16 @@ export function createNanori(load: () => DataSources) {
     const surnames = src.surnames.flatMap((text) =>
       text.split("\n").filter(Boolean).map((line): Entry => {
         const [kanji, reading, count, regions, themes] = line.split("|");
-        return { kind: "family", kanji: kanji!, pieces: reading!.includes(".") ? reading!.split(".") : null, kana: reading!.replace(/\./g, ""), count: num(count), m: 0, f: 0, decades: [], regions: list(regions, 9), themes: themeBits(themes) };
+        return { kind: "family", kanji: kanji!, pieces: reading!.includes(".") ? reading!.split(".") : null, kana: reading!.replace(/\./g, ""), count: num(count), m: 0, f: 0, decades: [], regions: list(regions, 9), themes: themeBits(themes), item: -1 };
       }),
     );
     const given = src.given.flatMap((text) =>
       text.split("\n").filter(Boolean).map((line): Entry => {
-        const [kanji, reading, m, f, decades, themes] = line.split("|");
+        const [kanji, reading, m, f, decades, themes, sex] = line.split("|");
         const male = num(m);
         const female = num(f);
         const byDecade = list(decades, DECADE_COUNT);
-        return { kind: "given", kanji: kanji!, pieces: reading!.includes(".") ? reading!.split(".") : null, kana: reading!.replace(/\./g, ""), count: byDecade.reduce((a, b) => a + b, 0), m: male, f: female, decades: byDecade, regions: [], themes: themeBits(themes) };
+        return { kind: "given", kanji: kanji!, pieces: reading!.includes(".") ? reading!.split(".") : null, kana: reading!.replace(/\./g, ""), count: byDecade.reduce((a, b) => a + b, 0), m: male, f: female, decades: byDecade, regions: [], themes: themeBits(themes), item: sex === "m" ? 1 : sex === "f" ? 0 : sex === "u" ? 0.5 : -1 };
       }),
     );
     const kanji = new Map<string, KanjiRow>();
@@ -152,7 +156,13 @@ export function createNanori(load: () => DataSources) {
       count: entry.count,
     };
   }
-  const maleShare = (e: Entry) => (e.m + e.f ? e.m / (e.m + e.f) : 0.5);
+  // the bearers' sexes, with Wikidata's given-name item counted as one more bearer when it says whom the name is for: it settles a tie,
+  // and never outweighs the people. A name still even (うい: one man, one woman, no item) is given to neither men nor women, only "unisex".
+  const maleShare = (e: Entry) => {
+    const k = e.item < 0 ? 0 : 1;
+    const n = e.m + e.f + k;
+    return n ? (e.m + k * Math.max(0, e.item)) / n : 0.5;
+  };
   const genderOf = (e: Entry): GivenName["gender"] => (maleShare(e) >= 0.8 ? "male" : maleShare(e) <= 0.2 ? "female" : "unisex");
   const madeGiven = new WeakMap<Entry, GivenName>();
   function givenName(entry: Entry): GivenName {
@@ -175,9 +185,19 @@ export function createNanori(load: () => DataSources) {
     return DEFAULT_BORN;
   }
   const decadeIndex = (year: number) => Math.max(0, Math.min(DECADE_COUNT - 1, Math.floor((year - FIRST_DECADE) / 10)));
+  // A name belongs to a decade when, counted against how many people of the data were born in each decade, at least a tenth of its
+  // use falls within ten years either side: a stray bearer (one 貞雄 born in 2000, one 恭子 in the 1900s) does not make it a name of then.
+  function eraFit(e: Entry): number[] {
+    if (e.fit) return e.fit;
+    const rate = e.decades.map((n, d) => n / Math.max(2000, DECADE_PEOPLE[d] ?? 0));
+    const total = rate.reduce((a, b) => a + b, 0);
+    e.fit = e.decades.map((n, d) => ((rate[d - 1] ?? 0) + rate[d]! + (rate[d + 1] ?? 0) >= 0.1 * total ? n : 0));
+    return e.fit;
+  }
   function eraWeight(e: Entry, from: number, to: number): number {
+    const fit = eraFit(e);
     let w = 0;
-    for (let d = decadeIndex(from); d <= decadeIndex(to); d++) w += e.decades[d] ?? 0;
+    for (let d = decadeIndex(from); d <= decadeIndex(to); d++) w += fit[d] ?? 0;
     return w;
   }
   const pools = new Map<string, { entries: Entry[]; cumulative: Float64Array }>();
@@ -234,21 +254,25 @@ export function createNanori(load: () => DataSources) {
     const { from, to } = range(o);
     if (!["male", "female", "unisex", "any"].includes(gender)) fail(`gender must be male, female, unisex or any; got "${gender}"`);
     // widen the years until there are names: few notable people were born after 2010
-    for (let widen = 0; widen <= 60; widen += 10) {
+    for (let widen = 0; widen <= (o.widen === false ? 0 : 60); widen += 10) {
+      const last = widen + 10 > (o.widen === false ? 0 : 60);
       const lo = Math.max(FIRST_DECADE, from - widen);
       const hi = Math.min(LAST_YEAR, to + widen);
       const key = `g|${gender}|${lo}|${hi}|${o.rarity}|${o.length}|${o.themes?.join(",")}`;
       const p = pool(key, () => filterBasic(data().given, o), (e) => {
         const base = eraWeight(e, lo, hi);
         const share = maleShare(e);
-        if (gender === "male") return share >= 0.5 ? base * share : 0;
+        if (gender === "male") return share > 0.5 ? base * share : 0;
         if (gender === "female") return share < 0.5 ? base * (1 - share) : 0;
         if (gender === "unisex") return share > 0.2 && share < 0.8 ? base : 0;
         return base;
       }, o.rarity);
-      if (p.entries.length) return { ...p, from: lo, to: hi };
+      // stop once the years hold enough people to give a fair spread of names (2,000 or more), or when asked not to widen
+      let born = 0;
+      for (let d = decadeIndex(lo); d <= decadeIndex(hi); d++) born += DECADE_PEOPLE[d] ?? 0;
+      if (p.entries.length && (born >= 2000 || last)) return { ...p, from: lo, to: hi };
     }
-    return fail("no given name fits these options");
+    return fail(o.widen === false ? "no given name has bearers born in these years; leave widen on to take names from the nearest decades" : "no given name fits these options");
   }
   const pick = (p: { entries: Entry[]; cumulative: Float64Array }, random: Random) => {
     if (!p.entries.length) fail("no name fits these options");
@@ -267,13 +291,14 @@ export function createNanori(load: () => DataSources) {
     // the decade by how many of the name's bearers were born in it and how many of its years are in the range, then a day within both
     const weights: number[] = [];
     const decades: number[] = [];
+    const fit = eraFit(entry);
     for (let d = decadeIndex(lo); d <= decadeIndex(hi); d++) {
       const start = FIRST_DECADE + d * 10;
       decades.push(d);
-      weights.push(((entry.decades[d] ?? 0) + 0.1) * (Math.min(hi, start + 9) - Math.max(lo, start) + 1));
+      weights.push((fit[d]! + 0.5 * ((fit[d - 1] ?? 0) + (fit[d + 1] ?? 0))) * (Math.min(hi, start + 9) - Math.max(lo, start) + 1));
     }
-    // too few bearers born in the range to say when: any year in it
-    if (decades.reduce((n, d) => n + (entry.decades[d] ?? 0), 0) < 3) decades.forEach((d, i) => (weights[i] = Math.min(hi, FIRST_DECADE + d * 10 + 9) - Math.max(lo, FIRST_DECADE + d * 10) + 1));
+    // no bearer born in the range (a name taken from the nearest decades): any year in it
+    if (decades.every((d) => !fit[d])) decades.forEach((d, i) => (weights[i] = Math.min(hi, FIRST_DECADE + d * 10 + 9) - Math.max(lo, FIRST_DECADE + d * 10) + 1));
     let run = 0;
     const cumulative = weights.map((w) => (run += w));
     const decade = FIRST_DECADE + decades[pickWeighted(cumulative, random)]! * 10;

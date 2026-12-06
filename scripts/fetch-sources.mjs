@@ -78,6 +78,10 @@ await save(
 await save("wikidata-prefectures.tsv", sparql(`SELECT ?pref ?iso ?ja ?en WHERE { ?pref wdt:P31 wd:Q50337; wdt:P300 ?iso. ?pref rdfs:label ?ja FILTER(lang(?ja) = "ja") ?pref rdfs:label ?en FILTER(lang(?en) = "en") }`), tsv);
 // people known by a stage or ring name, which are not names a family gives: sumo wrestlers, rakugo performers, kabuki actors, professional wrestlers, haiku poets
 await save("wikidata-stage-names.tsv", sparql(`SELECT DISTINCT ?p WHERE { VALUES ?occ { wd:Q2727289 wd:Q11620676 wd:Q48146261 wd:Q13474373 wd:Q11386386 } ?p wdt:P27 wd:Q17; wdt:P1814 []; wdt:P106 ?occ. }`), tsv);
+// people whose label is not the name they were born with: a recorded birth name (P1477) or pseudonym (P742) marks a pen or stage name
+await save("wikidata-birth-names.tsv", sparql(`SELECT DISTINCT ?p ?birth ?pseudonym WHERE { ?p wdt:P27 wd:Q17; wdt:P1814 []. { ?p wdt:P1477 ?birth } UNION { ?p wdt:P742 ?pseudonym } }`), tsv);
+// given-name items (male, female or unisex given name) with their kana: whom a name is given to, for names with few bearers
+await save("wikidata-given-name-items.tsv", sparql(`SELECT ?item ?type ?label ?kana WHERE { VALUES ?type { wd:Q12308941 wd:Q11879590 wd:Q3409032 } ?item wdt:P31 ?type; wdt:P1814 ?kana. OPTIONAL { ?item rdfs:label ?label FILTER(lang(?label) = "ja") } }`), tsv);
 await save("Unihan.zip", "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip");
 await save("JMnedict.xml.gz", "http://ftp.edrdg.org/pub/Nihongo/JMnedict.xml.gz");
 

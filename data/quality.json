@@ -1,0 +1,73 @@
+{
+  "before": {
+    "version": "first version, commit 4b9bc90 (2026-12-06), measured on 2026-12-07 with the same sample and the same tests",
+    "people": 500,
+    "offEra": 51,
+    "offEraOutsideReiwa": 41,
+    "wrongGender": 0,
+    "thinGender": 2,
+    "reiwaVariety": {
+      "male": 13,
+      "female": 20
+    },
+    "evenNamesGivenToMen": 206,
+    "penOrStageNamePeopleCounted": 1348,
+    "splitTestWrong": 10,
+    "splitTestCases": 109
+  },
+  "after": {
+    "evenNamesGivenToMen": 0,
+    "penOrStageNamePeopleCounted": 0,
+    "splitTestWrong": 0,
+    "splitTestCases": 109
+  },
+  "sample": "80 from each era with seed measure-<era>, 100 with the default years with seed measure-default; today 2026-12-07",
+  "measured": {
+    "people": 500,
+    "offEra": 49,
+    "wrongGender": 0,
+    "thinGender": 0,
+    "reiwaVariety": {
+      "male": 165,
+      "female": 167
+    },
+    "byGroup": {
+      "meiji": {
+        "people": 80,
+        "offEra": 7,
+        "wrongGender": 0,
+        "thinGender": 0
+      },
+      "taisho": {
+        "people": 80,
+        "offEra": 3,
+        "wrongGender": 0,
+        "thinGender": 0
+      },
+      "showa": {
+        "people": 80,
+        "offEra": 0,
+        "wrongGender": 0,
+        "thinGender": 0
+      },
+      "heisei": {
+        "people": 80,
+        "offEra": 3,
+        "wrongGender": 0,
+        "thinGender": 0
+      },
+      "reiwa": {
+        "people": 80,
+        "offEra": 36,
+        "wrongGender": 0,
+        "thinGender": 0
+      },
+      "default": {
+        "people": 100,
+        "offEra": 0,
+        "wrongGender": 0,
+        "thinGender": 0
+      }
+    }
+  }
+}

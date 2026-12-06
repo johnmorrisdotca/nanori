@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { family, givenName, givenNames, people, person, personStream, surname, surnames } from "../src/index.ts";
+import * as full from "../src/full.ts";
 
 const today = "2026-12-06";
 
@@ -79,4 +80,18 @@ test("ten thousand people in well under a second", () => {
   const t = performance.now();
   people({ count: 10000, seed: "fast", today });
   assert.ok(performance.now() - t < 1000);
+});
+
+test("a name borne equally by men and women, with nothing to settle it, is given to neither men nor women", () => {
+  const men = new Set(full.givenNames({ count: 3000, gender: "male", seed: "even" }).map((g) => g.kanji));
+  assert.ok(!men.has("うい"));
+});
+
+test("widen: false keeps the given names to bearers born in the years asked for", () => {
+  const wide = full.people({ count: 50, era: "reiwa", seed: "w", today: "2026-12-07" });
+  assert.equal(wide.length, 50);
+  assert.ok(wide.every((p) => p.birthYear >= 2019));
+  const narrow = full.people({ count: 20, era: "reiwa", seed: "w", widen: false, unique: false, today: "2026-12-07" });
+  assert.ok(narrow.every((p) => p.given.count > 0));
+  assert.throws(() => full.people({ count: 1, decade: 2020, gender: "unisex", seed: "w", widen: false, themes: ["numbers"] }), RangeError);
 });

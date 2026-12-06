@@ -45,7 +45,10 @@ function unihan() {
       const value = m[3];
       const one = get(ch);
       if (m[2] === "kDefinition") one.meaning = value;
-      else if (m[2] === "kJapanese") one.readings = value.split(" ").map(toHira);
+      else if (m[2] === "kJapanese") {
+        one.readings = value.split(" ").map(toHira);
+        one.kun = value.split(" ").filter(isHira);
+      }
       else if (m[2] === "kJoyoKanji") one.joyo = true;
       else if (m[2] === "kJinmeiyoKanji") one.jinmeiyo = true;
       else if (m[2] === "kTotalStrokes") one.strokes = Number(value.split(" ")[0]);
@@ -85,6 +88,18 @@ const REGION_OF_PREF = (iso) => {
 };
 
 const stageNames = new Set(existsSync(join(SRC, "wikidata-stage-names.tsv")) ? readFileSync(join(SRC, "wikidata-stage-names.tsv"), "utf8").split("\n").slice(1).map(qid).filter(Boolean) : []);
+// a recorded birth name (P1477) or pseudonym (P742): the label may be a pen or stage name
+const bornAs = new Map();
+if (existsSync(join(SRC, "wikidata-birth-names.tsv"))) {
+  for (const line of readFileSync(join(SRC, "wikidata-birth-names.tsv"), "utf8").split("\n").slice(1)) {
+    const [p, birth, pseudonym] = line.split("\t");
+    if (!p) continue;
+    const one = bornAs.get(qid(p)) ?? { births: [], pseudonyms: [] };
+    if (strip(birth)) one.births.push(strip(birth).replace(/[\s\u3000・=＝]/g, ""));
+    if (strip(pseudonym)) one.pseudonyms.push(strip(pseudonym).replace(/[\s\u3000・=＝]/g, ""));
+    bornAs.set(qid(p), one);
+  }
+}
 const people = new Map();
 const files = readdirSync(SRC).filter((f) => /^wikidata-people-\d+-\d+\.tsv$/.test(f)).sort();
 for (const file of files) {
@@ -175,9 +190,27 @@ const entry = (map, kanji, kana) => {
   if (!map.has(key)) map.set(key, { kanji, kana, count: 0, m: 0, f: 0, decades: new Array(DECADES).fill(0), regions: new Array(9).fill(0) });
   return map.get(key);
 };
+// A label that is a pen or stage name: the person's recorded pseudonym, or a birth name in Japanese that does not hold the label's given name
+// (a birth name with only another family name is a marriage or adoption, and the given name is still real).
+const JAPANESE = /[ぁ-ゖァ-ヺ一-鿿々]/;
+const isPenName = (s) => {
+  const known = bornAs.get(s.id);
+  if (!known) return false;
+  const label = s.famKanji + s.givKanji;
+  if (known.pseudonyms.includes(label)) return true;
+  const births = known.births.filter((b) => JAPANESE.test(b));
+  return births.length > 0 && !births.some((b) => b === label || b.endsWith(s.givKanji));
+};
 let usedPeople = 0;
+let penNames = 0;
+const penList = [];
 for (const s of split) {
   if (!okSurname(s.famKanji, s.famKana) || !okGiven(s.givKanji, s.givKana)) continue;
+  if (isPenName(s)) {
+    penNames++;
+    penList.push(`${s.famKanji} ${s.givKanji} (${s.year}) born ${bornAs.get(s.id).births.join("/")} pseud ${bornAs.get(s.id).pseudonyms.join("/")}`);
+    continue;
+  }
   // a given name in katakana after the war, or katakana mixed with kanji (マリ子), is nearly always a stage name
   if (/[ァ-ヺ]/.test(s.givKanji) && (s.year >= 1945 || KANJI.test(s.givKanji))) continue;
   usedPeople++;
@@ -195,37 +228,92 @@ const SURNAMES = keep(surnames, (e) => e.count >= MIN_PEOPLE);
 const GIVEN = keep(given, (e) => e.count >= (KANJI.test(e.kanji) ? MIN_PEOPLE : 3) && e.m + e.f > 0);
 
 // ---------- reading of each kanji: Unihan's readings, then what real names teach ----------
+// Names that are read as a whole, not kanji by kanji (熟字訓 jukujikun and other set readings): such a name keeps its reading in one piece.
+// Each is a run of kanji with the reading it takes as a whole; a name holding the run with that reading (or its voiced form) is not split.
+const WHOLE = `明日 あす 今日 きょう 五月 さつき 弥生 やよい 長谷 はせ 服部 はっとり 東海林 しょうじ 小鳥遊 たかなし 日下 くさか 五十嵐 いがらし 五十嵐 いからし
+伊達 だて 飛鳥 あすか 大和 やまと 百合 ゆり 蔵人 くろうど 蔵人 くらんど 七夕 たなばた 紅葉 もみじ 時雨 しぐれ 小豆 あずき 海老 えび 十六夜 いざよい
+東風 こち 東雲 しののめ 和泉 いずみ 出雲 いずも 春日 かすが 我孫子 あびこ 御手洗 みたらい 十河 そごう 九十九 つくも 月見里 やまなし 四月一日 わたぬき
+八月一日 ほずみ 刑部 おさかべ 主計 かずえ 土師 はじ 吹雪 ふぶき 向日葵 ひまわり 日向 ひゅうが 木綿 ゆう 狩野 かのう 胡桃 くるみ 雲雀 ひばり 紫陽花 あじさい 柳生 やぎゅう 右衛門 えもん`
+  .split(/\s+/)
+  .reduce((out, w, i, all) => (i % 2 ? out : [...out, [w, all[i + 1]]]), []);
+const voiced = (r) => (VOICE[r[0]] ? VOICE[r[0]] + r.slice(1) : r);
+const readAsWhole = (kanji, kana) => WHOLE.some(([run, r]) => kanji.includes(run) && (kana.includes(r) || kana.includes(voiced(r))));
+// A piece never starts with a small kana, ん or ー (日向 ひ.ゅうが is no split), and never ends inside a syllable (柳生 やぎゅ.う).
+const BAD_START = /^[ぁぃぅぇぉゃゅょゎっんー]|[ゃゅょ]$/;
+// The stem a kun reading gives inside a name (連用形): 落ちる おちる → おち (落合), 有る ある → あり (有栖), 富む とむ → とみ, 長い ながい → なが.
+const I_ROW = { う: "い", く: "き", ぐ: "ぎ", す: "し", つ: "ち", ぬ: "に", ぶ: "び", む: "み", る: "り" };
+const stemsOf = (r) => {
+  if (r.length < 2) return [];
+  const body = r.slice(0, -1);
+  const last = r[r.length - 1];
+  const out = [];
+  if (last === "い" && r.length >= 3) out.push(body);
+  if (last === "る" && /[いきぎしじちぢにひびぴみりえけげせぜてでねへべぺめれ]$/.test(body)) out.push(body);
+  if (I_ROW[last]) out.push(body + I_ROW[last]);
+  return out;
+};
+// the old and new forms of a kanji share their readings (冨 and 富, 邊 and 辺)
+const ITAIJI = "髙高﨑崎嵜崎碕崎邊辺邉辺齋斎齊斉澤沢濱浜濵浜廣広櫻桜國国德徳惠恵眞真學学實実壽寿榮栄圓円藏蔵淺浅嶋島嶌島冨富瀨瀬曾曽桒桑黑黒驒騨萬万與与條条傳伝佛仏龜亀戶戸槇槙晉晋竝並";
+const kin = new Map();
+const link = (a, b) => {
+  if (!kin.has(a)) kin.set(a, new Set());
+  kin.get(a).add(b);
+};
+for (let i = 0; i < [...ITAIJI].length; i += 2) {
+  const [a, b] = [[...ITAIJI][i], [...ITAIJI][i + 1]];
+  link(a, b);
+  link(b, a);
+}
+for (const [ch, v] of KANJI_INFO) for (const other of v.variants ?? []) {
+  link(ch, other);
+  link(other, ch);
+}
 const learned = new Map();
 const learn = (ch, r, n) => {
   if (!learned.has(ch)) learned.set(ch, new Map());
   learned.get(ch).set(r, (learned.get(ch).get(r) ?? 0) + n);
 };
+// Scores: a reading of the kanji's own 1, a learned reading more; a stem, voiced or shortened (っ) form, or a variant's reading 0.5 to 0.9;
+// a mere front part of a reading (香 か from かおり) 0.4 at most. Below FULL a reading is "weak".
+const FULL = 0.5;
 function candidates(ch) {
   const out = new Map();
   const add = (r, score) => {
-    if (r && (out.get(r) ?? -1) < score) out.set(r, score);
+    if (r && !BAD_START.test(r) && (out.get(r) ?? -1) < score) out.set(r, score);
   };
-  const base = KANJI_INFO.get(ch)?.readings ?? [];
-  for (const r of base) {
-    add(r, 1);
-    if (VOICE[r[0]]) add(VOICE[r[0]] + r.slice(1), 0.6);
-    if (HALF[r[0]]) add(HALF[r[0]] + r.slice(1), 0.4);
-    if (r.length > 1 && "つくちき".includes(r[r.length - 1])) add(r.slice(0, -1) + "っ", 0.5);
-    for (let k = 1; k < r.length; k++) add(r.slice(0, k), 0.1 * k);
-  }
+  const own = (c, scale) => {
+    const info = KANJI_INFO.get(c) ?? {};
+    for (const r of info.readings ?? []) {
+      add(r, scale);
+      if (VOICE[r[0]]) add(VOICE[r[0]] + r.slice(1), 0.6 * scale);
+      if (HALF[r[0]]) add(HALF[r[0]] + r.slice(1), 0.5 * scale);
+      if (r.length > 1 && "つくちき".includes(r[r.length - 1])) add(r.slice(0, -1) + "っ", 0.5 * scale);
+      for (let k = 1; k < r.length; k++) add(r.slice(0, k), Math.min(0.4, 0.1 * k) * scale);
+    }
+    for (const r of info.kun ?? []) for (const stem of stemsOf(r)) {
+      add(stem, 0.9 * scale);
+      if (VOICE[stem[0]]) add(VOICE[stem[0]] + stem.slice(1), 0.55 * scale);
+    }
+  };
+  own(ch, 1);
+  if (!out.size || [...out.values()].every((s) => s < FULL)) for (const other of kin.get(ch) ?? []) own(other, 0.8);
   for (const [r, n] of learned.get(ch) ?? []) add(r, 1 + Math.log(1 + n));
   return out;
 }
 const candCache = new Map();
 const cands = (ch) => candCache.get(ch) ?? (candCache.set(ch, candidates(ch)), candCache.get(ch));
-/** The best split of `kana` among the characters of `kanji`, or null. With `wild`, one kanji may take any 1 to 4 kana (it is then learnt). */
-function align(kanji, kana, wild) {
+/**
+ * The best split of `kana` among the characters of `kanji`, or null. With `wild`, one kanji may take any 1 to 4 kana (it is then learnt),
+ * but only when every other kanji takes a full reading: a guess beside a mere front part (蔵人 く.ろうど) is not a split.
+ * While learning (`strict` false) that is allowed, since a reading is learnt only when three names agree on it.
+ */
+function align(kanji, kana, wild, strict = true) {
   const chars = [...kanji];
   const n = chars.length;
   const memo = new Map();
-  const go = (i, p, usedWild) => {
-    if (i === n) return p === kana.length ? { score: 0, parts: [], wildAt: -1 } : null;
-    const key = `${i},${p},${usedWild}`;
+  const go = (i, p, usedWild, usedWeak) => {
+    if (i === n) return p === kana.length && !(strict && usedWild && usedWeak) ? { score: 0, parts: [], wildAt: -1 } : null;
+    const key = `${i},${p},${usedWild},${usedWeak}`;
     if (memo.has(key)) return memo.get(key);
     let best = null;
     const ch = chars[i];
@@ -238,13 +326,14 @@ function align(kanji, kana, wild) {
     } else for (const [r, s] of cands(ch)) options.push([r, s]);
     for (const [r, s] of options) {
       if (!kana.startsWith(r, p)) continue;
-      const rest = go(i + 1, p + r.length, usedWild);
+      const rest = go(i + 1, p + r.length, usedWild, usedWeak || s < FULL);
       if (rest && (!best || rest.score + s > best.score)) best = { score: rest.score + s, parts: [r, ...rest.parts], wildAt: rest.wildAt };
     }
     if (wild && !usedWild && KANJI.test(ch) && ch !== "々") {
       for (let len = 1; len <= 4 && p + len <= kana.length; len++) {
-        const rest = go(i + 1, p + len, true);
         const wildReading = kana.slice(p, p + len);
+        if (BAD_START.test(wildReading)) continue;
+        const rest = go(i + 1, p + len, true, usedWeak);
         // a guess that only lengthens a reading the kanji already has (渡 わた → わたな) is less likely than a new one
         const penalty = [...cands(ch).keys()].some((r) => r.length < len && wildReading.startsWith(r)) ? 2.5 : 1.5;
         if (rest && (!best || rest.score - penalty > best.score)) best = { score: rest.score - penalty, parts: [wildReading, ...rest.parts], wildAt: i };
@@ -253,31 +342,41 @@ function align(kanji, kana, wild) {
     memo.set(key, best);
     return best;
   };
-  return go(0, 0, false);
+  return go(0, 0, false, false);
 }
 const ALL = [...SURNAMES, ...GIVEN];
 for (let pass = 0; pass < 3; pass++) {
   candCache.clear();
   const found = new Map();
+  const front = new Map();
   for (const e of ALL) {
     if ([...e.kanji].length === 1 && KANJI.test(e.kanji)) {
       found.set(`${e.kanji}\t${e.kana}`, 3);
       continue;
     }
-    const a = align(e.kanji, e.kana, true);
-    if (a && a.wildAt >= 0) {
-      const ch = [...e.kanji][a.wildAt];
-      const key = `${ch}\t${a.parts[a.wildAt]}`;
+    if (readAsWhole(e.kanji, e.kana)) continue;
+    const a = align(e.kanji, e.kana, true, false);
+    if (!a) continue;
+    if (a.wildAt >= 0) {
+      const key = `${[...e.kanji][a.wildAt]}\t${a.parts[a.wildAt]}`;
       found.set(key, (found.get(key) ?? 0) + 1);
+      continue;
     }
+    // a front part of a reading (夫 お from おっと, 昭 あき from あきらか) that three names use without any guess becomes a reading of its own
+    [...e.kanji].forEach((ch, i) => {
+      if (!KANJI.test(ch) || ch === "々" || (cands(ch).get(a.parts[i]) ?? 0) >= FULL) return;
+      const key = `${ch}\t${a.parts[i]}`;
+      front.set(key, (front.get(key) ?? 0) + 1);
+    });
   }
   learned.clear();
   for (const [key, n] of found) if (n >= 3) learn(...key.split("\t"), n);
+  for (const [key, n] of front) if (n >= 3) learn(...key.split("\t"), 0);
 }
 candCache.clear();
 const nameReadings = new Map();
 for (const e of ALL) {
-  const a = [...e.kanji].length === 1 ? { parts: [e.kana] } : align(e.kanji, e.kana, true);
+  const a = [...e.kanji].length === 1 ? { parts: [e.kana] } : readAsWhole(e.kanji, e.kana) ? null : align(e.kanji, e.kana, true);
   e.parts = a && KANJI.test(e.kanji) ? a.parts : null;
   if (a) [...e.kanji].forEach((ch, i) => {
     if (!KANJI.test(ch) || ch === "々") return;
@@ -334,6 +433,23 @@ const themesOf = (e, isGiven) => {
   return THEME_KEYS.map((t, i) => (set.has(t) ? i.toString(36) : "")).join("");
 };
 
+// ---------- whom a given name is given to, from Wikidata's given-name items (for names with few bearers) ----------
+const SEX_OF_TYPE = { Q12308941: "m", Q11879590: "f", Q3409032: "u" };
+const itemSex = new Map();
+if (existsSync(join(SRC, "wikidata-given-name-items.tsv"))) {
+  for (const line of readFileSync(join(SRC, "wikidata-given-name-items.tsv"), "utf8").split("\n").slice(1)) {
+    const [, type, label, kana] = line.split("\t");
+    const sex = SEX_OF_TYPE[qid(type)];
+    const reading = toHira(strip(kana));
+    if (!sex || !isHira(reading)) continue;
+    for (const key of [`${strip(label) || reading}\t${reading}`]) {
+      const had = itemSex.get(key);
+      itemSex.set(key, had && had !== sex ? "u" : sex);
+    }
+  }
+}
+const sexMark = (e) => itemSex.get(`${e.kanji}\t${e.kana}`) ?? (toHira(e.kanji) === e.kana ? itemSex.get(`${e.kana}\t${e.kana}`) : undefined) ?? "";
+
 // ---------- write ----------
 const HEADER = (what) => `// Made by scripts/build-data.mjs from ${what}. Do not edit; run \`pnpm data\`.\n`;
 const reading = (e) => (e.parts && e.parts.length > 1 ? e.parts.join(".") : e.kana);
@@ -342,9 +458,10 @@ const nums = (arr) => {
   while (last > 0 && arr[last - 1] === 0) last--;
   return arr.slice(0, last).map((n) => (n ? n.toString(36) : "")).join(",");
 };
-// surname line: kanji|reading (dots between kanji)|count|regions|themes   given line: kanji|reading|male|female|decades|themes
+// surname line: kanji|reading (dots between kanji)|count|regions|themes
+// given line: kanji|reading|male|female|decades|themes|sex of the Wikidata given-name item (m, f, u or blank)
 const surnameLine = (e) => [e.kanji, reading(e), e.count.toString(36), nums(e.regions), themesOf(e, false)].join("|");
-const givenLine = (e) => [e.kanji, reading(e), e.m.toString(36), e.f.toString(36), nums(e.decades), themesOf(e, true)].join("|");
+const givenLine = (e) => [e.kanji, reading(e), e.m.toString(36), e.f.toString(36), nums(e.decades), themesOf(e, true), sexMark(e)].join("|").replace(/\|+$/, "");
 const WIKIDATA = "Wikidata (CC0 1.0): the names of Japanese people with a birth date and a name in kana (P1814), read on " + day;
 function writeData(name, lines, what, licence) {
   const text = `${HEADER(what)}// ${licence}\nconst data: string = ${JSON.stringify(lines.join("\n"))};\nexport default data;\n`;
@@ -380,7 +497,6 @@ const joyo = [...KANJI_INFO].filter(([, v]) => v.joyo).map(([k]) => k).sort().jo
 const jinmeiyo = [...KANJI_INFO].filter(([, v]) => v.jinmeiyo).map(([k]) => k).sort().join("");
 // old and variant forms of kanji (異体字) that families keep in their names, each with the standard form: well-known pairs, kept only where Unihan
 // also links the two (kJapaneseNewVariant, kJapaneseOldVariant, kSemanticVariant or kZVariant), so each pair has a source
-const ITAIJI = "髙高﨑崎嵜崎碕崎邊辺邉辺齋斎齊斉澤沢濱浜濵浜廣広櫻桜國国德徳惠恵眞真學学實実壽寿榮栄圓円藏蔵淺浅嶋島嶌島冨富瀨瀬曾曽桒桑黑黒驒騨萬万與与條条傳伝佛仏龜亀戶戸槇槙晉晋竝並";
 const variants = [];
 for (let i = 0; i < [...ITAIJI].length; i += 2) {
   const [from, to] = [[...ITAIJI][i], [...ITAIJI][i + 1]];
@@ -391,6 +507,8 @@ for (let i = 0; i < [...ITAIJI].length; i += 2) {
   else console.warn(`not linked in Unihan, left out: ${from} ${to}`);
 }
 const nameKanji = new Set(ALL.flatMap((e) => [...e.kanji]));
+const decadePeopleAll = new Array(DECADES).fill(0);
+for (const e of given.values()) e.decades.forEach((n, i) => (decadePeopleAll[i] += n));
 writeFileSync(
   join(OUT, "lists.ts"),
   `${HEADER(UNIHAN)}// Data: Unicode License v3. The lists themselves are the Ministry of Justice's (人名用漢字) and the Agency for Cultural Affairs' (常用漢字表).\n` +
@@ -399,7 +517,8 @@ writeFileSync(
     `/** Pairs of an old or variant form and the form it stands for (髙高). */\nexport const VARIANTS = ${JSON.stringify(variants.sort().join(""))};\n` +
     `/** The theme keys, in the order the data's theme letters count them. */\nexport const THEME_KEYS = ${JSON.stringify(THEME_KEYS)} as const;\n` +
     `/** The first decade the data's decade counts start at. */\nexport const FIRST_DECADE = ${FIRST_DECADE};\n` +
-    `/** How many people of the source the counts were taken from. */\nexport const PEOPLE = ${usedPeople};\n`,
+    `/** How many people of the source the counts were taken from. */\nexport const PEOPLE = ${usedPeople};\n` +
+    `/** How many of them were born in each decade from FIRST_DECADE: what a given name's counts are weighed against. */\nexport const DECADE_PEOPLE: readonly number[] = ${JSON.stringify(decadePeopleAll)};\n`,
 );
 
 // ---------- JMnedict, for the opt-in entry ----------
@@ -440,9 +559,9 @@ const decadePeople = new Array(DECADES).fill(0);
 for (const e of GIVEN) e.decades.forEach((n, i) => (decadePeople[i] += n));
 const stats = {
   built: day,
-  people: { inWikidataFiles: people.size, split: split.length, used: usedPeople },
+  people: { inWikidataFiles: people.size, split: split.length, penNames, used: usedPeople },
   surnames: { all: surnames.size, kept: SURNAMES.length, core: Math.min(CORE_SURNAMES, SURNAMES.length), coreShareOfPeople: Number(coverage(SURNAMES, CORE_SURNAMES).toFixed(4)), keptPeople: surnamePeople, aligned: SURNAMES.filter((e) => e.parts).length },
-  given: { all: given.size, kept: GIVEN.length, core: GIVEN_CORE.length, aligned: GIVEN.filter((e) => e.parts).length, readings: new Set(GIVEN.map((e) => e.kana)).size, male: GIVEN.filter((e) => e.m > e.f).length, female: GIVEN.filter((e) => e.f > e.m).length },
+  given: { withItemSex: GIVEN.filter((e) => sexMark(e)).length, all: given.size, kept: GIVEN.length, core: GIVEN_CORE.length, aligned: GIVEN.filter((e) => e.parts).length, readings: new Set(GIVEN.map((e) => e.kana)).size, male: GIVEN.filter((e) => e.m > e.f).length, female: GIVEN.filter((e) => e.f > e.m).length },
   decades: Object.fromEntries(decadePeople.map((n, i) => [FIRST_DECADE + i * 10, n])),
   regions: ["hokkaido", "tohoku", "kanto", "chubu", "kansai", "chugoku", "shikoku", "kyushu", "okinawa"].map((r, i) => [r, SURNAMES.reduce((n, e) => n + e.regions[i], 0)]),
   kanji: { inNames: nameKanji.size, table: allKanji.size, core: coreKanji.size, joyo: [...joyo].length, jinmeiyo: [...jinmeiyo].length, variants: variants.length, withNameReadings: nameReadings.size },
@@ -450,6 +569,8 @@ const stats = {
   bytes: sizes,
   sources,
 };
+// NANORI_DIAG names a file outside the repository for the build's working notes (the pen names left out)
+if (process.env.NANORI_DIAG) writeFileSync(process.env.NANORI_DIAG, `${JSON.stringify({ penNames: penList }, null, 1)}\n`);
 writeFileSync("data/stats.json", `${JSON.stringify(stats, null, 2)}\n`);
 console.log(JSON.stringify({ ...stats, sources: Object.keys(sources.sha256 ?? {}).length }, null, 2));
 console.log("hash of the data:", createHash("sha256").update(readdirSync(OUT).sort().map((f) => readFileSync(join(OUT, f))).join("")).digest("hex").slice(0, 16));

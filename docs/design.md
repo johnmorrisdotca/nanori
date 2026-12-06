@@ -35,16 +35,22 @@ Looked at and not used:
 Each name is a line of text in a generated module (`src/data/`), split by `|`:
 
 - family name: written form, reading with a `.` between the kanji's parts (`さ.とう`), people, people by region, themes.
-- given name: written form, reading with parts, men, women, people by decade from the 1860s, themes.
+- given name: written form, reading with parts, men, women, people by decade from the 1860s, themes, and whom Wikidata's item for the name says it is for (m, f or u).
 - kanji: character, short meaning, strokes, list (jōyō, jinmeiyō or other), the readings names give it with counts.
 
-The reading of each kanji in a name is found by matching the name's reading against the kanji's Unihan readings (with voicing, っ and shortened readings) and against what other real names teach; one unknown kanji may be guessed. The parts let romaji keep long vowels inside one kanji only (井上 is Inoue, 大野 is Ōno) and let furigana sit over each kanji.
+The reading of each kanji in a name is found by matching the name's reading against the kanji's Unihan readings and the forms they take in names: voiced (つか → づか), shortened with っ, and the stem of a verb or adjective (落ちる ochiru → おち in 落合 Ochiai, 有る aru → あり in 有栖 Arisu, 長い nagai → なが), with an old or new form's readings for a kanji that has few (冨 and 富); then against what other real names teach (a reading three names agree on is learnt). One unknown kanji may be guessed, but only when every other kanji takes a full reading, not a mere front part of one. A piece never starts with a small kana, ん or ー. A name read as a whole (熟字訓 jukujikun such as 明日香 Asuka, 長谷川 Hasegawa, 服部 Hattori, 蔵人 Kurōdo: a short list in `scripts/build-data.mjs`) or one no split fits honestly keeps its reading in one piece, and its furigana spans the whole name. `test/splits.test.ts` checks 109 names against the split a reader would give. The parts let romaji keep long vowels inside one kanji only (井上 is Inoue, 大野 is Ōno) and let furigana sit over each kanji.
 
 The main entry holds the core: the 2,000 most common family names and the 3,000 most common given names, plus the most common of each decade. `/full` holds every name. `/jmnedict` holds the dictionary.
 
 ## Picking
 
 A name is picked by weight: the number of people who carry it, among people born in the years asked for (by default 1950 to 2007, adults today), split by sex. "mixed" uses the square root of that, so less common names come up more; "rare" picks evenly among the names past the ones that cover the first 60% of people. A seed string drives a small generator (sfc32), so the same seed gives the same names everywhere. A birth date is drawn from the decades the given name's bearers were born in.
+
+A given name counts for a decade only when it belongs there: its use, weighed against how many people of the data were born in each decade, has a tenth or more within ten years either side of it. So one 貞雄 (Sadao) born in 2000 does not make 貞雄 a name of the 2000s. When the years asked for hold fewer than 2,000 people (the 2010s and 2020s), the years are widened ten at a time until they do; `widen: false` refuses instead.
+
+Gender follows the bearers' sexes. Wikidata's given-name item (male, female or unisex given name) counts as one more bearer, so it settles a tie but never outweighs the people; a name still even is given only when `gender: "unisex"` is asked for.
+
+People whose Wikidata entry records a pseudonym equal to their name, or a birth name in Japanese that does not contain their given name, are left out as pen or stage names; a birth name with only another family name is a marriage or adoption, and the person counts.
 
 ## Licences
 

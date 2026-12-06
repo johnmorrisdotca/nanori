@@ -33,13 +33,13 @@ toCSV(rows);
 
 ### What's in it
 
-- **Real names, weighted by how common they are.** 9,310 family names and 14,739 given names, each carried by at least two real people (Wikidata, CC0). 佐藤 comes up as often as it does in a class list; nothing is made by joining kanji.
+- **Real names, weighted by how common they are.** 9,240 family names and 14,625 given names, each carried by at least two real people (Wikidata, CC0). 佐藤 comes up as often as it does in a class list; nothing is made by joining kanji.
 - **`rarity`**: `common` (true to life, the default), `mixed`, or `rare`.
 - **Seeded**: a seed string gives the same names on every machine and in every browser.
 - **Every way to write a name**: kanji, hiragana, katakana, half-width katakana, Hepburn with long-vowel marks (Satō), plain ASCII (Sato) and passport style (SATO, HOMMA), and each kanji with the reading it takes and its meaning.
 - **Eras that the data supports**: given names by the decade their bearers were born in, from the 1870s; `era: "showa"` or `decade: 1950` gives names that people born then carry (恵子, 美智子, 雅之), a birth date in those years and an age.
 - **Many readings, many spellings**: `waysToWrite("Haruto")` and `readingsOf("林")`, from real people's names; `/jmnedict` adds JMnedict's 333,047 name entries.
-- **Order, honorifics and furigana**: Japanese or Western order, さん, 様, 君, ちゃん, 先生, and ruby HTML with each kanji over its own reading.
+- **Order, honorifics and furigana**: Japanese or Western order, さん, 様, 君, ちゃん, 先生, and ruby HTML with each kanji over its own reading (and a whole-word reading over the whole name).
 - **Regions**: family names typical of Okinawa, Tōhoku and seven other regions, from where people were born.
 - **Themes**: 20 themes from the kanji's meanings (sea, sky, seasons, flowers, colours, virtue, numbers, birth order and more).
 - **Validation**: is a kanji allowed in a given name today (jōyō and jinmeiyō, all 2,140 + 864), stroke counts, does a furigana fit a name, old kanji forms (髙 and 高).
@@ -55,8 +55,8 @@ Measured on 2026-12-07 (theirs from version 1.0.0's `lib/database.js`; ours from
 
 | | nihon-name-generator 1.0.0 | nanori |
 |---|---|---|
-| Family names | 331 rows, 266 different | 2,000 in the main import, 9,310 in `/full` |
-| Given names | 2,106 rows, some made by joining kanji (十広, 不二博) | 3,024 in the main import, 14,739 in `/full`, all carried by real people |
+| Family names | 331 rows, 266 different | 2,000 in the main import, 9,240 in `/full` |
+| Given names | 2,106 rows, some made by joining kanji (十広, 不二博) | 3,024 in the main import, 14,625 in `/full`, all carried by real people |
 | Picked by how common | no (佐藤 as likely as the rarest) | yes, with `rarity` |
 | Seed | no | yes |
 | Readings per written name | one | all that real people use (25 ways to write きよし Kiyoshi) |
@@ -186,7 +186,7 @@ Every function takes one options object; every option is optional.
 | `toRomaji(kana, style)`, `fromRomaji`, `romajiKey` | romaji |
 | `stats()` | counts |
 
-Options: `seed`, `gender` (`male`, `female`, `unisex`, `any`), `era` (`meiji`, `taisho`, `showa`, `heisei`, `reiwa`), `decade` (1950), `born` (`{ from, to }`, default 1950 to 2007), `rarity`, `region`, `length` (characters), `themes`, `today` (the date ages count to; set it for output that never changes).
+Options: `seed`, `gender` (`male`, `female`, `unisex`, `any`), `era` (`meiji`, `taisho`, `showa`, `heisei`, `reiwa`), `decade` (1950), `born` (`{ from, to }`, default 1950 to 2007), `rarity`, `region`, `length` (characters), `themes`, `widen` (default true: when the years asked for are thin in the data, take given names from the nearest decades; false to refuse), `today` (the date ages count to; set it for output that never changes).
 
 Name objects are shared and frozen: copy one before changing it. Errors are `RangeError`s that say what was wrong and what is allowed.
 
@@ -196,7 +196,9 @@ The package draws nothing; the demo uses the family's stylesheet.
 
 ## Limits
 
-- The counts are of notable people in Wikidata, not the whole population: there are more men than women and more people born 1920 to 1990. Family names follow the population well; given names after 2010 are thin, so `era: "reiwa"` takes names from the nearest decades with data (the birth dates stay in the years asked for). See [docs/coverage.md](docs/coverage.md).
+- The counts are of notable people in Wikidata, not the whole population: there are more men than women and more people born 1920 to 1990. Family names follow the population well. **Given names after 2010 are thin, and no free-to-reuse source of recent names exists** (the yearly rankings forbid copying), so `era: "reiwa"` takes names from the 2000s, the nearest decades with enough people (the birth dates stay in the years asked for); `widen: false` refuses instead. [docs/coverage.md](docs/coverage.md) has the measurements.
+- Pen and stage names are left out where Wikidata records the person's birth name or pseudonym; some remain where it does not.
+- A name read as a whole (熟字訓 jukujikun: 明日香 Asuka, 長谷川 Hasegawa) has no per-kanji split; `parts[i].reading` is null and its furigana spans the whole name.
 - Meanings are Unihan's short English glosses, in both languages.
 - Ages count to today unless `today` is given, so output with a seed but no `today` changes age on birthdays.
 
@@ -215,8 +217,6 @@ The demo is in English and Japanese; every Japanese string is listed beside its 
 ## Roadmap
 
 - Given names after 2010, if the owners of a yearly ranking give permission.
-- A monthly refresh of the sources.
-- The family's documentation site and embed page.
 
 ## Architecture
 

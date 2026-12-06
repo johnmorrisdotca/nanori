@@ -13,7 +13,7 @@ Which names are kept (two or more people), how they are counted and split into k
 
 ## Wikidata
 
-The names, sexes, birth years and places of birth are read from Wikidata (https://www.wikidata.org) through its query service on 2026-12-06. Wikidata's structured data is under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/; https://www.wikidata.org/wiki/Wikidata:Licensing). No credit is required; it is given here all the same: *Names from Wikidata (CC0).*
+The names, sexes, birth years and places of birth are read from Wikidata (https://www.wikidata.org) through its query service on 2026-12-06; the recorded birth names and pseudonyms (used to leave pen and stage names out) and the given-name items (whom a name is for) on 2026-12-07. Wikidata's structured data is under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/; https://www.wikidata.org/wiki/Wikidata:Licensing). No credit is required; it is given here all the same: *Names from Wikidata (CC0).*
 
 ## Unihan
 

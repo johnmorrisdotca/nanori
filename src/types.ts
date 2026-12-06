@@ -26,7 +26,7 @@ export type KanjiList = "joyo" | "jinmeiyo" | "other";
 export interface KanjiPart {
   /** The character as written (a kanji, 々, or kana). */
   char: string;
-  /** The kana this character takes in this name, or null when the split of the reading is not known. */
+  /** The kana this character takes in this name, or null when the name is read as a whole (熟字訓 jukujikun, 明日香 あすか) or the split is not known. */
   reading: string | null;
   /** A short English meaning (from Unihan), empty for kana and for kanji with none. */
   meaning: string;
@@ -128,6 +128,12 @@ export interface PersonOptions extends PickOptions {
   region?: Region;
   /** The date ages are counted to: a Date or YYYY-MM-DD. Default today. Set it for output that never changes. */
   today?: Date | string;
+  /**
+   * What to do when the years asked for have too few named people in the data (births after about 2005 are thin in Wikidata).
+   * Default true: take the given names from the nearest decades that have them, widening ten years at a time (the birth dates stay in
+   * the years asked for). false: only names whose bearers were born in those years, and an error when there are none.
+   */
+  widen?: boolean;
 }
 
 /** Options for many people at once. */

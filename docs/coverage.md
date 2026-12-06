@@ -4,69 +4,88 @@ Measured from the data built on 2026-12-06 (`data/stats.json`, written by `pnpm 
 
 ## People the counts come from
 
-- 164,228 Japanese people in Wikidata with a birth date (1868 on) and a name in kana; 156,923 split into family and given name; 153,318 kept (both names well formed).
+- 164,228 Japanese people in Wikidata with a birth date (1868 on) and a name in kana; 156,923 split into family and given name; 152,094 kept (both names well formed).
+- Left out: people known by a stage or ring name by their work (sumo, rakugo, kabuki, professional wrestling, haiku), and 1,348 more whose Wikidata entry records a pseudonym equal to their name, or a birth name in Japanese that does not hold their given name (pen and stage names such as 泉 鏡花 Izumi Kyōka, born 泉 鏡太郎).
 
 ## Family names
 
-- 9,310 family names (kanji with reading) carried by at least two people; 19,095 seen in all.
-- The main import holds the 2,000 most common, which cover **81.1%** of the people counted; `/full` holds all 9,310, which cover 93.6%.
-- 9,248 of them have each kanji's share of the reading.
+- 9,240 family names (kanji with reading) carried by at least two people; 18,990 seen in all.
+- The main import holds the 2,000 most common, which cover **81.3%** of the people counted; `/full` holds all 9,240, which cover 93.6%.
+- 9,112 of them have each kanji's share of the reading.
 
 ## Given names
 
-- 14,739 given names (written form with reading) carried by at least two people; 43,595 seen in all; 3,953 different readings.
-- Mostly male: 11,161; mostly female: 3,374; the rest borne by both.
+- 14,625 given names (written form with reading) carried by at least two people; 43,238 seen in all; 3,913 different readings.
+- Mostly male: 11,070; mostly female: 3,349; the rest borne by both. 3,456 also have a Wikidata given-name item saying whom the name is for, which settles a tie; a name still even (one man, one woman) is given only when `gender: "unisex"` is asked for.
 - The main import holds 3,024: the most common overall and the most common of every decade.
-- 14,193 of them have each kanji's share of the reading.
+- 14,033 of them have each kanji's share of the reading. A name read as a whole (熟字訓 jukujikun such as 明日香 Asuka, 長谷川 Hasegawa, 服部 Hattori) has no split: its furigana goes over the whole name. `test/splits.test.ts` holds 109 names whose split a reader would give.
 
 People counted by the decade they were born in (this is what eras are drawn from):
 
 | Decade | People |
 |---|---|
-| 1860s | 326 |
-| 1870s | 1,726 |
-| 1880s | 2,591 |
-| 1890s | 3,539 |
-| 1900s | 4,988 |
-| 1910s | 4,986 |
-| 1920s | 7,187 |
-| 1930s | 9,730 |
-| 1940s | 12,901 |
-| 1950s | 14,168 |
-| 1960s | 14,836 |
-| 1970s | 15,468 |
-| 1980s | 16,788 |
-| 1990s | 12,336 |
-| 2000s | 2,609 |
-| 2010s | 38 |
+| 1860s | 325 |
+| 1870s | 1,701 |
+| 1880s | 2,576 |
+| 1890s | 3,507 |
+| 1900s | 4,929 |
+| 1910s | 4,940 |
+| 1920s | 7,099 |
+| 1930s | 9,589 |
+| 1940s | 12,758 |
+| 1950s | 14,028 |
+| 1960s | 14,716 |
+| 1970s | 15,392 |
+| 1980s | 16,732 |
+| 1990s | 12,305 |
+| 2000s | 2,601 |
+| 2010s | 37 |
 | 2020s | 1 |
 
 ## Regions (family names by where people were born)
 
 | Region | People |
 |---|---|
-| hokkaido | 4,257 |
-| tohoku | 6,068 |
-| kanto | 37,825 |
-| chubu | 11,322 |
-| kansai | 16,991 |
-| chugoku | 4,617 |
-| shikoku | 2,533 |
-| kyushu | 8,831 |
-| okinawa | 580 |
+| hokkaido | 4,225 |
+| tohoku | 5,990 |
+| kanto | 37,368 |
+| chubu | 11,200 |
+| kansai | 16,820 |
+| chugoku | 4,554 |
+| shikoku | 2,512 |
+| kyushu | 8,738 |
+| okinawa | 574 |
 
 ## Kanji
 
-- 2,140 jōyō (常用漢字) and 864 jinmeiyō (人名用漢字) kanji, all in `/full` with meaning and strokes; 1,830 different kanji appear in the names; 1,737 have the readings real names give them, with counts.
+- 2,140 jōyō (常用漢字) and 864 jinmeiyō (人名用漢字) kanji, all in `/full` with meaning and strokes; 1,826 different kanji appear in the names; 1,717 have the readings real names give them, with counts.
 - 35 old and variant forms (異体字) with their standard forms.
 
 ## The dictionary (`/jmnedict`, opt-in)
 
 - 333,047 family and given name entries of JMnedict (created 2026-12-06), under 102,300 readings.
 
+## How believable the people are, measured
+
+`node scripts/quality.ts` makes 500 people (80 from each era with seed measure-<era>, 100 with the default years with seed measure-default; today 2026-12-07) and checks each against the data: is the given name used near the birth year (a tenth or more of its bearers born within 15 years either side), and do its bearers' sexes agree with the person's.
+
+| | First version (4b9bc90) | Now |
+|---|---|---|
+| Given name far from the birth year, all 500 | 51 | 49 |
+| the same, leaving out Reiwa | 41 of 420 | 13 of 420 |
+| the same, Reiwa only | 10 of 80 | 36 of 80 |
+| Different given names among 200 Reiwa boys, 200 Reiwa girls | 13, 20 | 165, 167 |
+| Given name whose bearers are mostly the other sex | 0 | 0 |
+| Given name with fewer than two bearers of known sex | 2 | 0 |
+| Names borne equally by men and women, given to men | 206 names | 0 |
+| People with a recorded pen or stage name counted | 1,348 | 0 |
+| Known splits wrong (`test/splits.test.ts`) | 10 of 109 | 0 of 109 |
+
+By era, now: Meiji 7, Taishō 3, Shōwa 0, Heisei 3, Reiwa 36 of 80, and 0 of 100 with the default years. A name belongs to a decade only when, weighed against how many people of the data were born then, a tenth of its use falls within ten years either side; a single stray bearer (a 貞雄 Sadao born in 2000) no longer counts. Reiwa is the exception: the first version drew Reiwa children from the few dozen notable people born after 2010, so they were "in era" but the same handful of names again and again; now they draw from the 2000s and are varied, but most of their names' bearers were born before 2005 (below).
+
 ## Known to be missing
 
-- **Given names after 2010.** Few notable people were born after 2005, so the 2010s and 2020s have few names; `era: "reiwa"` and `decade: 2020` take names from the nearest decades with data (the birth dates stay in the years asked for). The yearly rankings that would fix this (Meiji Yasuda, Benesse) need their owners' permission (`docs/provenance.md`).
+- **Given names after 2010.** Few notable people were born after 2005 (37 in the 2010s, 1 in the 2020s), so `era: "reiwa"`, `decade: 2010` and `decade: 2020` take their given names from the nearest decades that hold at least 2,000 people, in practice the 2000s and the 1990s; the birth dates stay in the years asked for. `widen: false` turns this off and uses only names with bearers born in the years asked for (few, and an error when there are none). **No source of recent given names that is free to reuse was found** (searched 2026-12-07): the yearly rankings (Meiji Yasuda, Benesse たまひよ, Baby Calendar) forbid copying, and so do the datasets built from them (the 2020 BMC Research Notes data of 2004 to 2018, the namae-bc corpus); the government publishes births by number, not by name; the city that publishes a few top names (Funabashi) keeps all rights. Wikidata's given-name items (CC0) give names, readings and sex but no years. Asking a ranking's owner for permission is the way to fix it (`docs/provenance.md`).
 - **Women's names.** Notable people are mostly men, more so before 1950, so there are fewer female names than male; every name is still a real one.
 - **Rare family names.** A family name carried by fewer than two notable people is not in the generator; JMnedict (`/jmnedict`) has about 140,000 family-name spellings for look-ups.
 - **Name readings (nanori) of a kanji that no counted name uses.** Unihan's readings are used for checking furigana; KANJIDIC2's nanori are not used (share-alike).

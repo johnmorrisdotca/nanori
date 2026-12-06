@@ -11,4 +11,6 @@ export const THEME_KEYS = ["sea","water","sky","seasons","flowers","plants","lig
 /** The first decade the data's decade counts start at. */
 export const FIRST_DECADE = 1860;
 /** How many people of the source the counts were taken from. */
-export const PEOPLE = 153318;
+export const PEOPLE = 152094;
+/** How many of them were born in each decade from FIRST_DECADE: what a given name's counts are weighed against. */
+export const DECADE_PEOPLE: readonly number[] = [524,2778,3991,4969,6559,6301,8795,11693,15225,16166,17189,18185,19885,15782,3982,68,2];

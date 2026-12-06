@@ -3,90 +3,92 @@
   "people": {
     "inWikidataFiles": 164228,
     "split": 156923,
-    "used": 153318
+    "penNames": 1348,
+    "used": 152094
   },
   "surnames": {
-    "all": 19095,
-    "kept": 9310,
+    "all": 18990,
+    "kept": 9240,
     "core": 2000,
-    "coreShareOfPeople": 0.8114,
-    "keptPeople": 143533,
-    "aligned": 9248
+    "coreShareOfPeople": 0.8125,
+    "keptPeople": 142344,
+    "aligned": 9112
   },
   "given": {
-    "all": 43595,
-    "kept": 14739,
+    "withItemSex": 3456,
+    "all": 43238,
+    "kept": 14625,
     "core": 3024,
-    "aligned": 14193,
-    "readings": 3953,
-    "male": 11161,
-    "female": 3374
+    "aligned": 14033,
+    "readings": 3913,
+    "male": 11070,
+    "female": 3349
   },
   "decades": {
-    "1860": 326,
-    "1870": 1726,
-    "1880": 2591,
-    "1890": 3539,
-    "1900": 4988,
-    "1910": 4986,
-    "1920": 7187,
-    "1930": 9730,
-    "1940": 12901,
-    "1950": 14168,
-    "1960": 14836,
-    "1970": 15468,
-    "1980": 16788,
-    "1990": 12336,
-    "2000": 2609,
-    "2010": 38,
+    "1860": 325,
+    "1870": 1701,
+    "1880": 2576,
+    "1890": 3507,
+    "1900": 4929,
+    "1910": 4940,
+    "1920": 7099,
+    "1930": 9589,
+    "1940": 12758,
+    "1950": 14028,
+    "1960": 14716,
+    "1970": 15392,
+    "1980": 16732,
+    "1990": 12305,
+    "2000": 2601,
+    "2010": 37,
     "2020": 1
   },
   "regions": [
     [
       "hokkaido",
-      4257
+      4225
     ],
     [
       "tohoku",
-      6068
+      5990
     ],
     [
       "kanto",
-      37825
+      37368
     ],
     [
       "chubu",
-      11322
+      11200
     ],
     [
       "kansai",
-      16991
+      16820
     ],
     [
       "chugoku",
-      4617
+      4554
     ],
     [
       "shikoku",
-      2533
+      2512
     ],
     [
       "kyushu",
-      8831
+      8738
     ],
     [
       "okinawa",
-      580
+      574
     ]
   ],
   "kanji": {
-    "inNames": 1830,
-    "table": 3190,
-    "core": 861,
+    "inNames": 1826,
+    "table": 3189,
+    "core": 864,
     "joyo": 2140,
     "jinmeiyo": 864,
     "variants": 35,
-    "withNameReadings": 1737
+    "withNameReadings": 1717
   },
   "jmnedict": {
     "created": "2026-12-06",
@@ -94,12 +96,12 @@
     "readings": 102300
   },
   "bytes": {
-    "surnames-core": 52847,
-    "surnames-more": 146855,
-    "given-core": 108244,
-    "given-more": 347457,
-    "kanji-core": 44942,
-    "kanji-all": 171980,
+    "surnames-core": 52739,
+    "surnames-more": 145288,
+    "given-core": 111078,
+    "given-more": 344359,
+    "kanji-core": 43952,
+    "kanji-all": 170575,
     "jmnedict": 1783984
   },
   "sources": {
@@ -107,7 +109,9 @@
     "sha256": {
       "JMnedict.xml.gz": "ceeddb3f746e51390a64dc5ae6224b7491db97e25b9b4d7a49d10ed17dda98ed",
       "Unihan.zip": "4c93ea9c1f636451729a840978f1667a53886af37ba854fdcce109721c63d43e",
+      "wikidata-birth-names.tsv": "2237ad73d52c0c70632f1a0f98cc5de02b32a915af95ad649d967c442c7c0ce4",
       "wikidata-birthplace-prefecture.tsv": "6bf8e4f6cd1d4cb3e9fbec9b9fcbdde271a5162a9f36f4d4becffaaf8ae6497f",
+      "wikidata-given-name-items.tsv": "138d0cedc6ea8239d2cc0f944f8b588806b26a91f0ad5cf43ed5915c4f7eaa21",
       "wikidata-people-1868-1890.tsv": "57b114a402d09e755cf3bce4dba8c14b5beb31993b584e29e852135fe9bb66f2",
       "wikidata-people-1890-1910.tsv": "630d74734ba8ca56a126b58a4469581d6d2c40b5e5e0787726082ec5b5744692",
       "wikidata-people-1910-1915.tsv": "06bba4b2fca33f3cc64c4cc12e35bfa82fa57d369949fcec0b37bd1c7376eeec",
