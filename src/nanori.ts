@@ -123,7 +123,7 @@ export function createNanori(load: () => DataSources) {
     const table = data().kanji;
     return chars.map((char, i) => {
       const row = table.get(char);
-      return { char, reading: entry.pieces ? (entry.pieces[i] ?? null) : chars.length === 1 ? entry.kana : null, meaning: row?.meaning ?? "", strokes: row?.strokes ?? null, list: kanjiList(char) };
+      return { char, reading: isKana(char) ? toHiragana(char) : entry.pieces ? (entry.pieces[i] ?? null) : chars.length === 1 ? entry.kana : null, meaning: row?.meaning ?? "", strokes: row?.strokes ?? null, list: kanjiList(char) };
     });
   }
   const themesOfBits = (bits: number): Theme[] => THEME_KEYS.filter((_, i) => bits & (1 << i));
@@ -264,13 +264,16 @@ export function createNanori(load: () => DataSources) {
   function birth(entry: Entry, from: number, to: number, random: Random, today: { y: number; m: number; d: number }) {
     const hi = Math.min(to, today.y);
     const lo = Math.min(from, hi);
-    // the decade by how many of the name's bearers were born in it, then a day within it and within the range
+    // the decade by how many of the name's bearers were born in it and how many of its years are in the range, then a day within both
     const weights: number[] = [];
     const decades: number[] = [];
     for (let d = decadeIndex(lo); d <= decadeIndex(hi); d++) {
+      const start = FIRST_DECADE + d * 10;
       decades.push(d);
-      weights.push((entry.decades[d] ?? 0) + 0.01);
+      weights.push(((entry.decades[d] ?? 0) + 0.1) * (Math.min(hi, start + 9) - Math.max(lo, start) + 1));
     }
+    // too few bearers born in the range to say when: any year in it
+    if (decades.reduce((n, d) => n + (entry.decades[d] ?? 0), 0) < 3) decades.forEach((d, i) => (weights[i] = Math.min(hi, FIRST_DECADE + d * 10 + 9) - Math.max(lo, FIRST_DECADE + d * 10) + 1));
     let run = 0;
     const cumulative = weights.map((w) => (run += w));
     const decade = FIRST_DECADE + decades[pickWeighted(cumulative, random)]! * 10;

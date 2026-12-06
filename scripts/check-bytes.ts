@@ -14,13 +14,13 @@ export interface Cost {
 
 // Budgets are the measured size, minified, rounded up a little: a change that adds more has to say so here.
 const ENTRIES: Array<{ name: string; ja: string; entry: string; code?: string; budget: number }> = [
-  { name: "person() alone, from the main import", ja: "person() だけ（メインのインポートから）", entry: "src/index.ts", code: 'export { person } from "./src/index.ts";', budget: 0 },
-  { name: "the whole main import (core names)", ja: "メインのインポート全体（よくある名前）", entry: "src/index.ts", budget: 0 },
-  { name: "toRomaji alone, from the main import", ja: "toRomaji だけ（メインのインポートから）", entry: "src/index.ts", code: 'export { toRomaji } from "./src/index.ts";', budget: 0 },
-  { name: "/kana", ja: "/kana（かなの変換）", entry: "src/kana.ts", budget: 0 },
-  { name: "/romaji", ja: "/romaji（ローマ字）", entry: "src/romaji.ts", budget: 0 },
-  { name: "/full (every name)", ja: "/full（すべての名前）", entry: "src/full.ts", budget: 0 },
-  { name: "/jmnedict (dictionary lookups)", ja: "/jmnedict（辞書の検索）", entry: "src/jmnedict.ts", budget: 0 },
+  { name: "person() alone, from the main import", ja: "person() だけ（メインのインポートから）", entry: "src/index.ts", code: 'export { person } from "./src/index.ts";', budget: 312000 },
+  { name: "the whole main import (core names)", ja: "メインのインポート全体（よくある名前）", entry: "src/index.ts", budget: 320000 },
+  { name: "toRomaji alone, from the main import", ja: "toRomaji だけ（メインのインポートから）", entry: "src/index.ts", code: 'export { toRomaji } from "./src/index.ts";', budget: 5000 },
+  { name: "/kana", ja: "/kana（かなの変換）", entry: "src/kana.ts", budget: 3200 },
+  { name: "/romaji", ja: "/romaji（ローマ字）", entry: "src/romaji.ts", budget: 6000 },
+  { name: "/full (every name)", ja: "/full（すべての名前）", entry: "src/full.ts", budget: 1260000 },
+  { name: "/jmnedict (dictionary lookups)", ja: "/jmnedict（辞書の検索）", entry: "src/jmnedict.ts", budget: 4250000 },
 ];
 
 export async function costs(): Promise<Cost[]> {

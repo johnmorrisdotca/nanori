@@ -51,7 +51,7 @@ function seg(id: string, key: string, items: Array<[string, string]>) {
 // ----- generate -----
 let shown: Person[] = [];
 const genderWord = (g: string) => (g === "female" ? say.female : g === "male" ? say.male : say.unisex);
-const meanings = (n: NamePart) => n.parts.filter((p) => p.meaning).map((p) => `${p.char} ${p.meaning.split(",")[0]}`).join(" · ");
+const meanings = (n: NamePart) => n.parts.filter((p) => p.meaning).map((p) => `${p.char} ${p.meaning.split(/[,;]/)[0]}`).join(" · ");
 const nameHtml = (n: NamePart | Pick<Person, "family" | "given">) => {
   const span = el("span", { className: "kanji", lang: "ja" });
   span.innerHTML = ruby(n);
