@@ -159,9 +159,9 @@ export const WORDS = {
     docs: "ドキュメント",
     frameWhat: "日本人名ジェネレーター",
     tabEmbed: "ページに入れる",
-    embedIntro: "表示する人を選ぶと、その人たちをページに入れるコードが表示されます。scriptタグ、ESモジュール、React、Vue、Angular、Svelte、iframeのどれでも使えます。",
-    embedTitle: "Nanoriの人名",
-    embedCredit: "Nanori、作者 John Morris (MIT)。名前はWikidata (CC0)。",
+    embedIntro: "表示する人を選ぶと、その人たちをページに入れるコードをコピーできます。scriptタグ、ESモジュール、React、Vue、Angular、Svelte、iframeに対応しています。",
+    embedTitle: "Nanoriの人物",
+    embedCredit: "Nanori（作者：John Morris、MIT）。名前はWikidata（CC0）。",
     embedFrameCredit: "名前：Wikidata（CC0）。",
   },
 } as const satisfies Record<Lang, Record<string, string>>;

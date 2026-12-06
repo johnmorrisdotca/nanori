@@ -27,7 +27,7 @@ console.log(p.name.romaji);
 console.log(p.birthYear, p.age, p.gender);
 ```
 
-漢字、ひらがな、カタカナ（フォームで求められる「フリガナ」）、半角カタカナ、長音記号つきのヘボン式ローマ字（`Nagano Takako`）、記号なしのASCII、パスポート式（`NAGANO TAKAKO`）がそろっています。名前の漢字一字ごとの読みと英語の意味も、`p.family.parts` と `p.given.parts` にあります。
+漢字、ひらがな、カタカナ（フォームで求められる「フリガナ」）、半角カタカナ、ヘボン式ローマ字（`Nagano Takako`）、記号なしのASCII、パスポート式（`NAGANO TAKAKO`）がそろっています。名前の漢字一字ごとの読みと英語の意味も、`p.family.parts` と `p.given.parts` にあります。
 
 ## 同じ人を出し続ける
 
@@ -77,7 +77,7 @@ npx @johnmorrisdotca/nanori --count 5 --seed demo
 
 ## 次に読むもの
 
-- [人と家族](people-and-families.md)：元号、性別、珍しさ、地域、テーマ、2010年以降生まれの限界。
+- [人と家族](people-and-families.md)：元号、性別、珍しさ、地域、テーマ、2010年以降生まれの制限。
 - [フォームの名前](names-in-forms.md)：分割、確認、変換、並べ替え。
 - [出力](output.md)：書式、CSV、JSON、SQL、コマンドライン。
-- [React、Vue、Svelte、Angular](frameworks.md)、[ふつうのページとCDN](html-and-cdn.md)、[ViteとWebpack](bundlers.md)、[iframe](embed-in-an-iframe.md)。
+- [React、Vue、Svelte、Angular](frameworks.md)、[ふつうのページとCDN](html-and-cdn.md)、[Viteとwebpack](bundlers.md)、[iframe](embed-in-an-iframe.md)。

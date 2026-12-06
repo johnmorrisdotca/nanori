@@ -79,7 +79,7 @@ Every string the demo page shows, in English and Japanese, from `scripts/words.t
 | `docs` | Documentation | ドキュメント |
 | `frameWhat` | a Japanese name generator | 日本人名ジェネレーター |
 | `tabEmbed` | Put it in your page | ページに入れる |
-| `embedIntro` | Choose who to show, and copy the code that puts exactly those people in a page: a script tag, an ES module, React, Vue, Angular, Svelte or an iframe. | 表示する人を選ぶと、その人たちをページに入れるコードが表示されます。scriptタグ、ESモジュール、React、Vue、Angular、Svelte、iframeのどれでも使えます。 |
-| `embedTitle` | Nanori people | Nanoriの人名 |
-| `embedCredit` | Nanori by John Morris (MIT). Names from Wikidata (CC0). | Nanori、作者 John Morris (MIT)。名前はWikidata (CC0)。 |
+| `embedIntro` | Choose who to show, and copy the code that puts exactly those people in a page: a script tag, an ES module, React, Vue, Angular, Svelte or an iframe. | 表示する人を選ぶと、その人たちをページに入れるコードをコピーできます。scriptタグ、ESモジュール、React、Vue、Angular、Svelte、iframeに対応しています。 |
+| `embedTitle` | Nanori people | Nanoriの人物 |
+| `embedCredit` | Nanori by John Morris (MIT). Names from Wikidata (CC0). | Nanori（作者：John Morris、MIT）。名前はWikidata（CC0）。 |
 | `embedFrameCredit` | Names: Wikidata (CC0). | 名前：Wikidata（CC0）。 |

@@ -73,7 +73,7 @@ try {
 }
 ```
 
-`widen: false` にすると、広げずに断り、その旨のメッセージつきの `RangeError` を投げます。計測した数字は `docs/coverage.md` にあります。
+`widen: false` にすると、広げずにエラーにして、その理由を書いた `RangeError` を投げます。計測した数字は `docs/coverage.md` にあります。
 
 ## 珍しさ
 
@@ -123,7 +123,7 @@ console.log(house.children.map((p) => `${p.given.kanji} ${p.birthYear}`));
 
 ## 重複しない人を大量に作る
 
-`people` は、`unique: false` にしない限り、同じ名前を同じ読みで二度出しません。1万人でも0.1秒かかりません。一通りに書いて二通りに読む名前（清を「きよし」と「きよ」と読む場合など）は、読みごとに一度ずつ出ることがあります。
+`people` は、`unique: false` にしない限り、同じ名前を同じ読みで二度出しません。1万人でも0.1秒かかりません。一つの表記に読みが二つある名前（清を「きよし」と「きよ」と読む場合など）は、読みごとに一度ずつ出ることがあります。
 
 ```ts
 import { people } from "@johnmorrisdotca/nanori";

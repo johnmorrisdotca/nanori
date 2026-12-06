@@ -1,8 +1,8 @@
 ---
-title: "ViteとWebpack"
+title: "Viteとwebpack"
 section: how-to
 order: 9
-description: "ViteやWebpackのプロジェクトでパッケージを使う方法と、ビルドに含まれるもの。"
+description: "Viteやwebpackのプロジェクトでパッケージを使う方法と、ビルドに含まれるもの。"
 ---
 
 パッケージは、型つきのESモジュールで、依存パッケージはありません。インストールしてインポートするだけで、設定は要りません。
@@ -41,7 +41,7 @@ document.querySelector("#people")!.replaceChildren(...items);
 
 Viteが「500 kBより大きいチャンクがある」と警告することがあります。これは名前のデータによるもので、一度読み込まれれば、二度目からはキャッシュから使われます。
 
-## Webpack
+## webpack
 
 ```js no-check
 import { fileURLToPath } from "node:url";
@@ -67,4 +67,4 @@ for (const one of people({ count: 5, seed: "demo", today: "2026-12-07" })) {
 document.body.append(list);
 ```
 
-Webpack 5は、パッケージの `exports` を読むので、`/full`、`/kana`、`/romaji` のエントリも同じように使えます。
+webpack 5は、パッケージの `exports` を読むので、`/full`、`/kana`、`/romaji` のエントリも同じように使えます。

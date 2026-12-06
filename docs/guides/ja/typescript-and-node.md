@@ -49,4 +49,4 @@ console.log(users.length, seedSql.split("\n").length);
 
 ## 使い方のテストを自分で動かす
 
-このリポジトリの `pnpm test:usage` は、パッケージをnpmと同じ方法でパッケージ化し、`examples/` の各ファイルのとなりにインストールして、ビルドまたは実行します。対象は、Node、TypeScript、Vite、Webpack、React（サーバーでの描画も）、Vue、Svelte、Angularです。二つのCDNページとiframeのページは、ブラウザで開きます。このガイドには、これらのファイルが一字も変えずに載っています。
+このリポジトリの `pnpm test:usage` は、パッケージをnpmと同じ方法でパッケージ化し、`examples/` の各ファイルのとなりにインストールして、ビルドまたは実行します。対象は、Node、TypeScript、Vite、webpack、React（サーバーでの描画も）、Vue、Svelte、Angularです。二つのCDNページとiframeのページは、ブラウザで開きます。このガイドには、これらのファイルが一字も変えずに載っています。

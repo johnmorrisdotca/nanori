@@ -48,7 +48,7 @@ console.log(toSQL(rows, { table: "users", columns: [...columns] }));
 console.log(toJSON(rows, { indent: 0 }).slice(0, 60));
 ```
 
-CSVはUTF-8で、改行はCRLFです。Excelは、先頭にBOM（バイトオーダーマーク）があるUTF-8を正しく開くので、テキストの前に `"﻿"` を付けてください（デモのダウンロードも付けています）。`toSQL` は、引用符つきの標準的な `INSERT` 文を1つ出力します。テーブル名は、英字、数字、アンダースコア、ドットだけの普通のSQL名でなければ `RangeError` になります。`toJSON` は行を書き、`full: true` なら人のオブジェクト全体を書きます。
+CSVはUTF-8で、改行はCRLFです。Excelは、先頭にBOM（バイトオーダーマーク）があるUTF-8を正しく開くので、テキストの前に `"﻿"` を付けてください（デモのダウンロードも付けています）。`toSQL` は、引用符つきの標準的な `INSERT` 文を1つ出力します。テーブル名は、英字、数字、アンダースコア、ドットだけのふつうのSQL名でなければ `RangeError` になります。`toJSON` は行を書き、`full: true` なら人のオブジェクト全体を書きます。
 
 ## コマンドライン
 
