@@ -12,35 +12,35 @@
     },
     "evenNamesGivenToMen": 206,
     "penOrStageNamePeopleCounted": 1348,
-    "splitTestWrong": 10,
-    "splitTestCases": 109
+    "splitTestWrong": 16,
+    "splitTestCases": 115
   },
   "after": {
     "evenNamesGivenToMen": 0,
     "penOrStageNamePeopleCounted": 0,
     "splitTestWrong": 0,
-    "splitTestCases": 109
+    "splitTestCases": 115
   },
   "sample": "80 from each era with seed measure-<era>, 100 with the default years with seed measure-default; today 2026-12-07",
   "measured": {
     "people": 500,
-    "offEra": 49,
+    "offEra": 36,
     "wrongGender": 0,
-    "thinGender": 0,
+    "thinGender": 2,
     "reiwaVariety": {
-      "male": 165,
-      "female": 167
+      "male": 136,
+      "female": 156
     },
     "byGroup": {
       "meiji": {
         "people": 80,
-        "offEra": 7,
+        "offEra": 5,
         "wrongGender": 0,
         "thinGender": 0
       },
       "taisho": {
         "people": 80,
-        "offEra": 3,
+        "offEra": 1,
         "wrongGender": 0,
         "thinGender": 0
       },
@@ -52,15 +52,15 @@
       },
       "heisei": {
         "people": 80,
-        "offEra": 3,
+        "offEra": 0,
         "wrongGender": 0,
         "thinGender": 0
       },
       "reiwa": {
         "people": 80,
-        "offEra": 36,
+        "offEra": 30,
         "wrongGender": 0,
-        "thinGender": 0
+        "thinGender": 2
       },
       "default": {
         "people": 100,
@@ -69,5 +69,6 @@
         "thinGender": 0
       }
     }
-  }
+  },
+  "review": "A Japanese reviewer read freshly generated people, 20 for each era and sex (200 a round), and marked each fine or not. First version: 78 of 100 fine. 2026-12-07, first round: 188 of 200 (10 names out of era, 1 gender, 1 reading), which led to the stricter decade rule; second round, new seeds: 192 of 200 (6 kanji splits of 三郎 Saburō, 初子 Hatsuko and 敦子 Atsuko, since fixed and in `test/splits.test.ts`; 1 art name, 五雲 Goun; 1 dated name, 良子 Ryōko for 1986). Of 40 Reiwa children, 12 read as dated in the first round and 5 in the second. Still open: art names (号 gō) of Meiji painters and poets that Wikidata does not mark, and a full name that happens to be a famous person's (大島 優子 Ōshima Yūko)."
 }

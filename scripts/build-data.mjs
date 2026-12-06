@@ -305,14 +305,13 @@ const cands = (ch) => candCache.get(ch) ?? (candCache.set(ch, candidates(ch)), c
 /**
  * The best split of `kana` among the characters of `kanji`, or null. With `wild`, one kanji may take any 1 to 4 kana (it is then learnt),
  * but only when every other kanji takes a full reading: a guess beside a mere front part (蔵人 く.ろうど) is not a split.
- * While learning (`strict` false) that is allowed, since a reading is learnt only when three names agree on it.
  */
-function align(kanji, kana, wild, strict = true) {
+function align(kanji, kana, wild) {
   const chars = [...kanji];
   const n = chars.length;
   const memo = new Map();
   const go = (i, p, usedWild, usedWeak) => {
-    if (i === n) return p === kana.length && !(strict && usedWild && usedWeak) ? { score: 0, parts: [], wildAt: -1 } : null;
+    if (i === n) return p === kana.length && !(usedWild && usedWeak) ? { score: 0, parts: [], wildAt: -1 } : null;
     const key = `${i},${p},${usedWild},${usedWeak}`;
     if (memo.has(key)) return memo.get(key);
     let best = null;
@@ -355,7 +354,7 @@ for (let pass = 0; pass < 3; pass++) {
       continue;
     }
     if (readAsWhole(e.kanji, e.kana)) continue;
-    const a = align(e.kanji, e.kana, true, false);
+    const a = align(e.kanji, e.kana, true);
     if (!a) continue;
     if (a.wildAt >= 0) {
       const key = `${[...e.kanji][a.wildAt]}\t${a.parts[a.wildAt]}`;

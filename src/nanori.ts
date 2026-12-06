@@ -185,14 +185,27 @@ export function createNanori(load: () => DataSources) {
     return DEFAULT_BORN;
   }
   const decadeIndex = (year: number) => Math.max(0, Math.min(DECADE_COUNT - 1, Math.floor((year - FIRST_DECADE) / 10)));
-  // A name belongs to a decade when, counted against how many people of the data were born in each decade, at least a tenth of its
-  // use falls within ten years either side: a stray bearer (one 貞雄 born in 2000, one 恭子 in the 1900s) does not make it a name of then.
+  // A name belongs to a decade when two or more of its bearers were born within ten years either side of it and, counted against how many
+  // people of the data were born in each decade, at least 15% of its use falls there: a stray bearer (one 貞雄 born in 2000, one 洋子 in
+  // the 1900s) does not make it a name of then.
   function eraFit(e: Entry): number[] {
     if (e.fit) return e.fit;
     const rate = e.decades.map((n, d) => n / Math.max(2000, DECADE_PEOPLE[d] ?? 0));
     const total = rate.reduce((a, b) => a + b, 0);
-    e.fit = e.decades.map((n, d) => ((rate[d - 1] ?? 0) + rate[d]! + (rate[d + 1] ?? 0) >= 0.1 * total ? n : 0));
+    const near = (a: number[], d: number) => (a[d - 1] ?? 0) + a[d]! + (a[d + 1] ?? 0);
+    e.fit = e.decades.map((n, d) => (near(e.decades, d) >= 2 && near(rate, d) >= 0.15 * total ? n : 0));
     return e.fit;
+  }
+  // how much of a name's use falls in these years: with widened years (Reiwa), names of the later decades come before the earlier ones
+  function typicality(e: Entry, from: number, to: number): number {
+    let inside = 0;
+    let all = 0;
+    e.decades.forEach((n, d) => {
+      const r = n / Math.max(2000, DECADE_PEOPLE[d] ?? 0);
+      all += r;
+      if (d >= decadeIndex(from) && d <= decadeIndex(to)) inside += r;
+    });
+    return all ? inside / all : 0;
   }
   function eraWeight(e: Entry, from: number, to: number): number {
     const fit = eraFit(e);
@@ -260,7 +273,7 @@ export function createNanori(load: () => DataSources) {
       const hi = Math.min(LAST_YEAR, to + widen);
       const key = `g|${gender}|${lo}|${hi}|${o.rarity}|${o.length}|${o.themes?.join(",")}`;
       const p = pool(key, () => filterBasic(data().given, o), (e) => {
-        const base = eraWeight(e, lo, hi);
+        const base = widen ? eraWeight(e, lo, hi) * typicality(e, lo, hi) : eraWeight(e, lo, hi);
         const share = maleShare(e);
         if (gender === "male") return share > 0.5 ? base * share : 0;
         if (gender === "female") return share < 0.5 ? base * (1 - share) : 0;
@@ -295,7 +308,7 @@ export function createNanori(load: () => DataSources) {
     for (let d = decadeIndex(lo); d <= decadeIndex(hi); d++) {
       const start = FIRST_DECADE + d * 10;
       decades.push(d);
-      weights.push((fit[d]! + 0.5 * ((fit[d - 1] ?? 0) + (fit[d + 1] ?? 0))) * (Math.min(hi, start + 9) - Math.max(lo, start) + 1));
+      weights.push(fit[d]! * (Math.min(hi, start + 9) - Math.max(lo, start) + 1));
     }
     // no bearer born in the range (a name taken from the nearest decades): any year in it
     if (decades.every((d) => !fit[d])) decades.forEach((d, i) => (weights[i] = Math.min(hi, FIRST_DECADE + d * 10 + 9) - Math.max(lo, FIRST_DECADE + d * 10) + 1));

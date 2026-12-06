@@ -11,14 +11,14 @@ Measured from the data built on 2026-12-06 (`data/stats.json`, written by `pnpm 
 
 - 9,240 family names (kanji with reading) carried by at least two people; 18,990 seen in all.
 - The main import holds the 2,000 most common, which cover **81.3%** of the people counted; `/full` holds all 9,240, which cover 93.6%.
-- 9,112 of them have each kanji's share of the reading.
+- 9,103 of them have each kanji's share of the reading.
 
 ## Given names
 
 - 14,625 given names (written form with reading) carried by at least two people; 43,238 seen in all; 3,913 different readings.
 - Mostly male: 11,070; mostly female: 3,349; the rest borne by both. 3,456 also have a Wikidata given-name item saying whom the name is for, which settles a tie; a name still even (one man, one woman) is given only when `gender: "unisex"` is asked for.
 - The main import holds 3,024: the most common overall and the most common of every decade.
-- 14,033 of them have each kanji's share of the reading. A name read as a whole (熟字訓 jukujikun such as 明日香 Asuka, 長谷川 Hasegawa, 服部 Hattori) has no split: its furigana goes over the whole name. `test/splits.test.ts` holds 109 names whose split a reader would give.
+- 14,033 of them have each kanji's share of the reading. A name read as a whole (熟字訓 jukujikun such as 明日香 Asuka, 長谷川 Hasegawa, 服部 Hattori) has no split: its furigana goes over the whole name. `test/splits.test.ts` holds 115 names whose split a reader would give.
 
 People counted by the decade they were born in (this is what eras are drawn from):
 
@@ -71,17 +71,19 @@ People counted by the decade they were born in (this is what eras are drawn from
 
 | | First version (4b9bc90) | Now |
 |---|---|---|
-| Given name far from the birth year, all 500 | 51 | 49 |
-| the same, leaving out Reiwa | 41 of 420 | 13 of 420 |
-| the same, Reiwa only | 10 of 80 | 36 of 80 |
-| Different given names among 200 Reiwa boys, 200 Reiwa girls | 13, 20 | 165, 167 |
+| Given name far from the birth year, all 500 | 51 | 36 |
+| the same, leaving out Reiwa | 41 of 420 | 6 of 420 |
+| the same, Reiwa only | 10 of 80 | 30 of 80 |
+| Different given names among 200 Reiwa boys, 200 Reiwa girls | 13, 20 | 136, 156 |
 | Given name whose bearers are mostly the other sex | 0 | 0 |
-| Given name with fewer than two bearers of known sex | 2 | 0 |
+| Given name with fewer than two bearers of known sex | 2 | 2 |
 | Names borne equally by men and women, given to men | 206 names | 0 |
 | People with a recorded pen or stage name counted | 1,348 | 0 |
-| Known splits wrong (`test/splits.test.ts`) | 10 of 109 | 0 of 109 |
+| Known splits wrong (`test/splits.test.ts`) | 16 of 115 | 0 of 115 |
 
-By era, now: Meiji 7, Taishō 3, Shōwa 0, Heisei 3, Reiwa 36 of 80, and 0 of 100 with the default years. A name belongs to a decade only when, weighed against how many people of the data were born then, a tenth of its use falls within ten years either side; a single stray bearer (a 貞雄 Sadao born in 2000) no longer counts. Reiwa is the exception: the first version drew Reiwa children from the few dozen notable people born after 2010, so they were "in era" but the same handful of names again and again; now they draw from the 2000s and are varied, but most of their names' bearers were born before 2005 (below).
+By era, now: Meiji 5, Taishō 1, Shōwa 0, Heisei 0, Reiwa 30 of 80, and 0 of 100 with the default years. A name belongs to a decade only when two or more of its bearers were born within ten years either side and, weighed against how many people of the data were born then, 15% or more of its use falls there; a single stray bearer (a 貞雄 Sadao born in 2000, a 洋子 Yōko in the 1900s) no longer counts. Reiwa is the exception: the first version drew Reiwa children from the few dozen notable people born after 2010, so they were "in era" but the same handful of names again and again; now they draw from the 2000s and later, favouring the names most used then (太陽 Taiyō, 唯翔 Yuito, 咲良 Sakura, 莉子 Riko), and are varied, but many of their names' bearers were born before 2005, which the strict 15-year test counts as off (below).
+
+A Japanese reviewer read freshly generated people, 20 for each era and sex (200 a round), and marked each fine or not. First version: 78 of 100 fine. 2026-12-07, first round: 188 of 200 (10 names out of era, 1 gender, 1 reading), which led to the stricter decade rule; second round, new seeds: 192 of 200 (6 kanji splits of 三郎 Saburō, 初子 Hatsuko and 敦子 Atsuko, since fixed and in `test/splits.test.ts`; 1 art name, 五雲 Goun; 1 dated name, 良子 Ryōko for 1986). Of 40 Reiwa children, 12 read as dated in the first round and 5 in the second. Still open: art names (号 gō) of Meiji painters and poets that Wikidata does not mark, and a full name that happens to be a famous person's (大島 優子 Ōshima Yūko).
 
 ## Known to be missing
 

@@ -12,7 +12,7 @@
     "core": 2000,
     "coreShareOfPeople": 0.8125,
     "keptPeople": 142344,
-    "aligned": 9112
+    "aligned": 9103
   },
   "given": {
     "withItemSex": 3456,
@@ -96,12 +96,12 @@
     "readings": 102300
   },
   "bytes": {
-    "surnames-core": 52739,
-    "surnames-more": 145288,
+    "surnames-core": 52737,
+    "surnames-more": 145278,
     "given-core": 111078,
     "given-more": 344359,
-    "kanji-core": 43952,
-    "kanji-all": 170575,
+    "kanji-core": 43675,
+    "kanji-all": 170291,
     "jmnedict": 1783984
   },
   "sources": {
