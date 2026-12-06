@@ -3,8 +3,8 @@ export type Lang = "en" | "ja";
 
 export const WORDS = {
   en: {
-    title: "Nanori: realistic Japanese names",
-    description: "Make realistic Japanese people from real names, weighted by how common each name is, with readings, romaji, eras and birth dates. Look up every way to write a name, convert kana and romaji, and test forms with hard real names.",
+    title: "Nanori: Japanese name generator with real names, furigana and romaji",
+    description: "A Japanese name generator for test data and fiction: real family and given names picked by how common they are, with kanji, katakana furigana, Hepburn romaji, gender, era and birth date. Look up every way to write a name, convert kana and romaji, split full names and test forms with hard real names.",
     pitch: "Real Japanese names, picked by how common they are.",
     tabGenerate: "Generate",
     tabWays: "Ways to write",
@@ -78,7 +78,7 @@ export const WORDS = {
     docs: "Documentation",
   },
   ja: {
-    title: "Nanori：本物らしい日本人の名前",
+    title: "Nanori：実在する名前を使う日本人の名前ジェネレーター（ふりがな・ローマ字つき）",
     description: "実在する名前から、よくある順に日本人の名前を作ります。読み・ローマ字・年代・生年月日つき。名前の書き方を調べたり、かなとローマ字を変換したり、入力フォームを難しい名前でテストしたりできます。",
     pitch: "実在する日本人の名前を、よくある順に選びます。",
     tabGenerate: "名前を作る",

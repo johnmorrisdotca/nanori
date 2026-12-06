@@ -55,6 +55,14 @@ const list = (s: string | undefined, length: number) => {
 };
 const themeBits = (s: string | undefined) => [...(s ?? "")].reduce((bits, ch) => bits | (1 << parseInt(ch, 36)), 0);
 
+/** Name objects are shared between the people that carry them, so they are frozen: copy one before changing it. */
+function freeze<T extends NamePart>(part: T): T {
+  part.parts.forEach(Object.freeze);
+  Object.freeze(part.parts);
+  Object.freeze(part.themes);
+  return Object.freeze(part);
+}
+
 function fail(message: string): never {
   throw new RangeError(`nanori: ${message}`);
 }
@@ -123,7 +131,7 @@ export function createNanori(load: () => DataSources) {
   function namePart(entry: Entry): NamePart {
     const cached = made.get(entry);
     if (cached) return cached;
-    const part = makePart(entry);
+    const part = freeze(makePart(entry));
     made.set(entry, part);
     return part;
   }
@@ -149,7 +157,7 @@ export function createNanori(load: () => DataSources) {
   const madeGiven = new WeakMap<Entry, GivenName>();
   function givenName(entry: Entry): GivenName {
     let g = madeGiven.get(entry);
-    if (!g) madeGiven.set(entry, (g = { ...makePart(entry), kind: "given", gender: genderOf(entry), maleShare: Math.round(maleShare(entry) * 1000) / 1000 }));
+    if (!g) madeGiven.set(entry, (g = freeze({ ...makePart(entry), kind: "given", gender: genderOf(entry), maleShare: Math.round(maleShare(entry) * 1000) / 1000 })));
     return g;
   }
 

@@ -17,7 +17,7 @@ export function sameName(a: string, b: string): boolean {
   return toStandardForms(a.replace(/[\s　]/g, "")) === toStandardForms(b.replace(/[\s　]/g, ""));
 }
 
-/** The words kept with the meanings of the competing package's seven tags, so code written for it keeps working. */
+/** The competing package's eight tags, each as the themes that mean it, so code written for it keeps working. */
 const OLD_TAGS: Record<string, Theme[]> = {
   nature: ["plants", "flowers", "land", "water", "sea", "sky", "seasons", "animals"],
   peace: ["peace"],
@@ -26,6 +26,7 @@ const OLD_TAGS: Record<string, Theme[]> = {
   love: ["joy"],
   light: ["light"],
   wisdom: ["wisdom"],
+  season: ["seasons"],
 };
 
 /** The shape the `nihon-name-generator` package returns, so this package can stand in for it. */
