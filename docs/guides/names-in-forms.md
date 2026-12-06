@@ -19,7 +19,7 @@ console.log(splitName("山田 太郎"));
 console.log(splitName("山"));
 ```
 
-`confidence` runs from 0 to 1. With a space in the text the split is known and the confidence is 1. With the whole reading as the second argument the split is chosen so that the readings fit, and the readings of both parts are given. The answer is null when the text is too short to split. Show the split to the person and let them correct it: 名字 and 下の名前 are not always where a program would put the line.
+`confidence` runs from 0 to 1. With a space in the text the split is known and the confidence is 1. With the whole reading as the second argument the split is chosen so that the readings fit, and `reading` says how: `"known"`, `"plausible"`, or `"mismatch"` when no split of the reading fits the names (山田太郎 read やまだじろう), and then no reading part is given and the confidence is at most 0.5. The answer is null when the text is too short to split or is not a Japanese name (letters, digits), or when the reading is not kana. Show the split to the person and let them correct it: 名字 and 下の名前 are not always where a program would put the line.
 
 ## Check a furigana
 
@@ -34,7 +34,7 @@ console.log(checkReading("山田", "やまた").verdict);
 console.log(checkReading("翔太", "ひろし").verdict);
 ```
 
-The verdict is `"known"` when real people write the name with that reading, `"plausible"` when each kanji can take its share of the reading from the readings it has, and `"unlikely"` otherwise. Katakana and hiragana count the same. Name readings are free in Japan, so treat `"unlikely"` as a warning that asks the person to look again, never as a rejection.
+The verdict is `"known"` when real people write the name with that reading, `"plausible"` when each kanji can take its share of the reading from the readings it has, `"unlikely"` otherwise, and `"invalid"` when the furigana is not kana or the name is not written in kanji and kana. Katakana and hiragana, full and half width, count the same. Since 26 May 2025 the family register records a reading, which must be one generally accepted for the name's characters, and an unusual one can still be registered with proof that it is in use; so treat `"unlikely"` as a warning that asks the person to look again, never as a rejection.
 
 ## Check the characters of a given name
 
@@ -75,7 +75,7 @@ console.log(toRomaji("さとう"), toRomaji("さとう", "ascii"), toRomaji("ほ
 console.log(fromRomaji("Jun'ichi"), fromRomaji("Satō"));
 ```
 
-`toRomaji` writes Hepburn with long-vowel marks (`Satō`), plain ASCII (`Sato`) or as a Japanese passport does (`SATO`, and `HOMMA` for ほんま). `fromRomaji` reads Hepburn with or without marks and the forms people type (`si`, `tu`), and gives null when the text is not romaji. `ō` becomes おう; type `oo` for おお.
+`toRomaji` writes modified Hepburn with long-vowel marks (`Satō`, and `Sarī` for サリー), plain ASCII (`Sato`) or as a Japanese passport does (`SATO`, `SARI`, and `HOMMA` for ほんま). Long vowels are joined only inside one kanji's reading, so give the reading split by kanji when you have it: `toRomaji("まつうら", "passport")` is `MATSURA`, `toRomaji(["まつ", "うら"], "passport")` (松浦) is `MATSUURA`. `fromRomaji` reads Hepburn with or without marks and the forms people type (`si`, `tu`), and gives null when the text is not romaji. `ō` becomes おう; type `oo` for おお.
 
 When the reading is known for each kanji, pass the pieces: long vowels are only joined inside a piece, so 小浦 (こ, うら) is `Koura`, not `Kōra`.
 

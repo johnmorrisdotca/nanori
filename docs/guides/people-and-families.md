@@ -54,7 +54,7 @@ console.log(people({ count: 3, seed: "decade", decade: 1980, today: "2026-12-07"
 console.log(people({ count: 3, seed: "born", born: { from: 1990, to: 1995 }, today: "2026-12-07" }).map((p) => p.birthYear));
 ```
 
-`era` and `decade` take precedence over `born`.
+`era` and `decade` take precedence over `born`. Eras are exact to the day (`ERAS`): a Reiwa person is born on or after 2019-05-01 and no later than `today`, and a range that starts after `today`, or a year that is not whole, is a `RangeError`.
 
 ### The honest limit: people born after 2010
 
@@ -123,7 +123,9 @@ console.log(house.children.map((p) => `${p.given.kanji} ${p.birthYear}`));
 
 ## Unique people at scale
 
-`people` never gives the same name with the same reading twice unless `unique: false`, and 10,000 people take under 0.1 second. A name that is written one way and read two ways (清 as きよし and as きよ, say) may come up once for each reading.
+`people` never gives the same name with the same reading twice unless `unique: false`, and 10,000 people take under 0.1 second. A name that is written one way and read two ways (清 as きよし and as きよ, say) may come up once for each reading; `unique: "written"` stops that too. With `gender: "any"` exactly `round(count × femaleShare)` of them are women.
+
+No full name is written the same as a famous living person's (one with Wikipedia articles in ten or more languages): such a draw is made again, whatever its reading. `avoidFamous: false` turns that off, and `exclude` adds your own names (`exclude: ["山田太郎"]`).
 
 ```ts
 import { people } from "@johnmorrisdotca/nanori";

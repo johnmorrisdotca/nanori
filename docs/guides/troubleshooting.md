@@ -11,7 +11,7 @@ Ages count to today unless `today` is given, so a seeded person has a birthday a
 
 ## A name I know is not in the data
 
-The main import holds the 2,000 most common family names and 3,024 given names. Import `@johnmorrisdotca/nanori/full` for 9,240 and 14,625. A name is in the data only when at least two people in Wikidata carry it, so a rare name may be in `/jmnedict` (a dictionary, with no counts) and not in `/full`. `isDictionaryName("名前")` from `/jmnedict` tells you.
+The main import holds the 2,000 most common family names and 3,023 given names. Import `@johnmorrisdotca/nanori/full` for 9,234 and 14,553. A name is in the data only when at least two people in Wikidata carry it, so a rare name may be in `/jmnedict` (a dictionary, with no counts) and not in `/full`. `isDictionaryName("名前")` from `/jmnedict` tells you.
 
 ## A given name does not fit the birth year
 
@@ -43,7 +43,7 @@ The text is correct and the font has no glyph for it, or the page is not marked 
 
 ## Does it work in the browser?
 
-Yes, in every browser that runs ES2022, with no Node-only code. The main import is about 300 KB minified (124 KB gzipped). See [Vite and webpack](bundlers.md) and [a plain page and a CDN](html-and-cdn.md).
+Yes, in every browser that runs ES2022, with no Node-only code. The main import is about 320 KB minified (132 KB gzipped). See [Vite and webpack](bundlers.md) and [a plain page and a CDN](html-and-cdn.md).
 
 ## Can I use it in place of faker's ja locale or `nihon-name-generator`?
 

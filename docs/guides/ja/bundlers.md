@@ -11,7 +11,7 @@ description: "Viteやwebpackのプロジェクトでパッケージを使う方�
 npm install @johnmorrisdotca/nanori
 ```
 
-パッケージには副作用がないので、バンドラーは、ページがインポートしないものを省きます。メインのエントリは、データ込みでミニファイ後で約300 KB（gzipで124 KB）です。`toRomaji` だけなら4 KBです。`@johnmorrisdotca/nanori/full` や `/jmnedict` は、ページがすべての名前や辞書を必要とするときだけインポートしてください。それぞれ1.2 MBと4 MBなので、動的な `import()` にすると、最初の読み込みに入りません。
+パッケージには副作用がないので、バンドラーは、ページがインポートしないものを省きます。メインのエントリは、データ込みでミニファイ後で約320 KB（gzipで132 KB）です。`toRomaji` だけなら4 KBです。`@johnmorrisdotca/nanori/full` や `/jmnedict` は、ページがすべての名前や辞書を必要とするときだけインポートしてください。それぞれ1.2 MBと4 MBなので、動的な `import()` にすると、最初の読み込みに入りません。
 
 ## Vite
 

@@ -12,7 +12,7 @@ The first version.
 
 ### Added
 
-- **People, families and names from real Japanese names**, weighted by how common each is and seeded, so a seed gives the same names on every machine: `person`, `people`, `personStream`, `family`, `surname(s)` and `givenName(s)`. 9,240 family names and 14,625 given names, each carried by at least two real people (Wikidata, CC0).
+- **People, families and names from real Japanese names**, weighted by how common each is and seeded, so a seed gives the same names on every machine: `person`, `people`, `personStream`, `family`, `surname(s)` and `givenName(s)`. 9,234 family names and 14,553 given names, each carried by at least two real people (Wikidata, CC0).
 - **Every script and reading**: kanji, hiragana, katakana, half-width katakana, Hepburn, ASCII and passport romaji, with furigana per kanji; `waysToWrite`, `readingsOf`, `search`, `kanjiInfo` and `kanjiList`.
 - **Eras, regions and themes**, from the decade people were born in, where they were born and the kanji's meanings. A given name counts for a decade only where it belongs (two bearers near it and 15% of its use there); births after 2010, which no free source covers, take the 2000s' names, and `widen: false` refuses instead.
 - **Honest data**: each kanji's share of the reading checked against 115 names a reader would split (落合 おち.あい), names read as a whole (明日香 Asuka) kept in one piece, recorded pen and stage names left out, and names borne equally by men and women given to neither. Measured in `docs/coverage.md`; a Japanese reviewer passed 192 of 200 fresh people.
@@ -24,6 +24,22 @@ The first version.
 - **Tested usage**: `pnpm test:usage` builds or opens every example in `examples/` (jsDelivr, unpkg, an iframe, Node, TypeScript, Vite, webpack, React, Vue, Svelte and Angular) against the package as npm packs it, and holds the guides to those files word for word.
 - **`pnpm refresh`**, run by hand, fetches the sources into `~/Projects/backups/nanori/<day>-sources`, rebuilds the data, runs the quality and coverage checks and shows the diff.
 - Workflows for CI, GitHub Pages and a tag-triggered release to npm by trusted publishing.
+- **Exact dates.** Eras run from the day they began to the day they ended (`ERAS` gives both; Reiwa runs through `today`), and every birth date falls inside the era, decade or years asked for and no later than `today`. Years that are not whole, ranges that start after `today` and days that do not exist (2026-02-30) are `RangeError`s. A `Date` for `today` is read as the day it is in Japan, so a seed gives the same ages on every machine; the command line takes `--today`.
+- **Safe for screenshots.** A full name written the same as a famous living person's (Wikidata: people with Wikipedia articles in ten or more languages, such as 木村 拓哉 Kimura Takuya) is drawn again, whatever its reading; `avoidFamous: false` turns that off and `exclude` takes your own names. The package keeps only hashes of those names.
+- **`unique: "written"`** for people never written the same twice, whatever the reading; `femaleShare` is kept exactly.
+- **JMnedict's documentation travels with its data**: the Group's licence, the JMnedict documentation and the file's DTD are in `LICENSES/EDRDG/`, as the licence asks of a software package; an entry marked both male and female (かおる Kaoru) keeps both.
+
+### Fixed
+
+Before the first release, after an independent review:
+
+- `splitName` never states a reading that does not fit (山田太郎 read やまだじろう says `reading: "mismatch"` and gives no reading part), and gives null for text that is not a Japanese name; `checkReading` answers `"invalid"` for furigana that is not kana.
+- `ruby` escapes its `separator` like everything else.
+- Romaji: the long-sound mark lengthens any vowel (サリー is Sarī, passport SARI); の before お is not a long vowel (せのお is Senoo, SENOO); `ゝ` and `ゞ` repeat the kana before them (すゞき is Suzuki); and the docs say that a reading given as one string cannot show where two kanji meet (まつうら).
+- Kana: `toHiragana` and `toKatakana` convert the repeat marks ヽヾ and ゝゞ; a kana followed by a separate voicing mark compares and converts as one character; lookups accept half-width katakana (`waysToWrite("ｻﾄｳ")`).
+- Options are checked before anything is cached, so a wrong value fails every time; a stream's seed cannot be changed per call.
+- `formatName` with `script: "passport"` puts the family name first, as `name.passport` does; `family()` with `gender: "unisex"` gives the children unisex names.
+- Data: the names that schools of traditional music and dance give their members (清元 Kiyomoto) are not family names; the given names of painters, calligraphers and potters born before 1912, mostly art names (五雲 Goun), are not counted; and one bearer recorded against what a thin name's last kanji almost always marks (夏花 Kahana) is taken as a slip in the source.
 
 [Unreleased]: https://github.com/johnmorrisdotca/nanori/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/johnmorrisdotca/nanori/releases/tag/v0.1.0

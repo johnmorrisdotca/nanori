@@ -54,7 +54,7 @@ console.log(people({ count: 3, seed: "decade", decade: 1980, today: "2026-12-07"
 console.log(people({ count: 3, seed: "born", born: { from: 1990, to: 1995 }, today: "2026-12-07" }).map((p) => p.birthYear));
 ```
 
-`era` と `decade` は `born` より優先されます。
+`era` と `decade` は `born` より優先されます。元号の期間は日付まで正確です（`ERAS`）。令和の人は2019年5月1日から `today` までの間に生まれます。`today` より後に始まる範囲や、整数でない年を指定すると `RangeError` になります。
 
 ### データの限界：2010年以降に生まれた人
 
@@ -123,7 +123,9 @@ console.log(house.children.map((p) => `${p.given.kanji} ${p.birthYear}`));
 
 ## 重複しない人を大量に作る
 
-`people` は、`unique: false` にしない限り、同じ名前を同じ読みで二度出しません。1万人でも0.1秒かかりません。一つの表記に読みが二つある名前（清を「きよし」と「きよ」と読む場合など）は、読みごとに一度ずつ出ることがあります。
+`people` は、`unique: false` にしない限り、同じ名前を同じ読みで二度出しません。1万人でも0.1秒かかりません。一つの表記に読みが二つある名前（清を「きよし」と「きよ」と読む場合など）は、読みごとに一度ずつ出ることがあります。`unique: "written"` にすると、読みが違っても同じ表記は二度出ません。`gender: "any"` のとき、女性はちょうど `round(count × femaleShare)` 人になります。
+
+有名な人（10以上の言語のウィキペディアに記事がある、今も生きている人）と同じ漢字のフルネームは出しません。そうなったときは、読みが違っても引き直します。`avoidFamous: false` にするとこの確認をしません。`exclude` で、出したくない名前を足せます（`exclude: ["山田太郎"]`）。
 
 ```ts
 import { people } from "@johnmorrisdotca/nanori";

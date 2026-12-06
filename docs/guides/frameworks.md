@@ -136,7 +136,7 @@ void bootstrapApplication(PeopleListComponent, { providers: [provideZonelessChan
 
 ## Which entry to import
 
-The main import is about 300 KB minified (124 KB gzipped), because it holds the 2,000 most common family names and 3,024 given names. That is what a component should import. The `/full` entry is 1.2 MB, and `/jmnedict` 4 MB: load them with a dynamic `import()` when a screen needs them, not at the top of a component. If a component only converts kana, `@johnmorrisdotca/nanori/kana` and `/romaji` are 3 to 5 KB.
+The main import is about 320 KB minified (132 KB gzipped), because it holds the 2,000 most common family names and 3,023 given names. That is what a component should import. The `/full` entry is 1.2 MB, and `/jmnedict` 4 MB: load them with a dynamic `import()` when a screen needs them, not at the top of a component. If a component only converts kana, `@johnmorrisdotca/nanori/kana` and `/romaji` are 3 to 5 KB.
 
 ## Ruby for furigana
 

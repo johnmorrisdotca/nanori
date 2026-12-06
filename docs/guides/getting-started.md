@@ -67,7 +67,7 @@ console.log(splitName("山田太郎")?.family, toKatakana("やまだ"));
 
 ## The entry points
 
-The main import holds the 2,000 most common family names (81% of the people counted) and 3,024 given names, and stays small. `@johnmorrisdotca/nanori/full` holds every name the sources give, 9,240 family names and 14,625 given names, and costs more to load. `@johnmorrisdotca/nanori/jmnedict` is a dictionary of names for lookups; it holds nothing to generate from. `/kana` and `/romaji` hold the converters alone, a few kilobytes. [Data and licences](data-and-licences.md) says where each comes from.
+The main import holds the 2,000 most common family names (76% of the people counted) and 3,023 given names, and stays small. `@johnmorrisdotca/nanori/full` holds every name the sources give, 9,234 family names and 14,553 given names, and costs more to load. `@johnmorrisdotca/nanori/jmnedict` is a dictionary of names for lookups; it holds nothing to generate from. `/kana` and `/romaji` hold the converters alone, a few kilobytes. [Data and licences](data-and-licences.md) says where each comes from.
 
 From a terminal, with nothing installed:
 

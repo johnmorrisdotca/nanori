@@ -31,7 +31,7 @@ A page with no bundler can import the package's ES modules straight from a CDN. 
 </html>
 ```
 
-`people` is synchronous, so the list is on the page as soon as the module has loaded. The browser fetches `index.js` and the files it imports, which sit beside it, about 300 KB in all before compression. The text of a name is set with `textContent`, never as HTML.
+`people` is synchronous, so the list is on the page as soon as the module has loaded. The browser fetches `index.js` and the files it imports, which sit beside it, about 320 KB in all before compression. The text of a name is set with `textContent`, never as HTML.
 
 ## Convert kana and romaji, from unpkg
 

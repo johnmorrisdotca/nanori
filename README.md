@@ -26,7 +26,7 @@ Try it in the browser: [johnmorrisdotca.github.io/nanori](https://johnmorrisdotc
 ## In 30 seconds
 
 ```sh
-npx @johnmorrisdotca/nanori --count 5 --seed demo
+npx @johnmorrisdotca/nanori --count 5 --seed demo --today 2026-12-07
 ```
 
 ```ts
@@ -38,9 +38,11 @@ p.name.katakana; // "ナガノ タカコ"
 p.name.romaji;   // "Nagano Takako"
 p.birthYear;     // 1974, a year people named 貴子 were born in
 
-const rows = people({ count: 500, seed: "fixtures" }); // the same 500 people on every machine
+const rows = people({ count: 500, seed: "fixtures", today: "2026-12-07" }); // the same 500 people on every machine
 toCSV(rows);
 ```
+
+A saved fixture replays exactly from four things: the package version, the entry point (the main import, `/full`), the `seed` and `today`. Without `today`, ages and the newest birth dates follow the calendar (today in Japan).
 
 ## Who it is for
 
@@ -52,17 +54,18 @@ toCSV(rows);
 
 ### What's in it
 
-- **Real names, weighted by how common they are.** 9,240 family names and 14,625 given names, each carried by at least two real people (Wikidata, CC0). 佐藤 comes up as often as it does in a class list; nothing is made by joining kanji.
+- **Real names, weighted by how common they are.** 9,234 family names and 14,553 given names, each carried by at least two real people (Wikidata, CC0). 佐藤 comes up as often as it does in a class list; nothing is made by joining kanji.
 - **`rarity`**: `common` (true to life, the default), `mixed`, or `rare`.
 - **Seeded**: a seed string gives the same names on every machine and in every browser.
 - **Every way to write a name**: kanji, hiragana, katakana, half-width katakana, Hepburn with long-vowel marks (Satō), plain ASCII (Sato) and passport style (SATO, HOMMA), and each kanji with the reading it takes and its meaning.
 - **Eras that the data supports**: given names by the decade their bearers were born in, from the 1870s; `era: "showa"` or `decade: 1950` gives names that people born then carry (恵子, 美智子, 雅之), a birth date in those years and an age.
-- **Many readings, many spellings**: `waysToWrite("Haruto")` and `readingsOf("林")`, from real people's names; `/jmnedict` adds JMnedict's 333,047 name entries.
+- **Many readings, many spellings**: `waysToWrite("Hiroshi")` (20 spellings from the main import, 76 from `/full`) and `readingsOf("林")`, from real people's names; newer names such as Haruto are in `/full` (7) and `/jmnedict` (27), which adds JMnedict's name entries.
 - **Order, honorifics and furigana**: Japanese or Western order, さん, 様, 君, ちゃん, 先生, and ruby HTML with each kanji over its own reading (and a whole-word reading over the whole name).
 - **Regions**: family names typical of Okinawa, Tōhoku and seven other regions, from where people were born.
 - **Themes**: 20 themes from the kanji's meanings (sea, sky, seasons, flowers, colours, virtue, numbers, birth order and more).
 - **Validation**: is a kanji allowed in a given name today (jōyō and jinmeiyō, all 2,140 + 864), stroke counts, does a furigana fit a name, old kanji forms (髙 and 高).
-- **Test data at scale**: `people({ count: 10000 })` in under 0.1 s, unique full names, exact gender balance, CSV, JSON and SQL.
+- **Test data at scale**: `people({ count: 10000 })` in under 0.1 s, unique full names (by written name and reading, or by written name alone with `unique: "written"`), exact gender balance, CSV, JSON and SQL.
+- **Safe for screenshots**: a full name written like a famous living person's (木村 拓哉 Kimura Takuya) is drawn again, and `exclude` takes your own list.
 - **Families**: `family()` gives two parents and children sharing one family name, with birth years that fit.
 - **A command line** that prints a table or writes CSV, JSON or SQL.
 - **The `nihon-name-generator` API** (`generateSurnames`, `generateGivenNames`, `generateFullNames`, `searchNames`, `getAvailableTags`, `getStats`) and a faker-style `fakerPerson()`, so it can stand in for either.
@@ -74,8 +77,8 @@ Measured on 2026-12-07 (theirs from version 1.0.0's `lib/database.js`; ours from
 
 | | nihon-name-generator 1.0.0 | nanori |
 |---|---|---|
-| Family names | 331 rows, 266 different | 2,000 in the main import, 9,240 in `/full` |
-| Given names | 2,106 rows, some made by joining kanji (十広, 不二博) | 3,024 in the main import, 14,625 in `/full`, all carried by real people |
+| Family names | 331 rows, 266 different | 2,000 in the main import, 9,234 in `/full` |
+| Given names | 2,106 rows, some made by joining kanji (十広, 不二博) | 3,023 in the main import, 14,553 in `/full`, all carried by real people |
 | Picked by how common | no (佐藤 as likely as the rarest) | yes, with `rarity` |
 | Seed | no | yes |
 | Readings per written name | one | all that real people use (25 ways to write きよし Kiyoshi) |
@@ -89,7 +92,7 @@ Measured on 2026-12-07 (theirs from version 1.0.0's `lib/database.js`; ours from
 | Name helpers (split, convert, sort, validate) | no | yes |
 | Types | no | TypeScript |
 | Module | CommonJS | ESM (and `require` on Node 22+) |
-| Size, bundled and minified (gzip) | 280 KB (41 KB) | main import 306 KB (124 KB); `/full` 1.2 MB (393 KB); `toRomaji` alone 4 KB (2 KB) |
+| Size, bundled and minified (gzip) | 280 KB (41 KB) | main import 319 KB (132 KB); `/full` 1.2 MB (403 KB); `toRomaji` alone 4 KB (2 KB) |
 
 ## Use it in your project
 
@@ -334,6 +337,7 @@ Handling a name typed into a form:
 import { splitName, checkReading, checkGivenName, toKatakana, normalizeWidth, sortByReading } from "@johnmorrisdotca/nanori";
 
 splitName("山田太郎");            // { family: "山田", given: "太郎", familyReading: "やまだ", givenReading: "たろう", confidence: 1 }
+splitName("山田太郎", "やまだじろう"); // { family: "山田", given: "太郎", reading: "mismatch", confidence: 0.5 }: no reading is made up
 checkReading("翔太", "しょうた"); // { verdict: "known", parts: [{ char: "翔", reading: "しょう" }, { char: "太", reading: "た" }] }
 checkGivenName("髙子");           // { ok: false, problems: [{ char: "髙", reason: "not on the jōyō or jinmeiyō lists" }] }
 toKatakana(normalizeWidth("ﾔﾏﾀﾞ")); // "ヤマダ"
@@ -356,7 +360,8 @@ import { formatName, ruby, person } from "@johnmorrisdotca/nanori";
 
 const p = person({ seed: 1, today: "2026-12-07" });
 formatName(p, { part: "family", honorific: "san" }); // "前田さん"
-formatName(p, { script: "romaji" });                  // "Kunihiko Maeda" (Western order for romaji)
+formatName(p, { script: "romaji" });                  // "Kunihiko Maeda" (Western order for romaji and ascii)
+formatName(p, { script: "passport" });                // "MAEDA KUNIHIKO" (family first, as on a passport; order: "western" to swap)
 ruby(p.family);                                       // "<ruby>前<rt>まえ</rt>田<rt>だ</rt></ruby>"
 ```
 
@@ -364,7 +369,7 @@ The command line:
 
 ```sh
 npx @johnmorrisdotca/nanori --count 20 --gender female --era showa --seed x
-npx @johnmorrisdotca/nanori --count 1000 --format csv > people.csv
+npx @johnmorrisdotca/nanori --count 1000 --format csv --seed fixtures --today 2026-12-07 > people.csv
 npx @johnmorrisdotca/nanori ways Haruto --full
 npx @johnmorrisdotca/nanori split 佐藤健太
 ```
@@ -391,7 +396,9 @@ Every function takes one options object; every option is optional.
 | `toRomaji(kana, style)`, `fromRomaji`, `romajiKey` | romaji |
 | `stats()` | counts |
 
-Options: `seed`, `gender` (`male`, `female`, `unisex`, `any`), `era` (`meiji`, `taisho`, `showa`, `heisei`, `reiwa`), `decade` (1950), `born` (`{ from, to }`, default 1950 to 2007), `rarity`, `region`, `length` (characters), `themes`, `widen` (default true: when the years asked for are thin in the data, take given names from the nearest decades; false to refuse), `today` (the date ages count to; set it for output that never changes).
+Options: `seed`, `gender` (`male`, `female`, `unisex`, `any`), `era` (`meiji`, `taisho`, `showa`, `heisei`, `reiwa`), `decade` (1950), `born` (`{ from, to }`, default 1950 to 2007), `rarity`, `region`, `length` (characters), `themes`, `widen` (default true: when the years asked for are thin in the data, take given names from the nearest decades; false to refuse), `today` (the date ages count to and no birth date passes: `"YYYY-MM-DD"`, or a `Date` read as the day it is in Japan, UTC+9, so it is the same on every machine; set it for output that never changes), `avoidFamous` (default true), `exclude` (written full names never to give). `people` adds `count`, `femaleShare` and `unique` (`true`, `"written"` or `false`). `gender` picks the given names: `"unisex"` gives names borne by both, and each person is still male or female, drawn by how the name's bearers are split; in `family()` it applies to the children.
+
+Eras are exact (`ERAS`): Meiji 1868-10-23 to 1912-07-30, Taishō 1912-07-30 to 1926-12-25, Shōwa to 1989-01-07, Heisei 1989-01-08 to 2019-04-30, Reiwa from 2019-05-01 through `today`; a birth date always falls inside the era, decade or years asked for.
 
 Name objects are shared and frozen: copy one before changing it. Errors are `RangeError`s that say what was wrong and what is allowed.
 
@@ -406,6 +413,11 @@ The package draws nothing; the demo uses the family's stylesheet.
 - A name read as a whole (熟字訓 jukujikun: 明日香 Asuka, 長谷川 Hasegawa) has no per-kanji split; `parts[i].reading` is null and its furigana spans the whole name.
 - Meanings are Unihan's short English glosses, in both languages.
 - Ages count to today unless `today` is given, so output with a seed but no `today` changes age on birthdays.
+- **How common** (`rarity`) means how many notable people in Wikidata carry a name, not a census: close for family names, rougher for given names, and thinnest after 2000.
+- **`widen: false`** promises names with counted bearers in the decades the years touch, not on the exact days: the counts are by decade. Without it, Reiwa takes the 2000s' names.
+- **Romaji and boundaries.** Long vowels are joined only inside one kanji's reading. A reading given as one string cannot show where the kanji meet, so `toRomaji("まつうら", "passport")` is `MATSURA` while `toRomaji(["まつ", "うら"], "passport")` (松浦) is `MATSUURA`; names from the data carry their split and are right.
+- **Famous names.** The check covers living people in the source with Wikipedia articles in ten or more languages whose full name the data can make: 3,668 names for the main import and 2,641 more for `/full`, stored as hashes, not names. It compares written names, so another reading does not slip through. Someone less famous (articles in one or two languages) or missing from Wikidata is not covered, which keeps the main import small; `exclude` is there for those.
+- **Readings and the law.** Since 26 May 2025 the family register (戸籍 koseki) records a reading, which must be one generally accepted for the name's characters. `checkReading` says "unlikely" for a reading its data does not support; that is a prompt to ask the person, not a legal ruling.
 
 ## Accessibility
 
@@ -537,4 +549,4 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 ## Licence
 
-The code is MIT ([LICENSE](LICENSE)). The data keeps its sources' licences: names CC0 1.0 (Wikidata); kanji meanings and lists Unicode License v3 (Unihan); the `/jmnedict` entry CC BY-SA 4.0, JMnedict being the property of the Electronic Dictionary Research and Development Group, used under the Group's licence (https://www.edrdg.org/edrdg/licence.html). Show `JMNEDICT_CREDIT` wherever you show names from `/jmnedict`. Details in [NOTICE.md](NOTICE.md).
+The code is MIT ([LICENSE](LICENSE)). The data keeps its sources' licences: names CC0 1.0 (Wikidata); kanji meanings and lists Unicode License v3 (Unihan); the `/jmnedict` entry CC BY-SA 4.0, JMnedict being the property of the Electronic Dictionary Research and Development Group, used under the Group's licence (https://www.edrdg.org/edrdg/licence.html). Show `JMNEDICT_CREDIT` wherever you show names from `/jmnedict`. As the Group's licence asks, the package carries copies of its licence and the JMnedict documentation in [LICENSES/EDRDG/](LICENSES/EDRDG). Details in [NOTICE.md](NOTICE.md).

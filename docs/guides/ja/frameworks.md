@@ -136,7 +136,7 @@ void bootstrapApplication(PeopleListComponent, { providers: [provideZonelessChan
 
 ## どのエントリを読み込むか
 
-メインのエントリは、ミニファイ後で約300 KB（gzipで124 KB）です。よくある名字2,000件と下の名前3,024件が入っているからです。コンポーネントで読み込むのはこれです。`/full` は1.2 MB、`/jmnedict` は4 MBです。これらは、コンポーネントの先頭ではなく、画面で必要になったときに動的な `import()` で読み込んでください。コンポーネントがかなの変換だけを使うなら、`@johnmorrisdotca/nanori/kana` と `/romaji` が3〜5 KBです。
+メインのエントリは、ミニファイ後で約320 KB（gzipで132 KB）です。よくある名字2,000件と下の名前3,023件が入っているからです。コンポーネントで読み込むのはこれです。`/full` は1.2 MB、`/jmnedict` は4 MBです。これらは、コンポーネントの先頭ではなく、画面で必要になったときに動的な `import()` で読み込んでください。コンポーネントがかなの変換だけを使うなら、`@johnmorrisdotca/nanori/kana` と `/romaji` が3〜5 KBです。
 
 ## ふりがなをルビで表示する
 

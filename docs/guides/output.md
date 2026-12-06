@@ -20,7 +20,7 @@ console.log(formatName(p, { part: "family", honorific: "san" }));
 console.log(formatName(p, { script: "romaji", part: "given", honorific: "san" }));
 ```
 
-`script` is `"kanji"` (the default), `"hiragana"`, `"katakana"`, `"halfWidthKatakana"`, `"romaji"`, `"ascii"` or `"passport"`. `order` is `"japanese"` (family name first) for the Japanese scripts and `"western"` (given name first) for romaji, unless you say. `honorific` is `"san"` (さん), `"sama"` (様), `"kun"` (君), `"chan"` (ちゃん), `"sensei"` (先生), `"senpai"` (先輩) or `"dono"` (殿); `part` limits the text to the family name or the given name, as people are addressed. `separator` goes between the names: `"　"` is the full-width space, `""` is none.
+`script` is `"kanji"` (the default), `"hiragana"`, `"katakana"`, `"halfWidthKatakana"`, `"romaji"`, `"ascii"` or `"passport"`. `order` is `"japanese"` (family name first) for the Japanese scripts and for `"passport"`, as a passport and `name.passport` write it, and `"western"` (given name first) for `"romaji"` and `"ascii"`, unless you say. `honorific` is `"san"` (さん), `"sama"` (様), `"kun"` (君), `"chan"` (ちゃん), `"sensei"` (先生), `"senpai"` (先輩) or `"dono"` (殿); `part` limits the text to the family name or the given name, as people are addressed. `separator` goes between the names: `"　"` is the full-width space, `""` is none.
 
 ## Furigana as ruby
 
@@ -62,4 +62,4 @@ npx @johnmorrisdotca/nanori split 佐藤健太
 npx @johnmorrisdotca/nanori romaji じゅんいち
 ```
 
-The options are `--count`, `--gender`, `--era`, `--decade`, `--rarity`, `--region`, `--seed`, `--format` (`table`, `csv`, `json` or `sql`) and `--full` (every name, not only the common ones). The commands are `ways <reading>`, `readings <written>`, `split <full name>`, `romaji <kana>`, `edge` and `stats`. `nanori --help` lists them. The table puts each name with its katakana, romaji, gender, birth date and age.
+The options are `--count`, `--gender`, `--era`, `--decade`, `--rarity`, `--region`, `--seed`, `--today` (the day ages count to; with `--seed` and the same version, the same output every time), `--unique-written`, `--allow-famous`, `--format` (`table`, `csv`, `json` or `sql`) and `--full` (every name, not only the common ones). The commands are `ways <reading>`, `readings <written>`, `split <full name>`, `romaji <kana>`, `edge` and `stats`. `nanori --help` lists them. The table puts each name with its katakana, romaji, gender, birth date and age.

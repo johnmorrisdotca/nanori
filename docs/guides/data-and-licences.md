@@ -20,7 +20,7 @@ The code is MIT. The package's `license` field lists all four, because the packa
 ## What a licence asks of you
 
 - **The main import and `/full`** hold names from Wikidata (CC0, no credit needed) and kanji facts from Unihan (Unicode License v3, whose notice travels in `NOTICE.md` and `LICENSES/`). Nothing there is share-alike.
-- **`/jmnedict`** is the only entry with CC BY-SA 4.0 data. A page or an app that shows names from it must say so on that screen: the entry exports `JMNEDICT_CREDIT`, the line to show. Code that merely imports it is not changed by the licence and stays under its own, but the table is shared alike. If you cannot accept that, do not import `/jmnedict`: nothing else depends on it.
+- **`/jmnedict`** is the only entry with CC BY-SA 4.0 data. A page or an app that shows names from it must say so on that screen: the entry exports `JMNEDICT_CREDIT`, the line to show. Code that merely imports it is not changed by the licence and stays under its own, but the table is shared alike. If you cannot accept that, do not import `/jmnedict`: nothing else depends on it. As the Group's licence asks of a software package, copies of its licence and of the JMnedict documentation (the documentation page and the DTD at the head of the file) are in the package, in `LICENSES/EDRDG/`.
 
 ```ts
 import { JMNEDICT_CREDIT, isDictionaryName } from "@johnmorrisdotca/nanori/jmnedict";
@@ -31,7 +31,7 @@ console.log(JMNEDICT_CREDIT);
 
 ## How a person becomes data
 
-Wikidata gives each person's name in kana, with a space between the family name and the given name. The written name is split the same way, by the family name's own item when it has one, and otherwise where an already known name with that reading fits. A name is kept when at least two people carry it, so one person's name is never in the data. The result is 9,240 family names and 14,625 given names. The 2,000 most common family names cover 81% of the people counted (`/full`: 94%).
+Wikidata gives each person's name in kana, with a space between the family name and the given name. The written name is split the same way, by the family name's own item when it has one, and otherwise where an already known name with that reading fits. A name is kept when at least two people carry it, so one person's name is never in the data. The result is 9,234 family names and 14,553 given names. The 2,000 most common family names cover 76% of the people counted (`/full`: 94%).
 
 Stage and pen names are left out where Wikidata records them: sumo wrestlers, rakugo performers, kabuki actors, professional wrestlers and haiku poets by occupation, and anyone whose entry records a pseudonym equal to their name or a birth name that does not hold their given name. Some remain where Wikidata does not say.
 

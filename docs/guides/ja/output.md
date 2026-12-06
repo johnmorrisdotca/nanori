@@ -20,7 +20,7 @@ console.log(formatName(p, { part: "family", honorific: "san" }));
 console.log(formatName(p, { script: "romaji", part: "given", honorific: "san" }));
 ```
 
-`script` は `"kanji"`（初期値）、`"hiragana"`、`"katakana"`、`"halfWidthKatakana"`、`"romaji"`、`"ascii"`、`"passport"` のどれかです。`order` は、指定しなければ、日本語の文字では `"japanese"`（名字が先）、ローマ字では `"western"`（下の名前が先）になります。`honorific` は `"san"`（さん）、`"sama"`（様）、`"kun"`（君）、`"chan"`（ちゃん）、`"sensei"`（先生）、`"senpai"`（先輩）、`"dono"`（殿）のどれかです。`part` を指定すると、人を呼ぶときのように、名字だけ、または下の名前だけになります。`separator` は二つの名前の間に入れる文字で、`"　"` は全角スペース、`""` は何も入れません。
+`script` は `"kanji"`（初期値）、`"hiragana"`、`"katakana"`、`"halfWidthKatakana"`、`"romaji"`、`"ascii"`、`"passport"` のどれかです。`order` は、指定しなければ、日本語の文字と `"passport"` では `"japanese"`（名字が先。パスポートと `name.passport` の書き方と同じ）、`"romaji"` と `"ascii"` では `"western"`（下の名前が先）になります。`honorific` は `"san"`（さん）、`"sama"`（様）、`"kun"`（君）、`"chan"`（ちゃん）、`"sensei"`（先生）、`"senpai"`（先輩）、`"dono"`（殿）のどれかです。`part` を指定すると、人を呼ぶときのように、名字だけ、または下の名前だけになります。`separator` は二つの名前の間に入れる文字で、`"　"` は全角スペース、`""` は何も入れません。
 
 ## ふりがなをルビにする
 
@@ -62,4 +62,4 @@ npx @johnmorrisdotca/nanori split 佐藤健太
 npx @johnmorrisdotca/nanori romaji じゅんいち
 ```
 
-オプションは `--count`、`--gender`、`--era`、`--decade`、`--rarity`、`--region`、`--seed`、`--format`（`table`、`csv`、`json`、`sql`）、`--full`（よくある名前だけでなく、すべての名前を使う）です。コマンドは `ways <読み>`、`readings <漢字の名前>`、`split <フルネーム>`、`romaji <かな>`、`edge`、`stats` です。`nanori --help` で一覧が出ます。表には、名前ごとにカタカナ、ローマ字、性別、生年月日、年齢が出ます。
+オプションは `--count`、`--gender`、`--era`、`--decade`、`--rarity`、`--region`、`--seed`、`--today`（年齢を計算する日。`--seed` も指定して、バージョンも同じなら、毎回同じ結果になります）、`--unique-written`、`--allow-famous`、`--format`（`table`、`csv`、`json`、`sql`）、`--full`（よくある名前だけでなく、すべての名前を使う）です。コマンドは `ways <読み>`、`readings <漢字の名前>`、`split <フルネーム>`、`romaji <かな>`、`edge`、`stats` です。`nanori --help` で一覧が出ます。表には、名前ごとにカタカナ、ローマ字、性別、生年月日、年齢が出ます。
