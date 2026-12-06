@@ -1,0 +1,119 @@
+{
+  "name": "@johnmorrisdotca/nanori",
+  "version": "0.1.0",
+  "description": "Nanori 名前: realistic Japanese people from real names, picked by how common each name is, with kanji, hiragana, katakana, Hepburn romaji, gender, era and birth date, seeded. Plus the helpers real apps need for Japanese names: split, convert, sort by reading, check furigana and name kanji. No dependencies.",
+  "keywords": [
+    "japanese",
+    "names",
+    "japanese-names",
+    "name-generator",
+    "fake-data",
+    "test-data",
+    "seed-data",
+    "faker",
+    "kanji",
+    "hiragana",
+    "katakana",
+    "furigana",
+    "romaji",
+    "hepburn",
+    "gojuon",
+    "jinmeiyo",
+    "joyo",
+    "typescript",
+    "zero-dependencies",
+    "seeded"
+  ],
+  "homepage": "https://johnmorrisdotca.github.io/nanori/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johnmorrisdotca/nanori.git"
+  },
+  "bugs": {
+    "url": "https://github.com/johnmorrisdotca/nanori/issues"
+  },
+  "author": "John Morris",
+  "license": "(MIT AND CC0-1.0 AND Unicode-3.0 AND CC-BY-SA-4.0)",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "nanori": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./full": {
+      "types": "./dist/full.d.ts",
+      "import": "./dist/full.js",
+      "default": "./dist/full.js"
+    },
+    "./jmnedict": {
+      "types": "./dist/jmnedict.d.ts",
+      "import": "./dist/jmnedict.js",
+      "default": "./dist/jmnedict.js"
+    },
+    "./kana": {
+      "types": "./dist/kana.d.ts",
+      "import": "./dist/kana.js",
+      "default": "./dist/kana.js"
+    },
+    "./romaji": {
+      "types": "./dist/romaji.d.ts",
+      "import": "./dist/romaji.js",
+      "default": "./dist/romaji.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "CHANGELOG.md",
+    "LICENSES"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json && node scripts/make-cli.mjs",
+    "lint": "eslint .",
+    "typecheck": "tsc -p tsconfig.check.json && tsc -p tsconfig.tools.json && tsc -p tsconfig.demo.json",
+    "test": "node --test test/*.test.ts",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && node scripts/check-package.ts && node scripts/check-bytes.ts",
+    "data": "node scripts/build-data.mjs",
+    "sources": "node scripts/fetch-sources.mjs",
+    "site": "pnpm build && node scripts/site.ts",
+    "dev": "pnpm site && node scripts/dev.ts",
+    "test:demo": "pnpm site && playwright test",
+    "screenshots": "pnpm site && node scripts/screenshots.ts",
+    "family:readme": "node scripts/family-readme.mjs",
+    "rename": "node scripts/rename.mjs",
+    "prepublishOnly": "pnpm check"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "@johnmorrisdotca/kazoku-ui": "^0.55.0",
+    "@playwright/test": "1.64.0",
+    "@types/node": "^24.0.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^9.0.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.0.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "packageManager": "pnpm@10.11.0",
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}

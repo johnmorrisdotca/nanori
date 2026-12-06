@@ -1,0 +1,148 @@
+/** Kana to romaji in Hepburn (with long-vowel marks, plain ASCII, or as a Japanese passport writes it), and romaji back to kana. */
+import { toHiragana } from "./kana.ts";
+
+const BASE: Record<string, string> = {
+  あ: "a", い: "i", う: "u", え: "e", お: "o",
+  か: "ka", き: "ki", く: "ku", け: "ke", こ: "ko", が: "ga", ぎ: "gi", ぐ: "gu", げ: "ge", ご: "go",
+  さ: "sa", し: "shi", す: "su", せ: "se", そ: "so", ざ: "za", じ: "ji", ず: "zu", ぜ: "ze", ぞ: "zo",
+  た: "ta", ち: "chi", つ: "tsu", て: "te", と: "to", だ: "da", ぢ: "ji", づ: "zu", で: "de", ど: "do",
+  な: "na", に: "ni", ぬ: "nu", ね: "ne", の: "no",
+  は: "ha", ひ: "hi", ふ: "fu", へ: "he", ほ: "ho", ば: "ba", び: "bi", ぶ: "bu", べ: "be", ぼ: "bo", ぱ: "pa", ぴ: "pi", ぷ: "pu", ぺ: "pe", ぽ: "po",
+  ま: "ma", み: "mi", む: "mu", め: "me", も: "mo", や: "ya", ゆ: "yu", よ: "yo",
+  ら: "ra", り: "ri", る: "ru", れ: "re", ろ: "ro", わ: "wa", ゐ: "i", ゑ: "e", を: "o", ん: "n", ゔ: "vu",
+  ぁ: "a", ぃ: "i", ぅ: "u", ぇ: "e", ぉ: "o", ゃ: "ya", ゅ: "yu", ょ: "yo", ゎ: "wa",
+};
+const Y_SOUNDS: Record<string, string> = { し: "sh", ち: "ch", じ: "j", ぢ: "j" };
+const SMALL_Y: Record<string, string> = { ゃ: "a", ゅ: "u", ょ: "o" };
+const SMALL_V: Record<string, string> = { ぁ: "a", ぃ: "i", ぅ: "u", ぇ: "e", ぉ: "o" };
+const MACRON: Record<string, string> = { a: "ā", i: "ī", u: "ū", e: "ē", o: "ō" };
+
+/** How to write long vowels and ん. */
+export type RomajiStyle = "hepburn" | "ascii" | "passport";
+
+/** The syllables of the reading, each with the piece (kanji or morpheme) it belongs to. */
+function syllables(pieces: readonly string[]): Array<[string, number]> {
+  const chars: Array<[string, number]> = pieces.flatMap((piece, index) => [...toHiragana(piece)].map((ch) => [ch, index] as [string, number]));
+  const out: Array<[string, number]> = [];
+  let double = false;
+  for (let i = 0; i < chars.length; i++) {
+    const [ch, seg] = chars[i]!;
+    const next = chars[i + 1]?.[0];
+    if (ch === "っ") {
+      double = true;
+      continue;
+    }
+    let syl: string;
+    if (next && SMALL_Y[next] && /[きぎしじちぢにひびぴみり]/.test(ch)) {
+      syl = (Y_SOUNDS[ch] ?? BASE[ch]!.slice(0, -1) + "y") + SMALL_Y[next];
+      i++;
+    } else if (next === "ぇ" && /[しちじ]/.test(ch)) {
+      syl = (Y_SOUNDS[ch] ?? "") + "e";
+      i++;
+    } else if (next && SMALL_V[next] && /[ふゔうてでつ]/.test(ch)) {
+      const head = ({ ふ: "f", ゔ: "v", う: "w", て: "t", で: "d", つ: "ts" } as Record<string, string>)[ch]!;
+      syl = head + SMALL_V[next]!;
+      i++;
+    } else if (ch === "ー") syl = out.length ? out[out.length - 1]![0].slice(-1) : "";
+    else syl = BASE[ch] ?? ch;
+    if (double && syl) syl = (syl.startsWith("ch") ? "t" : syl[0]) + syl;
+    double = false;
+    out.push([syl, ch === "ー" && out.length ? out[out.length - 1]![1] : seg]);
+  }
+  if (double) out.push(["t", chars[chars.length - 1]?.[1] ?? 0]);
+  return out;
+}
+
+/**
+ * Kana to romaji. `kana` may be the reading split into the kana of each kanji (or any morpheme): long vowels are joined only inside one
+ * piece, so 井上 い|のうえ is Inoue, not Inōe, and 大野 おお|の is Ōno. Without pieces the whole reading is one stretch.
+ * "hepburn" marks long vowels (Satō), "ascii" drops the marks (Sato), "passport" is as a Japanese passport writes it (SATO, NAMBA).
+ */
+export function toRomaji(kana: string | readonly string[], style: RomajiStyle = "hepburn"): string {
+  const parts = syllables(typeof kana === "string" ? [kana] : kana);
+  let out = "";
+  for (let i = 0; i < parts.length; i++) {
+    const [syl, seg] = parts[i]!;
+    const [prevSyl, prevSeg] = parts[i - 1] ?? ["", -1];
+    const prev = out.slice(-1);
+    const sameVowel = syl.length === 1 && syl === prev && syl !== "i" && prevSyl !== "n";
+    const ou = syl === "u" && prev === "o" && prevSyl !== "n" && parts[i + 1]?.[0] !== "e";
+    if ((sameVowel || ou) && seg === prevSeg && prevSyl.length > 0) {
+      if (style === "hepburn") out = out.slice(0, -1) + MACRON[prev];
+      continue;
+    }
+    if (prevSyl === "n" && syl.length > 0) {
+      if (/^[aiueoy]/.test(syl) && style !== "passport") out += "'";
+      if (style === "passport" && /^[bmp]/.test(syl)) out = out.slice(0, -1) + "m";
+    }
+    out += syl;
+  }
+  return style === "passport" ? out.toUpperCase() : out;
+}
+
+/** Upper-cases the first letter (Satō, Ōno). */
+export const capitalize = (text: string): string => (text ? text[0]!.toUpperCase() + text.slice(1) : text);
+
+const BACK: Array<[string, string]> = [];
+for (const [kana, roma] of Object.entries(BASE)) if (!"ぁぃぅぇぉゃゅょゎゐゑをぢづ".includes(kana)) BACK.push([roma, kana]);
+for (const ch of "きぎにひびぴみり") for (const [small, vowel] of Object.entries(SMALL_Y)) BACK.push([BASE[ch]!.slice(0, -1) + "y" + vowel, ch + small]);
+for (const [ch, head] of Object.entries(Y_SOUNDS)) if (ch !== "ぢ") for (const [small, vowel] of Object.entries(SMALL_Y)) BACK.push([head + vowel, ch + small]);
+BACK.push(["fa", "ふぁ"], ["fi", "ふぃ"], ["fe", "ふぇ"], ["fo", "ふぉ"], ["ti", "てぃ"], ["di", "でぃ"], ["tu", "とぅ"], ["va", "ゔぁ"], ["vi", "ゔぃ"], ["ve", "ゔぇ"], ["vo", "ゔぉ"], ["we", "うぇ"], ["wi", "うぃ"], ["wo", "を"], ["che", "ちぇ"], ["she", "しぇ"], ["je", "じぇ"], ["si", "し"], ["ti", "ち"], ["tu", "つ"], ["hu", "ふ"], ["zi", "じ"], ["sya", "しゃ"], ["syu", "しゅ"], ["syo", "しょ"], ["tya", "ちゃ"], ["tyu", "ちゅ"], ["tyo", "ちょ"], ["zya", "じゃ"], ["zyu", "じゅ"], ["zyo", "じょ"], ["jya", "じゃ"], ["jyu", "じゅ"], ["jyo", "じょ"]);
+BACK.sort((a, b) => b[0].length - a[0].length);
+const UNMACRON: Record<string, string> = { ā: "aa", ī: "ii", ū: "uu", ē: "ee", ō: "ou", â: "aa", î: "ii", û: "uu", ê: "ee", ô: "ou" };
+
+/**
+ * Romaji to hiragana: Hepburn with or without long-vowel marks, and the common typed forms (si, tu, zya). ō becomes おう; write "oo" for おお.
+ * Returns null when the text is not romaji.
+ */
+export function fromRomaji(romaji: string): string | null {
+  let text = romaji.toLowerCase().replace(/[āīūēōâîûêô]/g, (ch) => UNMACRON[ch]!).replace(/[\s\-']/g, (ch) => (ch === "'" ? "'" : ""));
+  let out = "";
+  while (text.length) {
+    if (text[0] === "'") {
+      text = text.slice(1);
+      continue;
+    }
+    if (text[0] === "n" && (text.length === 1 || !/[aiueoy]/.test(text[1]!))) {
+      out += "ん";
+      text = text.slice(text[1] === "'" ? 2 : 1);
+      continue;
+    }
+    if (text[0] === "m" && /^[bmp]/.test(text[1] ?? "")) {
+      out += "ん";
+      text = text.slice(1);
+      continue;
+    }
+    if (text.length > 1 && text[0] === text[1] && !"aiueon".includes(text[0]!)) {
+      out += "っ";
+      text = text.slice(1);
+      continue;
+    }
+    if (text.startsWith("tch")) {
+      out += "っ";
+      text = text.slice(1);
+      continue;
+    }
+    const hit = BACK.find(([roma]) => text.startsWith(roma));
+    if (!hit) return null;
+    out += hit[1];
+    text = text.slice(hit[0].length);
+  }
+  return out;
+}
+
+/**
+ * A loose key for matching romaji however it was typed: lower case, no long-vowel marks, ou/oo/oh and uu as one vowel, m before b/m/p as n.
+ * "Satō", "Satou", "Satoh" and "SATO" all give "sato".
+ */
+export function romajiKey(romaji: string): string {
+  return romaji
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z]/g, "")
+    .replace(/oh(?![aiueo])/g, "o")
+    .replace(/o[ou]/g, "o")
+    .replace(/uu/g, "u")
+    .replace(/m(?=[bmp])/g, "n");
+}

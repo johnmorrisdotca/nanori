@@ -1,0 +1,67 @@
+// Downloads the raw sources into a folder outside the repository (NANORI_SOURCES, default ~/Projects/backups/nanori/<day>-sources).
+// The files are untrusted input: scripts/build-data.mjs reads them as text and keeps only what it checks. Safe to run twice: a file already there is kept.
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import process from "node:process";
+
+const day = process.env.NANORI_DAY ?? "2026-12-06";
+const dir = process.env.NANORI_SOURCES ?? join(homedir(), "Projects", "backups", "nanori", `${day}-sources`);
+mkdirSync(dir, { recursive: true });
+const AGENT = "nanori-data-build/0.1 (offline data build)";
+const ENDPOINT = "https://query.wikidata.org/sparql";
+
+async function save(name, url, init) {
+  const file = join(dir, name);
+  if (existsSync(file)) return console.log(`kept   ${name}`);
+  for (let attempt = 1; attempt <= 6; attempt++) {
+    await new Promise((r) => setTimeout(r, 1500));
+    const res = await fetch(url, { headers: { "User-Agent": AGENT, ...(init?.headers ?? {}) }, signal: AbortSignal.timeout(120_000) }).catch((error) => ({ ok: false, status: String(error), headers: new Headers() }));
+    if (res.ok) {
+      const body = Buffer.from(await res.arrayBuffer());
+      writeFileSync(file, body);
+      return console.log(`saved  ${name} ${body.length} bytes`);
+    }
+    console.log(`retry  ${name} (${res.status})`);
+    const wait = Number(res.headers.get("retry-after")) || 10 * attempt;
+    await new Promise((r) => setTimeout(r, wait * 1000));
+  }
+  throw new Error(`could not fetch ${name}`);
+}
+
+const sparql = (query) => `${ENDPOINT}?query=${encodeURIComponent(query)}`;
+const tsv = { headers: { Accept: "text/tab-separated-values" } };
+
+const people = (from, to) => `SELECT ?p ?label ?kana ?sex ?birth ?pob ?famkana ?famlabel WHERE {
+  ?p wdt:P31 wd:Q5; wdt:P27 wd:Q17; wdt:P1814 ?kana; wdt:P569 ?birth.
+  FILTER(?birth >= "${from}-01-01"^^xsd:dateTime && ?birth < "${to}-01-01"^^xsd:dateTime)
+  ?p rdfs:label ?label FILTER(lang(?label) = "ja")
+  OPTIONAL { ?p wdt:P21 ?sex }
+  OPTIONAL { ?p wdt:P19 ?pob }
+  OPTIONAL { ?p wdt:P734 ?fam. ?fam wdt:P1814 ?famkana. OPTIONAL { ?fam wdt:P1705 ?famlabel } }
+}`;
+
+const spans = [[1868, 1890], [1890, 1910]];
+for (let y = 1910; y < 1935; y += 5) spans.push([y, y + 5]);
+for (let y = 1935; y < 2027; y++) spans.push([y, y + 1]);
+for (const [from, to] of spans) await save(`wikidata-people-${from}-${to}.tsv`, sparql(people(from, to)), tsv);
+
+await save(
+  "wikidata-birthplace-prefecture.tsv",
+  sparql(`SELECT ?pob ?pref WHERE {
+  { SELECT DISTINCT ?pob WHERE { ?p wdt:P27 wd:Q17; wdt:P1814 []; wdt:P19 ?pob } }
+  ?pob wdt:P131* ?pref. ?pref wdt:P31 wd:Q50337.
+}`),
+  tsv,
+);
+await save("wikidata-prefectures.tsv", sparql(`SELECT ?pref ?iso ?ja ?en WHERE { ?pref wdt:P31 wd:Q50337; wdt:P300 ?iso. ?pref rdfs:label ?ja FILTER(lang(?ja) = "ja") ?pref rdfs:label ?en FILTER(lang(?en) = "en") }`), tsv);
+// people known by a stage or ring name, which are not names a family gives: sumo wrestlers, rakugo performers, kabuki actors, professional wrestlers, haiku poets
+await save("wikidata-stage-names.tsv", sparql(`SELECT DISTINCT ?p WHERE { VALUES ?occ { wd:Q2727289 wd:Q11620676 wd:Q48146261 wd:Q13474373 wd:Q11386386 } ?p wdt:P27 wd:Q17; wdt:P1814 []; wdt:P106 ?occ. }`), tsv);
+await save("Unihan.zip", "https://www.unicode.org/Public/UCD/latest/ucd/Unihan.zip");
+await save("JMnedict.xml.gz", "http://ftp.edrdg.org/pub/Nihongo/JMnedict.xml.gz");
+
+const sums = {};
+for (const name of (await import("node:fs")).readdirSync(dir).filter((n) => !n.endsWith(".json")).sort()) sums[name] = createHash("sha256").update(readFileSync(join(dir, name))).digest("hex");
+writeFileSync(join(dir, "sha256.json"), `${JSON.stringify({ retrieved: day, sha256: sums }, null, 2)}\n`);
+console.log(`done: ${Object.keys(sums).length} files in ${dir}`);
