@@ -9,13 +9,42 @@ import table from "./data/jmnedict.ts";
 import { isKana, toHiragana } from "./kana.ts";
 import { fromRomaji, romajiKey, toRomaji } from "./romaji.ts";
 
-/** The credit to show beside anything taken from this entry. */
+/**
+ * The credit line to show beside anything taken from this entry. JMnedict is CC BY-SA 4.0 and the Group's licence asks for it.
+ *
+ * @example
+ * ```ts
+ * import { JMNEDICT_CREDIT } from "@johnmorrisdotca/nanori/jmnedict";
+ *
+ * console.log(JMNEDICT_CREDIT);
+ * ```
+ */
 export const JMNEDICT_CREDIT = "Names from JMnedict, the property of the Electronic Dictionary Research and Development Group, used under CC BY-SA 4.0 and the Group's licence (https://www.edrdg.org/edrdg/licence.html).";
 
-/** What JMnedict says a name is: a family name, a male or female given name, or a given name of either. */
+/**
+ * What JMnedict says a name is: a family name, a male or female given name, or a given name of either.
+ *
+ * @example
+ * ```ts
+ * import type { DictionaryKind } from "@johnmorrisdotca/nanori/jmnedict";
+ *
+ * const kinds: DictionaryKind[] = ["family", "male", "female", "given"];
+ * console.log(kinds);
+ * ```
+ */
 export type DictionaryKind = "family" | "male" | "female" | "given";
 
-/** One spelling of a name in JMnedict. */
+/**
+ * One spelling of a name in JMnedict, with its reading, its romaji and its kind.
+ *
+ * @example
+ * ```ts
+ * import { dictionaryWaysToWrite, type DictionaryName } from "@johnmorrisdotca/nanori/jmnedict";
+ *
+ * const first: DictionaryName | undefined = dictionaryWaysToWrite("Haruto")[0];
+ * console.log(first?.kanji, first?.kind);
+ * ```
+ */
 export interface DictionaryName {
   kanji: string;
   hiragana: string;
@@ -38,7 +67,20 @@ let byWritten: Map<string, Array<[string, number]>> | null = null;
 
 const make = (reading: string, kanji: string, kind: number): DictionaryName => ({ kanji, hiragana: reading, romaji: toRomaji(reading), kind: KINDS[kind]! });
 
-/** Every spelling JMnedict gives for a reading in kana or romaji ("Haruto", "はると"). `kind` limits it. */
+/**
+ * Every spelling JMnedict gives for a reading in kana or romaji, beyond the names in the main data. JMnedict has no counts, so nothing here is ranked.
+ *
+ * @param reading The reading, in kana or romaji (`"Haruto"`, `"はると"`).
+ * @param options `kind` limits the answer to one kind of name.
+ * @returns An array of spellings; empty when JMnedict has none.
+ * @example
+ * ```ts
+ * import { dictionaryWaysToWrite } from "@johnmorrisdotca/nanori/jmnedict";
+ *
+ * const found = dictionaryWaysToWrite("Haruto", { kind: "male" });
+ * console.log(found.length > 10, found[0]?.hiragana);
+ * ```
+ */
 export function dictionaryWaysToWrite(reading: string, options: { kind?: DictionaryKind } = {}): DictionaryName[] {
   const text = reading.trim();
   const kana = isKana(text) ? toHiragana(text) : fromRomaji(text);
@@ -51,7 +93,19 @@ export function dictionaryWaysToWrite(reading: string, options: { kind?: Diction
   return out;
 }
 
-/** Every reading JMnedict gives for a written name (林 → はやし, りん…). */
+/**
+ * Every reading JMnedict gives for a written name (林 is はやし, りん and more).
+ *
+ * @param written The name as written.
+ * @param options `kind` limits the answer to one kind of name.
+ * @returns An array of spellings, one for each reading; empty when JMnedict has none.
+ * @example
+ * ```ts
+ * import { dictionaryReadings } from "@johnmorrisdotca/nanori/jmnedict";
+ *
+ * console.log(dictionaryReadings("林").map((n) => n.hiragana).slice(0, 4));
+ * ```
+ */
 export function dictionaryReadings(written: string, options: { kind?: DictionaryKind } = {}): DictionaryName[] {
   if (!byWritten) {
     byWritten = new Map();
@@ -66,13 +120,36 @@ export function dictionaryReadings(written: string, options: { kind?: Dictionary
   return (byWritten.get(written.trim()) ?? []).filter(([, kind]) => !options.kind || KINDS[kind] === options.kind).map(([r, kind]) => make(r, written.trim(), kind));
 }
 
-/** True when JMnedict has this written name, with this reading when one is given. */
+/**
+ * True when JMnedict has this written name, with this reading when one is given.
+ *
+ * @param written The name as written.
+ * @param reading The reading in kana, if the form has one.
+ * @returns True when it is a known name, false when it is not.
+ * @example
+ * ```ts
+ * import { isDictionaryName } from "@johnmorrisdotca/nanori/jmnedict";
+ *
+ * console.log(isDictionaryName("林"), isDictionaryName("林", "はやし"), isDictionaryName("林", "ひろし"));
+ * ```
+ */
 export function isDictionaryName(written: string, reading?: string): boolean {
   const found = dictionaryReadings(written);
   return reading === undefined ? found.length > 0 : found.some((n) => n.hiragana === toHiragana(reading.replace(/\s/g, "")));
 }
 
-/** How many readings and spellings the dictionary holds. */
+/**
+ * How many readings and spellings the dictionary holds.
+ *
+ * @returns The number of `readings` and of `spellings`.
+ * @example
+ * ```ts
+ * import { dictionaryStats } from "@johnmorrisdotca/nanori/jmnedict";
+ *
+ * const s = dictionaryStats();
+ * console.log(s.readings, s.spellings);
+ * ```
+ */
 export function dictionaryStats(): { readings: number; spellings: number } {
   let spellings = 0;
   for (const kinds of byReading().values()) for (const list of kinds) spellings += list.length;

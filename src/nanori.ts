@@ -37,7 +37,27 @@ interface KanjiRow {
   kun: string[];
 }
 
+/**
+ * The nine regions of Japan that `region` takes, from Hokkaidō to Okinawa.
+ *
+ * @example
+ * ```ts
+ * import { REGIONS } from "@johnmorrisdotca/nanori";
+ *
+ * console.log(REGIONS.join(", "));
+ * ```
+ */
 export const REGIONS: readonly Region[] = ["hokkaido", "tohoku", "kanto", "chubu", "kansai", "chugoku", "shikoku", "kyushu", "okinawa"];
+/**
+ * The years of each era that `era` takes: the first year (inclusive) and the last year (exclusive) of Meiji, Taishō, Shōwa, Heisei and Reiwa.
+ *
+ * @example
+ * ```ts
+ * import { ERAS } from "@johnmorrisdotca/nanori";
+ *
+ * console.log(ERAS.showa, ERAS.heisei);
+ * ```
+ */
 export const ERAS: Readonly<Record<Era, { from: number; to: number }>> = {
   meiji: { from: 1868, to: 1912 },
   taisho: { from: 1912, to: 1926 },

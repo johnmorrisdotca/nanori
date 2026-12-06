@@ -23,8 +23,18 @@ function hash(seed: string): [number, number, number, number] {
 }
 
 /**
- * A seeded generator (sfc32). With no seed it draws one from Math.random, so results differ each time.
- * A number seed is used as its decimal text, so `7` and `"7"` give the same names.
+ * A seeded random number generator (sfc32): the same seed gives the same numbers on every machine and in every browser. With no seed it draws one from `Math.random`. A number seed is used as its decimal text, so 7 and "7" are the same.
+ *
+ * @param seed The seed, a string or a number.
+ * @returns A function that returns the next number in [0, 1) each time it is called.
+ * @example
+ * ```ts
+ * import { createRandom } from "@johnmorrisdotca/nanori";
+ *
+ * const a = createRandom("seed");
+ * const b = createRandom("seed");
+ * console.log(a() === b(), a() === b());
+ * ```
  */
 export function createRandom(seed?: string | number): Random {
   let [a, b, c, d] = hash(seed === undefined ? String(Math.random()) : String(seed));

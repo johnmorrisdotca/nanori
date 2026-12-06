@@ -4,7 +4,18 @@ const HIRA_START = 0x3041;
 const HIRA_END = 0x3096;
 const KATA_OFFSET = 0x60;
 
-/** Katakana to hiragana. Anything else (kanji, ー, letters) is kept as it is. */
+/**
+ * Katakana to hiragana. Half-width katakana are made full width first. Anything else (kanji, ー, letters) is kept as it is.
+ *
+ * @param text The text to change.
+ * @returns The text with every katakana turned into hiragana.
+ * @example
+ * ```ts
+ * import { toHiragana } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(toHiragana("ヤマダ タロウ"), toHiragana("ﾔﾏﾀﾞ"));
+ * ```
+ */
 export function toHiragana(text: string): string {
   let out = "";
   for (const ch of normalizeWidth(text)) {
@@ -14,7 +25,18 @@ export function toHiragana(text: string): string {
   return out;
 }
 
-/** Hiragana to katakana. Anything else is kept as it is. */
+/**
+ * Hiragana to katakana, as most forms ask for フリガナ (furigana). Anything else is kept as it is.
+ *
+ * @param text The text to change.
+ * @returns The text with every hiragana turned into katakana.
+ * @example
+ * ```ts
+ * import { toKatakana } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(toKatakana("やまだ たろう"));
+ * ```
+ */
 export function toKatakana(text: string): string {
   let out = "";
   for (const ch of normalizeWidth(text)) {
@@ -31,7 +53,18 @@ const VOICED_BASE = "カキクケコサシスセソタチツテトハヒフヘ�
 const SEMI = "パピプペポ";
 const SEMI_BASE = "ハヒフヘホ";
 
-/** Any kana to half-width katakana (ｻﾄｳ), as some bank and government forms ask for. Voiced sounds take two characters (ｶﾞ). */
+/**
+ * Any kana to half-width katakana (ｻﾄｳ), as some bank and government forms ask for. A voiced sound takes two characters (ｶﾞ).
+ *
+ * @param text The kana to change.
+ * @returns The text in half-width katakana.
+ * @example
+ * ```ts
+ * import { toHalfWidthKatakana } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(toHalfWidthKatakana("さとう"), toHalfWidthKatakana("ガクセイ"));
+ * ```
+ */
 export function toHalfWidthKatakana(text: string): string {
   let out = "";
   for (const ch of toKatakana(text)) {
@@ -56,8 +89,16 @@ export function toHalfWidthKatakana(text: string): string {
 }
 
 /**
- * Half-width katakana to full width, full-width letters, digits and spaces to ordinary ones, and runs of spaces to one.
- * Kanji are never changed: old forms such as 髙 and 﨑 stay as they were typed.
+ * Half-width katakana to full width, full-width letters, digits and spaces to ordinary ones, and runs of spaces to one. Kanji are never changed: old forms such as 髙 and 﨑 stay as they were typed.
+ *
+ * @param text The text a person typed.
+ * @returns The text in one width.
+ * @example
+ * ```ts
+ * import { normalizeWidth } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(normalizeWidth("ﾔﾏﾀﾞ\u3000ＡＢＣ１２"));
+ * ```
  */
 export function normalizeWidth(text: string): string {
   let out = "";
@@ -85,13 +126,57 @@ export function normalizeWidth(text: string): string {
   return out.replace(/ {2,}/g, " ");
 }
 
-/** True when every character is hiragana (ー and ゝゞ count). */
+/**
+ * True when every character is hiragana (ー and ゝゞ count).
+ *
+ * @param text The text to test.
+ * @returns True for a non-empty text of hiragana only.
+ * @example
+ * ```ts
+ * import { isHiragana } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(isHiragana("やまだ"), isHiragana("ヤマダ"), isHiragana(""));
+ * ```
+ */
 export const isHiragana = (text: string): boolean => text.length > 0 && /^[ぁ-ゖゝゞー]+$/u.test(text);
-/** True when every character is full-width katakana (ー and ヽヾ count). */
+/**
+ * True when every character is full-width katakana (ー and ヽヾ count).
+ *
+ * @param text The text to test.
+ * @returns True for a non-empty text of full-width katakana only.
+ * @example
+ * ```ts
+ * import { isKatakana } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(isKatakana("ヤマダ"), isKatakana("やまだ"), isKatakana("ﾔﾏﾀﾞ"));
+ * ```
+ */
 export const isKatakana = (text: string): boolean => text.length > 0 && /^[ァ-ヺーヽヾ]+$/u.test(text);
-/** True when every character is hiragana or katakana. */
+/**
+ * True when every character is hiragana or full-width katakana.
+ *
+ * @param text The text to test.
+ * @returns True for a non-empty text of kana only.
+ * @example
+ * ```ts
+ * import { isKana } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(isKana("やまだ"), isKana("山田"));
+ * ```
+ */
 export const isKana = (text: string): boolean => text.length > 0 && /^[ぁ-ゖゝゞァ-ヺーヽヾ]+$/u.test(text);
-/** True when the character is a kanji (CJK ideograph) or the repeat mark 々. */
+/**
+ * True when the character is a kanji (a CJK ideograph) or the repeat mark 々.
+ *
+ * @param ch One character.
+ * @returns True for a kanji, false for kana, letters and everything else.
+ * @example
+ * ```ts
+ * import { isKanjiChar } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(isKanjiChar("山"), isKanjiChar("々"), isKanjiChar("や"));
+ * ```
+ */
 export const isKanjiChar = (ch: string): boolean => /^[々〆一-鿿㐀-䶿豈-﫿\u{20000}-\u{3134f}]$/u.test(ch);
 
 const SMALL = "ぁぃぅぇぉっゃゅょゎゕゖ";
@@ -100,7 +185,18 @@ const VOWEL_OF: Record<string, string> = {};
 for (const [vowel, row] of Object.entries({ あ: "あかさたなはまやらわがざだばぱぁゃゎ", い: "いきしちにひみりぎじぢびぴぃ", う: "うくすつぬふむゆるぐずづぶぷぅゅっゔ", え: "えけせてねへめれげぜでべぺぇ", お: "おこそとのほもよろをごぞどぼぽぉょ" }))
   for (const ch of row) VOWEL_OF[ch] = vowel;
 
-/** The key a reading sorts by in gojūon order: plain sounds first, then voiced, then half-voiced; small kana as large; ー as the vowel before it. */
+/**
+ * The key a reading sorts by in gojūon order (あいうえお order): plain sounds first, then voiced, then half-voiced; small kana as large; ー as the vowel before it.
+ *
+ * @param reading A reading in hiragana or katakana.
+ * @returns A string that compares in gojūon order with `<` and `>`.
+ * @example
+ * ```ts
+ * import { gojuonKey } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(gojuonKey("かん") < gojuonKey("がん"), gojuonKey("あ") < gojuonKey("い"));
+ * ```
+ */
 export function gojuonKey(reading: string): string {
   const hira = [...toHiragana(reading)];
   let base = "";
@@ -117,14 +213,39 @@ export function gojuonKey(reading: string): string {
   return `${base}\u0000${marks}`;
 }
 
-/** Compares two readings in gojūon order, for `Array.prototype.sort`. */
+/**
+ * Compares two readings in gojūon order, for `Array.prototype.sort`.
+ *
+ * @param a One reading.
+ * @param b The other reading.
+ * @returns A negative number when `a` comes first, a positive one when `b` does, 0 when they are the same.
+ * @example
+ * ```ts
+ * import { compareReadings } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(["わたなべ", "あべ", "さとう"].sort(compareReadings));
+ * ```
+ */
 export function compareReadings(a: string, b: string): number {
   const ka = gojuonKey(a);
   const kb = gojuonKey(b);
   return ka < kb ? -1 : ka > kb ? 1 : 0;
 }
 
-/** Sorts a list by reading in gojūon order (a new array). `reading` picks the reading from an item. */
+/**
+ * Sorts a list by reading in gojūon order. The list is not changed.
+ *
+ * @param items The things to sort.
+ * @param reading A function that gives the reading of one item.
+ * @returns A new array in gojūon order.
+ * @example
+ * ```ts
+ * import { sortByReading } from "@johnmorrisdotca/nanori/kana";
+ *
+ * const rows = [{ kana: "わたなべ" }, { kana: "あべ" }, { kana: "さとう" }];
+ * console.log(sortByReading(rows, (r) => r.kana).map((r) => r.kana));
+ * ```
+ */
 export function sortByReading<T>(items: readonly T[], reading: (item: T) => string): T[] {
   return items.map((item) => [gojuonKey(reading(item)), item] as const).sort((x, y) => (x[0] < y[0] ? -1 : x[0] > y[0] ? 1 : 0)).map((pair) => pair[1]);
 }

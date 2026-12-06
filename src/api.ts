@@ -4,7 +4,18 @@ import { isKana, isKanjiChar } from "./kana.ts";
 import type { Nanori } from "./nanori.ts";
 import type { GenderOption, GivenName, NamePart, Person, PersonOptions, Theme } from "./types.ts";
 
-/** Old and variant kanji forms each mapped to the standard form: 髙 → 高, 﨑 → 崎, 邊 → 辺. */
+/**
+ * Old and variant kanji forms turned into the standard form: 髙 becomes 高, 﨑 becomes 崎, 邊 becomes 辺. Everything else is kept.
+ *
+ * @param text The text to change.
+ * @returns The text with each old form replaced.
+ * @example
+ * ```ts
+ * import { toStandardForms } from "@johnmorrisdotca/nanori";
+ *
+ * console.log(toStandardForms("髙橋"), toStandardForms("渡邊"));
+ * ```
+ */
 export function toStandardForms(text: string): string {
   const map = new Map<string, string>();
   const pairs = [...VARIANTS];
@@ -12,7 +23,19 @@ export function toStandardForms(text: string): string {
   return [...text].map((ch) => map.get(ch) ?? ch).join("");
 }
 
-/** True when two spellings are the same name but for old or variant kanji forms (髙橋 and 高橋). */
+/**
+ * True when two spellings are the same name but for old or variant kanji forms (髙橋 and 高橋), spaces ignored.
+ *
+ * @param a One spelling.
+ * @param b The other spelling.
+ * @returns True when they match after the old forms are made standard, false otherwise.
+ * @example
+ * ```ts
+ * import { sameName } from "@johnmorrisdotca/nanori";
+ *
+ * console.log(sameName("髙橋", "高橋"), sameName("髙橋", "高田"));
+ * ```
+ */
 export function sameName(a: string, b: string): boolean {
   return toStandardForms(a.replace(/[\s\u3000]/g, "")) === toStandardForms(b.replace(/[\s\u3000]/g, ""));
 }

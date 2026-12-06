@@ -1,0 +1,127 @@
+---
+title: "フォームの名前"
+section: how-to
+order: 3
+description: "フルネームの分割、ふりがなと下の名前の文字の確認、かなとローマ字の変換、半角カタカナと旧字体、読み順の並べ替え。"
+---
+
+ここで説明するのは、人が入力した名前を扱う関数です。名前の生成とは関係ありません。関数はメインのエントリにあり、変換の関数は `@johnmorrisdotca/nanori/kana` と `@johnmorrisdotca/nanori/romaji` という独立したエントリポイントにもあります。どちらも数キロバイトです。
+
+## フルネームを分ける
+
+フォームには名前の欄が一つだけのことがよくあります。日本人の名前は、名字と下の名前の間にスペースを入れずに書くのがふつうです。`splitName` は、実在の人が持つ名前をもとに分け、どのくらい確かかも返します。
+
+```ts
+import { splitName } from "@johnmorrisdotca/nanori";
+
+console.log(splitName("山田太郎"));
+console.log(splitName("山田 太郎"));
+console.log(splitName("山"));
+```
+
+`confidence`（確からしさ）は0から1です。スペースがあれば分け方は決まるので、1になります。全体の読みを第二引数に渡すと、読みが合うように分け方が選ばれ、両方の読みも返ります。短すぎて分けられないときの答えは null です。分けた結果は本人に見せて、直せるようにしてください。名字と下の名前の境目は、プログラムが判断した位置と違うことがあります。
+
+## ふりがなを確かめる
+
+`checkReading` は、ふりがなが書かれた名前に合うかを答え、分かるときは漢字ごとの読みも返します。
+
+```ts
+import { checkReading } from "@johnmorrisdotca/nanori";
+
+console.log(checkReading("翔太", "しょうた"));
+console.log(checkReading("翔太", "ショウタ").verdict);
+console.log(checkReading("山田", "やまた").verdict);
+console.log(checkReading("翔太", "ひろし").verdict);
+```
+
+判定の `"known"` は、実在の人がその読みで名乗っている名前です。`"plausible"` は、漢字ごとの読みを組み合わせればありうる読みです。それ以外は `"unlikely"` です。カタカナとひらがなは同じに扱います。日本では名前の読みは自由なので、`"unlikely"` は本人にもう一度見てもらうための警告として使い、入力を断る理由にはしないでください。
+
+## 下の名前の文字を確かめる
+
+下の名前に使えるのは、常用漢字、人名用漢字、かな、ー、くり返し記号だけです（戸籍法施行規則第60条）。`checkGivenName` は、使えない文字を一つずつ挙げます。名字にはこの制限がないので、下の名前だけに使ってください。
+
+```ts
+import { checkGivenName, kanjiInfo, kanjiList } from "@johnmorrisdotca/nanori";
+
+console.log(checkGivenName("翔太"));
+console.log(checkGivenName("髙子"));
+console.log(kanjiList("髙"), kanjiInfo("髙")?.strokes);
+```
+
+`kanjiList` は漢字がどの表にあるかを答えます。`kanjiInfo` は意味、画数、実際の名前で使われる読みを返します。
+
+## 旧字体
+
+名前には旧字体や異体字が使われます。髙橋と高橋は同じ名字で、齋藤と斎藤もそうです。名前を突き合わせるデータベースでは、同じものとして扱う必要があります。`toStandardForms` は旧字体を標準の字に直し、`sameName` はその形で二つの表記を比べます。スペースは無視します。
+
+```ts
+import { sameName, toStandardForms } from "@johnmorrisdotca/nanori";
+
+console.log(toStandardForms("髙橋 﨑山 渡邊"));
+console.log(sameName("髙橋", "高橋"), sameName("髙橋", "高田"));
+```
+
+直すのは、Unihanが結びつけている組み合わせ（35組）だけです。標準の字がない漢字はそのままです。入力された文字をそのまま保存して、照合するときに標準の形で比べてください。
+
+## かなとローマ字
+
+```ts
+import { fromRomaji, toHalfWidthKatakana, toHiragana, toKatakana, toRomaji } from "@johnmorrisdotca/nanori";
+
+console.log(toKatakana("やまだ たろう"));
+console.log(toHiragana("ヤマダ"));
+console.log(toHalfWidthKatakana("ガクセイ"));
+console.log(toRomaji("さとう"), toRomaji("さとう", "ascii"), toRomaji("ほんま", "passport"));
+console.log(fromRomaji("Jun'ichi"), fromRomaji("Satō"));
+```
+
+`toRomaji` は、長音記号つきのヘボン式（`Satō`）、記号なしのASCII（`Sato`）、パスポート式（`SATO`、ほんまなら `HOMMA`）で書きます。`fromRomaji` は、記号ありとなしのヘボン式と、人がよく入力する形（`si`、`tu`）を読みます。ローマ字でないときは null を返します。`ō` は「おう」になるので、「おお」は `oo` と入力します。
+
+漢字ごとの読みが分かっているときは、読みを分けて渡します。長音記号は、同じ区切りの中の母音にだけ付きます。小浦（こ、うら）は `Koura` で、`Kōra` にはなりません。
+
+```ts
+import { toRomaji } from "@johnmorrisdotca/nanori/romaji";
+
+console.log(toRomaji(["こ", "うら"]), toRomaji("こうら"));
+```
+
+`romajiKey` は、どの書き方の名前も一つのキーにします（`Satō`、`Satou`、`Satoh`、`SATO` はどれも `sato`）。入力された文字と保存した文字を照らし合わせるときに使います。
+
+## 半角カタカナと文字幅
+
+銀行や古いシステムには半角カタカナ（ﾔﾏﾀﾞ）を求めるものがあり、人が半角カタカナや全角の英数字を入力することもあります。`toHalfWidthKatakana` は半角カタカナに書き、`normalizeWidth` は半角カタカナ、全角の英数字、スペースを標準の幅に戻します。漢字は変えません。
+
+```ts
+import { normalizeWidth, splitName, toHalfWidthKatakana, toKatakana } from "@johnmorrisdotca/nanori";
+
+console.log(toHalfWidthKatakana("やまだ"));
+console.log(toKatakana(normalizeWidth("ﾔﾏﾀﾞ　ＴＡＲＯ")));
+console.log(splitName(normalizeWidth("山田　太郎")));
+```
+
+分割や検索の前に、入力された文字を整えて、元の文字は別に残してください。
+
+## 読み順に並べる
+
+漢字のままでは、読みの順に並びません。`sortByReading` は、項目ごとに渡す読みを使って、五十音順に並べます。`compareReadings` は、`Array.prototype.sort` にそのまま渡せる同じ比較関数です。
+
+```ts
+import { compareReadings, readingsOf, sortByReading } from "@johnmorrisdotca/nanori";
+
+const names = ["渡辺", "阿部", "佐藤", "伊藤"];
+const reading = (name: string) => readingsOf(name)[0]?.hiragana ?? name;
+console.log(sortByReading(names, reading));
+console.log(["わたなべ", "あべ", "さとう"].sort(compareReadings));
+```
+
+濁音と半濁音は清音の後に来ます（かの次にが）。小さいかなは大きいかなと同じに並べ、ーは直前の母音として並べます。
+
+## フォームでつまずきやすい名前
+
+`edgeCases` は、システムがよく間違える実在の名前を返します。旧字体、漢字一字の名字、漢字四字の名字、くり返し記号「々」、かなだけの下の名前、漢字一字に長い読みがある名前、ローマ字でアポストロフィが要る名前（`Jun'ichi`）などです。フォームのテストに入れてください。
+
+```ts
+import { edgeCases } from "@johnmorrisdotca/nanori";
+
+for (const { case: why, name } of edgeCases().slice(0, 6)) console.log(name.kanji, name.romaji, "-", why);
+```

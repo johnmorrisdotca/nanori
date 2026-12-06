@@ -17,7 +17,17 @@ const SMALL_Y: Record<string, string> = { ゃ: "a", ゅ: "u", ょ: "o" };
 const SMALL_V: Record<string, string> = { ぁ: "a", ぃ: "i", ぅ: "u", ぇ: "e", ぉ: "o" };
 const MACRON: Record<string, string> = { a: "ā", i: "ī", u: "ū", e: "ē", o: "ō" };
 
-/** How to write long vowels and ん. */
+/**
+ * How romaji is written: "hepburn" marks long vowels (Satō), "ascii" does not (Sato), "passport" is as a Japanese passport writes it (SATO, HOMMA).
+ *
+ * @example
+ * ```ts
+ * import { toRomaji, type RomajiStyle } from "@johnmorrisdotca/nanori/romaji";
+ *
+ * const style: RomajiStyle = "ascii";
+ * console.log(toRomaji("さとう", style));
+ * ```
+ */
 export type RomajiStyle = "hepburn" | "ascii" | "passport";
 
 /** The syllables of the reading, each with the piece (kanji or morpheme) it belongs to. */
@@ -54,9 +64,18 @@ function syllables(pieces: readonly string[]): Array<[string, number]> {
 }
 
 /**
- * Kana to romaji. `kana` may be the reading split into the kana of each kanji (or any morpheme): long vowels are joined only inside one
- * piece, so 井上 い|のうえ is Inoue, not Inōe, and 大野 おお|の is Ōno. Without pieces the whole reading is one stretch.
- * "hepburn" marks long vowels (Satō), "ascii" drops the marks (Sato), "passport" is as a Japanese passport writes it (SATO, NAMBA).
+ * Kana to romaji. `kana` may be the reading split into the kana of each kanji: long vowels are joined only inside one piece, so 井上 (い, のうえ) is Inoue, not Inōe.
+ *
+ * @param kana The reading in kana, or an array of the reading of each piece.
+ * @param style `"hepburn"` (default), `"ascii"` or `"passport"`.
+ * @returns The romaji, in lower case except for passport style, which is upper case.
+ * @example
+ * ```ts
+ * import { toRomaji } from "@johnmorrisdotca/nanori/romaji";
+ *
+ * console.log(toRomaji("さとう"), toRomaji("さとう", "ascii"), toRomaji("ほんま", "passport"));
+ * console.log(toRomaji(["い", "のうえ"]), toRomaji("じゅんいち"));
+ * ```
  */
 export function toRomaji(kana: string | readonly string[], style: RomajiStyle = "hepburn"): string {
   const parts = syllables(typeof kana === "string" ? [kana] : kana);
@@ -80,7 +99,18 @@ export function toRomaji(kana: string | readonly string[], style: RomajiStyle = 
   return style === "passport" ? out.toUpperCase() : out;
 }
 
-/** Upper-cases the first letter (Satō, Ōno). */
+/**
+ * Puts the first letter in upper case (satō becomes Satō).
+ *
+ * @param text The text to change.
+ * @returns The text with its first letter in upper case; an empty text stays empty.
+ * @example
+ * ```ts
+ * import { capitalize, toRomaji } from "@johnmorrisdotca/nanori/romaji";
+ *
+ * console.log(capitalize(toRomaji("さとう")));
+ * ```
+ */
 export const capitalize = (text: string): string => (text ? text[0]!.toUpperCase() + text.slice(1) : text);
 
 const BACK: Array<[string, string]> = [];
@@ -93,7 +123,15 @@ const UNMACRON: Record<string, string> = { ā: "aa", ī: "ii", ū: "uu", ē: "ee
 
 /**
  * Romaji to hiragana: Hepburn with or without long-vowel marks, and the common typed forms (si, tu, zya). ō becomes おう; write "oo" for おお.
- * Returns null when the text is not romaji.
+ *
+ * @param romaji Romaji, in any case.
+ * @returns The hiragana, or null when the text is not romaji.
+ * @example
+ * ```ts
+ * import { fromRomaji } from "@johnmorrisdotca/nanori/romaji";
+ *
+ * console.log(fromRomaji("Satō"), fromRomaji("Jun'ichi"), fromRomaji("hello?"));
+ * ```
  */
 export function fromRomaji(romaji: string): string | null {
   let text = romaji.toLowerCase().replace(/[āīūēōâîûêô]/g, (ch) => UNMACRON[ch]!).replace(/[\s\-']/g, (ch) => (ch === "'" ? "'" : ""));
@@ -132,8 +170,16 @@ export function fromRomaji(romaji: string): string | null {
 }
 
 /**
- * A loose key for matching romaji however it was typed: lower case, no long-vowel marks, ou/oo/oh and uu as one vowel, m before b/m/p as n.
- * "Satō", "Satou", "Satoh" and "SATO" all give "sato".
+ * A loose key for matching romaji however it was typed: lower case, no long-vowel marks, ou, oo, oh and uu as one vowel, m before b, m and p as n. "Satō", "Satou", "Satoh" and "SATO" all give "sato".
+ *
+ * @param romaji Romaji as typed.
+ * @returns The key; two spellings of one name give the same key.
+ * @example
+ * ```ts
+ * import { romajiKey } from "@johnmorrisdotca/nanori/romaji";
+ *
+ * console.log(["Satō", "Satou", "Satoh", "SATO"].map(romajiKey));
+ * ```
  */
 export function romajiKey(romaji: string): string {
   return romaji

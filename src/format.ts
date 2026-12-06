@@ -1,10 +1,30 @@
 /** Writing a person's name out: order, script, honorifics, furigana as ruby HTML, and rows for CSV, JSON and SQL. */
 import type { NamePart, Person } from "./types.ts";
 
-/** Which way a name is written. */
+/**
+ * Which way a name is written: kanji, hiragana, katakana, half-width katakana, Hepburn romaji, plain ASCII or passport style.
+ *
+ * @example
+ * ```ts
+ * import { formatName, person, type Script } from "@johnmorrisdotca/nanori";
+ *
+ * const script: Script = "katakana";
+ * console.log(formatName(person({ seed: "a" }), { script }));
+ * ```
+ */
 export type Script = "kanji" | "hiragana" | "katakana" | "halfWidthKatakana" | "romaji" | "ascii" | "passport";
 
-/** A title after a name. */
+/**
+ * A title after a name: san (さん), sama (様), kun (君), chan (ちゃん), sensei (先生), senpai (先輩) or dono (殿).
+ *
+ * @example
+ * ```ts
+ * import { formatName, person, type Honorific } from "@johnmorrisdotca/nanori";
+ *
+ * const honorific: Honorific = "sama";
+ * console.log(formatName(person({ seed: "a" }), { part: "family", honorific }));
+ * ```
+ */
 export type Honorific = "san" | "sama" | "kun" | "chan" | "sensei" | "senpai" | "dono";
 
 const HONORIFIC: Record<Honorific, { ja: string; romaji: string }> = {
@@ -17,7 +37,17 @@ const HONORIFIC: Record<Honorific, { ja: string; romaji: string }> = {
   dono: { ja: "殿", romaji: "dono" },
 };
 
-/** Options for `formatName`. */
+/**
+ * Options for `formatName`: the order, the script, a title, which part of the name and what goes between.
+ *
+ * @example
+ * ```ts
+ * import { formatName, person, type FormatOptions } from "@johnmorrisdotca/nanori";
+ *
+ * const options: FormatOptions = { script: "romaji", order: "western" };
+ * console.log(formatName(person({ seed: "a" }), options));
+ * ```
+ */
 export interface FormatOptions {
   /** "japanese" puts the family name first (佐藤 一郎), "western" the given name first (Ichirō Satō). Default: Japanese for Japanese scripts, Western for romaji. */
   order?: "japanese" | "western";
@@ -33,7 +63,20 @@ export interface FormatOptions {
 
 const isRoman = (script: Script) => script === "romaji" || script === "ascii" || script === "passport";
 
-/** A person's name as text, in the order, script and with the title asked for. */
+/**
+ * A person's name as text, in the order, script and with the title asked for.
+ *
+ * @param person A person, or anything with a `family` and a `given` name.
+ * @param options The `order`, `script`, `honorific`, `part` and `separator`.
+ * @returns The name as one string.
+ * @example
+ * ```ts
+ * import { formatName, person } from "@johnmorrisdotca/nanori";
+ *
+ * const p = person({ seed: "a", today: "2026-12-07" });
+ * console.log(formatName(p), formatName(p, { script: "romaji" }), formatName(p, { part: "family", honorific: "san" }));
+ * ```
+ */
 export function formatName(person: Pick<Person, "family" | "given">, options: FormatOptions = {}): string {
   const script = options.script ?? "kanji";
   const order = options.order ?? (isRoman(script) ? "western" : "japanese");
@@ -53,8 +96,19 @@ export function formatName(person: Pick<Person, "family" | "given">, options: Fo
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 /**
- * A name with furigana as HTML ruby: each kanji over its own reading when the split is known (<ruby>佐<rt>さ</rt>藤<rt>とう</rt></ruby>),
- * otherwise the whole reading over the whole name. Kana are left bare. `kana: "katakana"` writes the readings in katakana.
+ * A name with furigana as HTML ruby: each kanji over its own reading when the split is known, otherwise the whole reading over the whole name. Kana are left bare.
+ *
+ * @param name A family name, a given name, or a person.
+ * @param options `kana` (`"hiragana"` or `"katakana"`) for the readings, and `separator` between the two names of a person.
+ * @returns HTML text, escaped, to put inside a page.
+ * @example
+ * ```ts
+ * import { person, ruby } from "@johnmorrisdotca/nanori";
+ *
+ * const p = person({ seed: "a", today: "2026-12-07" });
+ * console.log(ruby(p.family));
+ * console.log(ruby(p, { kana: "katakana" }));
+ * ```
  */
 export function ruby(name: NamePart | Pick<Person, "family" | "given">, options: { kana?: "hiragana" | "katakana"; separator?: string } = {}): string {
   if ("family" in name) return `${ruby(name.family, options)}${options.separator ?? " "}${ruby(name.given, options)}`;
@@ -80,7 +134,17 @@ export function ruby(name: NamePart | Pick<Person, "family" | "given">, options:
   return `<ruby>${escapeHtml(name.kanji)}<rt>${escapeHtml(conv(name.hiragana))}</rt></ruby>`;
 }
 
-/** One flat row of a person, ready for a table, a CSV file or a database. */
+/**
+ * One flat row of a person, ready for a table, a CSV file or a database. The `_kana` columns are katakana, as forms ask for フリガナ.
+ *
+ * @example
+ * ```ts
+ * import { person, toRows, type PersonRow } from "@johnmorrisdotca/nanori";
+ *
+ * const row: PersonRow = toRows([person({ seed: "a", today: "2026-12-07" })])[0]!;
+ * console.log(row.family_kanji, row.family_kana, row.birth_date);
+ * ```
+ */
 export interface PersonRow {
   family_kanji: string;
   given_kanji: string;
@@ -99,7 +163,19 @@ export interface PersonRow {
   age: number;
 }
 
-/** People as flat rows (katakana in the `_kana` columns, as forms ask for フリガナ). */
+/**
+ * People as flat rows, with katakana in the `_kana` columns.
+ *
+ * @param people The people to flatten.
+ * @returns One `PersonRow` for each person.
+ * @example
+ * ```ts
+ * import { people, toRows } from "@johnmorrisdotca/nanori";
+ *
+ * const rows = toRows(people({ count: 2, seed: "a", today: "2026-12-07" }));
+ * console.log(rows.map((r) => [r.family_kanji, r.given_romaji]));
+ * ```
+ */
 export function toRows(people: readonly Person[]): PersonRow[] {
   return people.map((p) => ({
     family_kanji: p.family.kanji,
@@ -122,19 +198,58 @@ export function toRows(people: readonly Person[]): PersonRow[] {
 
 const csvCell = (v: string | number) => (/[",\n\r]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
 
-/** People as CSV (UTF-8, a header row, CRLF line ends as spreadsheets expect). `columns` picks and orders the columns. */
+/**
+ * People as CSV: UTF-8, a header row and CRLF line ends, as spreadsheets expect.
+ *
+ * @param people The people to write.
+ * @param options `columns` picks and orders the columns.
+ * @returns The CSV text.
+ * @example
+ * ```ts
+ * import { people, toCSV } from "@johnmorrisdotca/nanori";
+ *
+ * const csv = toCSV(people({ count: 2, seed: "a", today: "2026-12-07" }), { columns: ["family_kanji", "given_kanji", "birth_date"] });
+ * console.log(csv);
+ * ```
+ */
 export function toCSV(people: readonly Person[], options: { columns?: Array<keyof PersonRow> } = {}): string {
   const rows = toRows(people);
   const columns = options.columns ?? (Object.keys(rows[0] ?? toRows([placeholder])[0]!) as Array<keyof PersonRow>);
   return [columns.join(","), ...rows.map((r) => columns.map((c) => csvCell(r[c])).join(","))].join("\r\n") + "\r\n";
 }
 
-/** People as JSON text: the flat rows, or the whole objects with `full: true`. */
+/**
+ * People as JSON text: the flat rows, or the whole objects with `full: true`.
+ *
+ * @param people The people to write.
+ * @param options `full` for the whole objects, `indent` for the spaces (2 by default).
+ * @returns The JSON text.
+ * @example
+ * ```ts
+ * import { people, toJSON } from "@johnmorrisdotca/nanori";
+ *
+ * const json = toJSON(people({ count: 1, seed: "a", today: "2026-12-07" }), { indent: 0 });
+ * console.log(json.slice(0, 80));
+ * ```
+ */
 export function toJSON(people: readonly Person[], options: { full?: boolean; indent?: number } = {}): string {
   return JSON.stringify(options.full ? people : toRows(people), null, options.indent ?? 2);
 }
 
-/** People as one SQL INSERT statement, with standard quoting. `table` defaults to "people". */
+/**
+ * People as one SQL INSERT statement, with standard quoting.
+ *
+ * @param people The people to write.
+ * @param options `table` ("people" by default; a plain SQL name or a `RangeError`) and `columns`.
+ * @returns The statement, or an empty string when there are no people.
+ * @example
+ * ```ts
+ * import { people, toSQL } from "@johnmorrisdotca/nanori";
+ *
+ * const sql = toSQL(people({ count: 2, seed: "a", today: "2026-12-07" }), { table: "users", columns: ["family_kanji", "given_kanji", "gender"] });
+ * console.log(sql);
+ * ```
+ */
 export function toSQL(people: readonly Person[], options: { table?: string; columns?: Array<keyof PersonRow> } = {}): string {
   const table = options.table ?? "people";
   if (!/^[A-Za-z_][A-Za-z0-9_.]*$/.test(table)) throw new RangeError(`nanori: table must be a plain SQL name; got "${table}"`);

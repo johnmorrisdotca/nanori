@@ -1,28 +1,108 @@
 /** The public types. Every option is optional: `person()` with nothing works. */
 import type { THEME_KEYS } from "./data/lists.ts";
 
-/** A person's gender as the source records it. */
+/**
+ * A person's gender as the source records it.
+ *
+ * @example
+ * ```ts
+ * import type { Gender } from "@johnmorrisdotca/nanori";
+ *
+ * const genders: Gender[] = ["female", "male"];
+ * console.log(genders);
+ * ```
+ */
 export type Gender = "male" | "female";
 
-/** Which given names to pick from. "unisex" is a name borne by both, at least one in five of the less common sex. */
+/**
+ * Which given names to pick from. "unisex" is a name borne by both, at least one in five of the less common sex.
+ *
+ * @example
+ * ```ts
+ * import type { GenderOption } from "@johnmorrisdotca/nanori";
+ *
+ * const choices: GenderOption[] = ["any", "female", "male", "unisex"];
+ * console.log(choices);
+ * ```
+ */
 export type GenderOption = Gender | "unisex" | "any";
 
-/** An era of the Japanese calendar: Meiji 1868–1912, Taishō 1912–1926, Shōwa 1926–1989, Heisei 1989–2019, Reiwa 2019 on. */
+/**
+ * An era of the Japanese calendar: Meiji 1868–1912, Taishō 1912–1926, Shōwa 1926–1989, Heisei 1989–2019, Reiwa 2019 on.
+ *
+ * @example
+ * ```ts
+ * import { person, type Era } from "@johnmorrisdotca/nanori";
+ *
+ * const era: Era = "showa";
+ * console.log(person({ seed: "e", era }).birthYear);
+ * ```
+ */
 export type Era = "meiji" | "taisho" | "showa" | "heisei" | "reiwa";
 
-/** How common the names are. "common" follows how often real people carry them (a realistic class list); "mixed" flattens it; "rare" picks only the less common names, evenly. */
+/**
+ * How common the names are. "common" follows how often real people carry them (a realistic class list); "mixed" flattens it; "rare" picks only the less common names, evenly.
+ *
+ * @example
+ * ```ts
+ * import { surnames, type Rarity } from "@johnmorrisdotca/nanori";
+ *
+ * const rarity: Rarity = "rare";
+ * console.log(surnames({ count: 3, seed: "r", rarity }).map((s) => s.kanji));
+ * ```
+ */
 export type Rarity = "common" | "mixed" | "rare";
 
-/** A region of Japan, for family names typical of it (from where the source's people were born). */
+/**
+ * A region of Japan, for family names typical of it (from where the source's people were born).
+ *
+ * @example
+ * ```ts
+ * import { surnames, type Region } from "@johnmorrisdotca/nanori";
+ *
+ * const region: Region = "okinawa";
+ * console.log(surnames({ count: 3, seed: "r", region }).map((s) => s.kanji));
+ * ```
+ */
 export type Region = "hokkaido" | "tohoku" | "kanto" | "chubu" | "kansai" | "chugoku" | "shikoku" | "kyushu" | "okinawa";
 
-/** A theme of meaning, from the English meanings of a name's kanji. */
+/**
+ * A theme of meaning, from the English meanings of a name's kanji: sea, water, sky, seasons, flowers, plants, light, colours, virtue, wisdom, strength, peace, beauty, joy, animals, land, treasure, arts, numbers and birth-order.
+ *
+ * @example
+ * ```ts
+ * import { givenNames, type Theme } from "@johnmorrisdotca/nanori";
+ *
+ * const themes: Theme[] = ["sea"];
+ * console.log(givenNames({ count: 3, seed: "t", themes }).map((g) => g.kanji));
+ * ```
+ */
 export type Theme = (typeof THEME_KEYS)[number];
 
-/** Which list of kanji a kanji is on: 常用漢字 (jōyō, everyday use), 人名用漢字 (jinmeiyō, allowed in names), or neither. */
+/**
+ * Which list of kanji a kanji is on: 常用漢字 (jōyō, everyday use), 人名用漢字 (jinmeiyō, allowed in names), or neither.
+ *
+ * @example
+ * ```ts
+ * import { kanjiList, type KanjiList } from "@johnmorrisdotca/nanori";
+ *
+ * const list: KanjiList = kanjiList("翔");
+ * console.log(list);
+ * ```
+ */
 export type KanjiList = "joyo" | "jinmeiyo" | "other";
 
-/** One character of a name and how it is read in this name. */
+/**
+ * One character of a name and how it is read in this name.
+ *
+ * @example
+ * ```ts
+ * import { surname, type KanjiPart } from "@johnmorrisdotca/nanori";
+ *
+ * const part: KanjiPart = surname({ seed: "k" }).parts[0]!;
+ * console.log(part.char, part.reading, part.strokes);
+ * ```
+ */
 export interface KanjiPart {
   /** The character as written (a kanji, 々, or kana). */
   char: string;
@@ -36,7 +116,17 @@ export interface KanjiPart {
   list: KanjiList;
 }
 
-/** A family name or a given name, written every way a form or a database may need. */
+/**
+ * A family name or a given name, written every way a form or a database may need.
+ *
+ * @example
+ * ```ts
+ * import { surname, type NamePart } from "@johnmorrisdotca/nanori";
+ *
+ * const name: NamePart = surname({ seed: "n" });
+ * console.log(name.kanji, name.katakana, name.halfWidthKatakana, name.romaji, name.passport);
+ * ```
+ */
 export interface NamePart {
   /** "family" or "given". */
   kind: "family" | "given";
@@ -62,7 +152,17 @@ export interface NamePart {
   count: number;
 }
 
-/** A given name, with who carries it. */
+/**
+ * A given name, with who carries it.
+ *
+ * @example
+ * ```ts
+ * import { givenName, type GivenName } from "@johnmorrisdotca/nanori";
+ *
+ * const name: GivenName = givenName({ seed: "g" });
+ * console.log(name.kanji, name.gender, name.maleShare);
+ * ```
+ */
 export interface GivenName extends NamePart {
   kind: "given";
   /** "male" or "female" when at least four in five of its bearers are; otherwise "unisex". */
@@ -71,7 +171,17 @@ export interface GivenName extends NamePart {
   maleShare: number;
 }
 
-/** A whole name in one script, family name first (Japanese order). */
+/**
+ * A whole name in each script, family name first (Japanese order), with a space between the two names.
+ *
+ * @example
+ * ```ts
+ * import { person, type FullName } from "@johnmorrisdotca/nanori";
+ *
+ * const name: FullName = person({ seed: "f" }).name;
+ * console.log(name.kanji, name.romaji);
+ * ```
+ */
 export interface FullName {
   kanji: string;
   hiragana: string;
@@ -82,7 +192,17 @@ export interface FullName {
   passport: string;
 }
 
-/** A made-up person: a real family name and a real given name put together, with a birth date that fits the given name's era. */
+/**
+ * A made-up person: a real family name and a real given name put together, with a birth date that fits the given name's era.
+ *
+ * @example
+ * ```ts
+ * import { person, type Person } from "@johnmorrisdotca/nanori";
+ *
+ * const p: Person = person({ seed: "p", today: "2026-12-07" });
+ * console.log(p.family.kanji, p.given.kanji, p.birthDate, p.age);
+ * ```
+ */
 export interface Person {
   /** The family name (姓, sei). */
   family: NamePart;
@@ -102,7 +222,17 @@ export interface Person {
   region?: Region;
 }
 
-/** Options every generator takes. */
+/**
+ * Options every generator takes: the seed, the rarity, the length and the themes.
+ *
+ * @example
+ * ```ts
+ * import { surnames, type PickOptions } from "@johnmorrisdotca/nanori";
+ *
+ * const options: PickOptions = { seed: "o", length: 1 };
+ * console.log(surnames({ count: 3, ...options }).map((s) => s.kanji));
+ * ```
+ */
 export interface PickOptions {
   /** A seed: the same seed gives the same names on every machine. Without one the results differ each time. */
   seed?: string | number;
@@ -114,7 +244,17 @@ export interface PickOptions {
   themes?: Theme[];
 }
 
-/** Options for given names and people. */
+/**
+ * Options for given names and people: the gender, the era or decade or years of birth, the region, the date ages count to, and whether to widen thin years.
+ *
+ * @example
+ * ```ts
+ * import { person, type PersonOptions } from "@johnmorrisdotca/nanori";
+ *
+ * const options: PersonOptions = { seed: "o", gender: "male", decade: 1980, today: "2026-12-07" };
+ * console.log(person(options).birthYear);
+ * ```
+ */
 export interface PersonOptions extends PickOptions {
   /** Which given names. Default "any" (half male, half female for people). */
   gender?: GenderOption;
@@ -136,7 +276,17 @@ export interface PersonOptions extends PickOptions {
   widen?: boolean;
 }
 
-/** Options for many people at once. */
+/**
+ * Options for many people at once: the options of one person, and how many, the share of women and whether every full name is different.
+ *
+ * @example
+ * ```ts
+ * import { people, type PeopleOptions } from "@johnmorrisdotca/nanori";
+ *
+ * const options: PeopleOptions = { seed: "o", count: 4, femaleShare: 0.75 };
+ * console.log(people(options).map((p) => p.gender));
+ * ```
+ */
 export interface PeopleOptions extends PersonOptions {
   /** How many. Default 10. */
   count?: number;
@@ -146,13 +296,33 @@ export interface PeopleOptions extends PersonOptions {
   unique?: boolean;
 }
 
-/** Options for a family that shares one family name. */
+/**
+ * Options for a family that shares one family name: the options of one person and how many children.
+ *
+ * @example
+ * ```ts
+ * import { family, type FamilyOptions } from "@johnmorrisdotca/nanori";
+ *
+ * const options: FamilyOptions = { seed: "o", children: 3 };
+ * console.log(family(options).children.length);
+ * ```
+ */
 export interface FamilyOptions extends PersonOptions {
   /** How many children. Default 2. */
   children?: number;
 }
 
-/** A family: two parents and their children, all with one family name. */
+/**
+ * A family: two parents and their children, all with one family name.
+ *
+ * @example
+ * ```ts
+ * import { family, type Family } from "@johnmorrisdotca/nanori";
+ *
+ * const f: Family = family({ seed: "f" });
+ * console.log(f.family.kanji, f.parents.length, f.children.length);
+ * ```
+ */
 export interface Family {
   /** The shared family name. */
   family: NamePart;
@@ -160,7 +330,17 @@ export interface Family {
   children: Person[];
 }
 
-/** One way a name is written, found by its reading. */
+/**
+ * One way a name is written, found by its reading (`waysToWrite`) or by its kanji (`readingsOf`).
+ *
+ * @example
+ * ```ts
+ * import { waysToWrite, type Spelling } from "@johnmorrisdotca/nanori";
+ *
+ * const first: Spelling | undefined = waysToWrite("Haruto")[0];
+ * console.log(first?.kanji, first?.count);
+ * ```
+ */
 export interface Spelling {
   kanji: string;
   hiragana: string;
@@ -172,7 +352,17 @@ export interface Spelling {
   count: number;
 }
 
-/** What the data holds, in numbers. */
+/**
+ * What the data holds, in numbers.
+ *
+ * @example
+ * ```ts
+ * import { stats, type Stats } from "@johnmorrisdotca/nanori";
+ *
+ * const s: Stats = stats();
+ * console.log(s.familyNames, s.givenNames, s.kanji);
+ * ```
+ */
 export interface Stats {
   familyNames: number;
   givenNames: number;

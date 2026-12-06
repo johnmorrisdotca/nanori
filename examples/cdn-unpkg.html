@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>The kana and romaji converters from unpkg</title>
+  </head>
+  <body>
+    <p id="converted" lang="ja"></p>
+    <script type="module">
+      import { toHalfWidthKatakana, toKatakana } from "https://unpkg.com/@johnmorrisdotca/nanori/dist/kana.js";
+      import { capitalize, toRomaji } from "https://unpkg.com/@johnmorrisdotca/nanori/dist/romaji.js";
+
+      const reading = "やまだ たろう";
+      const romaji = reading.split(" ").map((word) => capitalize(toRomaji(word))).join(" ");
+      document.querySelector("#converted").textContent = `${toKatakana(reading)} ${toHalfWidthKatakana(reading)} ${romaji}`;
+    </script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "job": "a Japanese name generator for test data, seed data and fiction",
+  "pitch": {
+    "en": "Realistic Japanese people for test data, made from real family and given names picked as often as real people carry them, with kanji, hiragana, katakana furigana, Hepburn romaji, gender, era and birth date, seeded so the same seed gives the same people; and the helpers apps need for real Japanese names: split a full name, convert kana and romaji, sort by reading, check a furigana and the characters of a given name.",
+    "ja": "テストデータ用の、リアルな日本人の人物データです。実在の名字と下の名前から作り、よくある名前ほどよく選ばれます。漢字、ひらがな、フリガナ（カタカナ）、ヘボン式ローマ字、性別、元号、生年月日が付き、シード値が同じなら、いつも同じ人が出ます。名前を扱うアプリ向けの関数もあり、フルネームの分割、かなとローマ字の変換、読み順の並べ替え、ふりがなと下の名前に使える文字の確認ができます。"
+  },
+  "name": {
+    "en": "Nanori is 名乗り, giving one's name; nanori are also the kanji readings used only in names.",
+    "ja": "「Nanori」は「名乗り」のローマ字表記です。名乗りには、名前を名乗ることと、名前にだけ使われる漢字の読み（名乗り読み）の二つの意味があります。"
+  },
+  "entries": {
+    ".": {
+      "en": "The generator and the name helpers, with the most common names",
+      "ja": "名前の生成と、名前を扱う関数（よくある名前を収録）"
+    },
+    "./full": {
+      "en": "The same, with every name the sources give",
+      "ja": "同じ関数で、元データにあるすべての名前を使う"
+    },
+    "./jmnedict": {
+      "en": "Dictionary lookups in JMnedict (CC BY-SA 4.0)",
+      "ja": "JMnedictの辞書引き（CC BY-SA 4.0）"
+    },
+    "./kana": {
+      "en": "Kana converters and the order of the syllabary, alone",
+      "ja": "かなの変換と五十音順の並べ替えだけ"
+    },
+    "./romaji": {
+      "en": "Kana to romaji and back, alone",
+      "ja": "かなとローマ字の変換だけ"
+    }
+  }
+}
