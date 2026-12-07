@@ -112,7 +112,7 @@ export function makeApi(nanori: Nanori) {
      * The person part of a faker-style API (firstName, lastName, fullName, sex), seeded, with real Japanese names in place of faker's ja locale.
      * `script` chooses kanji (default), katakana, romaji or the other scripts of a name.
      */
-    fakerPerson(options: PersonOptions & { script?: "kanji" | "hiragana" | "katakana" | "romaji" | "ascii" } = {}) {
+    fakerPerson(options: NonNullable<Parameters<Nanori["personStream"]>[0]> & { script?: "kanji" | "hiragana" | "katakana" | "romaji" | "ascii" } = {}) {
       const next = nanori.personStream(options);
       const script = options.script ?? "kanji";
       const roman = script === "romaji" || script === "ascii";

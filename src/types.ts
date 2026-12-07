@@ -271,6 +271,8 @@ export interface PersonOptions extends PickOptions {
    * (UTC+9) so it gives the same day on every machine. Default: today in Japan. Set it, with the seed, for output that never changes.
    */
   today?: Date | string;
+  /** Optional dataset fingerprint saved with a fixture. A mismatch with DATASET_VERSION throws a RangeError. */
+  datasetVersion?: string;
   /**
    * What to do when the years asked for have too few named people in the data (births after about 2005 are thin in Wikidata).
    * Default true: take the given names from the nearest decades that have them, widening ten years at a time (the birth dates stay in

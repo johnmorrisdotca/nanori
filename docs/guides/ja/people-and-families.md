@@ -28,6 +28,8 @@ const next = personStream({ seed: "queue", today: "2026-12-07" });
 console.log(next().name.romaji, next().name.romaji, next({ gender: "female" }).name.romaji);
 ```
 
+アプリと同じシード付き乱数列を使うには、`personStream` または `fakerPerson` に `random` 関数を渡します。関数は毎回、0以上1未満の数を返します。`random` は `seed` の代わりに指定します。再生成するときは、日付とデータセットを固定し、乱数の生成器を初期状態に戻してください。
+
 ## 性別
 
 `gender` は `"female"`、`"male"`、`"unisex"`、`"any"` のどれかです。その名前を持つ人の5分の4以上が男性（女性）なら、男性（女性）の名前として数えます。`"unisex"`（男女兼用）は、男女どちらも持つ名前を選びます。`"any"` のとき、`people` は女性と男性を半分ずつ作ります。`femaleShare` で女性の割合を変えられ、その割合は正確に守られます。

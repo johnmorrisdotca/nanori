@@ -28,6 +28,8 @@ const next = personStream({ seed: "queue", today: "2026-12-07" });
 console.log(next().name.romaji, next().name.romaji, next({ gender: "female" }).name.romaji);
 ```
 
+Give `personStream` or `fakerPerson` a `random` function to consume the same seeded sequence as your application. Each call to the function must return a number in `[0, 1)`. Use `random` in place of `seed`. To replay, reset that random source as well as pinning the date and dataset.
+
 ## Gender
 
 `gender` is `"female"`, `"male"`, `"unisex"` or `"any"`. A name counts as male or female when at least four in five of the people who carry it are, and `"unisex"` picks the names both sexes carry. With `"any"`, `people` makes half women and half men; `femaleShare` changes the share and keeps it exact.

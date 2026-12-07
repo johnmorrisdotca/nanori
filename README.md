@@ -42,7 +42,7 @@ const rows = people({ count: 500, seed: "fixtures", today: "2026-12-07" }); // t
 toCSV(rows);
 ```
 
-A saved fixture replays exactly from four things: the package version, the entry point (the main import, `/full`), the `seed` and `today`. Without `today`, ages and the newest birth dates follow the calendar (today in Japan).
+For repeatable fixtures, pin the package version, import the same entry point, and save the generator options with a fixed `seed`, `today` and `datasetVersion`. Save the value of `DATASET_VERSION` as a literal so a data change raises an error during replay. See the [fixture recipe](docs/guides/typescript-and-node.md#test-data-for-a-test-runner).
 
 ## Who it is for
 
@@ -306,7 +306,7 @@ A Playwright or Storybook fixture that never changes:
 ```ts
 import { person } from "@johnmorrisdotca/nanori";
 
-export const customer = person({ seed: "checkout-test", gender: "female", today: "2026-12-07" });
+export const customer = person({ seed: "checkout-test", gender: "female", today: "2026-12-07", datasetVersion: "24185b99711e2ff8" });
 // fill the form with customer.family.kanji, customer.given.kanji, customer.family.katakana, customer.given.katakana
 ```
 
@@ -320,6 +320,8 @@ fake.lastName();                  // "小林"
 fake.firstName("female");         // "智恵"
 fake.fullName({ sex: "male" });   // "上田 哲也"
 ```
+
+Supply a `random` function in place of `seed` to share a caller-owned random sequence. `fakerPerson` and `personStream` expect each draw to be in `[0, 1)`.
 
 Every way to write a name, and its readings:
 

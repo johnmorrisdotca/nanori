@@ -37,12 +37,12 @@ From CommonJS on Node 22.12 or later, `const { people } = require("@johnmorrisdo
 
 ## Test data for a test runner
 
-Seed and `today` make fixtures that never change, in any runner:
+Pin the package version in your lockfile and use the same entry point on replay. Save the seed, calendar day, dataset fingerprint and any other options together. Copy the value of `DATASET_VERSION` into the recipe when you create it. When the installed data differs, generation throws a `RangeError`.
 
 ```ts
 import { people, toSQL } from "@johnmorrisdotca/nanori";
 
-export const users = people({ count: 20, seed: "users-fixture", today: "2026-12-07" });
+export const users = people({ count: 20, seed: "users-fixture", today: "2026-12-07", datasetVersion: "24185b99711e2ff8" });
 export const seedSql = toSQL(users, { table: "users", columns: ["family_kanji", "given_kanji", "family_kana", "given_kana", "birth_date"] });
 console.log(users.length, seedSql.split("\n").length);
 ```

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
-import { checkReading, compareReadings, ERAS, family, formatName, people, person, personStream, ruby, splitName, surname, toHiragana, toKatakana, toRomaji, waysToWrite } from "../src/index.ts";
+import { checkReading, compareReadings, createRandom, DATASET_VERSION, ERAS, fakerPerson, family, formatName, people, person, personStream, ruby, splitName, surname, toHiragana, toKatakana, toRomaji, waysToWrite } from "../src/index.ts";
 import * as full from "../src/full.ts";
 
 const today = "2026-12-07";
@@ -115,4 +115,39 @@ test("no full name is written like a famous living person's, unless asked; exclu
   const first = person({ seed: "x", today }).name.kanji;
   assert.notEqual(people({ count: 3, seed: "x", today, exclude: [first.replace(" ", "")] })[0]!.name.kanji, first);
   assert.ok(people({ count: 2000, seed: "screen", today }).every((p) => !["木村 拓哉", "大島 優子"].includes(p.name.kanji)));
+});
+
+
+test("fixture recipes pin the build's data and calendar day", () => {
+  const recipe = { count: 3, seed: "fixtures", today, datasetVersion: "24185b99711e2ff8" };
+  assert.equal(recipe.datasetVersion, DATASET_VERSION);
+  assert.equal(full.DATASET_VERSION, DATASET_VERSION);
+  const rows = people(recipe);
+  assert.deepEqual(rows.map((p) => [p.name.ascii, p.birthDate, p.age]), [
+    ["Yoshino Hana", "1988-07-26", 38],
+    ["Nakane Yukio", "1954-05-29", 72],
+    ["Yamaguchi Michiko", "1956-07-17", 70],
+  ]);
+  assert.throws(() => people({ ...recipe, datasetVersion: "0000000000000000" }), /datasetVersion/);
+  assert.throws(() => full.fakerPerson({ ...recipe, datasetVersion: "0000000000000000" }), /datasetVersion/);
+});
+
+test("faker and streams consume an injected seeded random sequence", () => {
+  const builtIn = fakerPerson({ seed: "external", today });
+  const injected = fakerPerson({ random: createRandom("external"), today });
+  assert.equal(injected.lastName(), builtIn.lastName());
+  assert.equal(injected.firstName("female"), builtIn.firstName("female"));
+  assert.equal(injected.fullName({ sex: "male" }), builtIn.fullName({ sex: "male" }));
+  assert.deepEqual(injected.person(), builtIn.person());
+
+  const random = createRandom("full");
+  const a = full.personStream({ random, today });
+  const b = full.personStream({ seed: "full", today });
+  assert.deepEqual(a(), b());
+  assert.deepEqual(a(), b());
+  assert.throws(() => a({ random } as never), /stream/);
+  assert.throws(() => fakerPerson({ seed: 1, random, today }), /without seed/);
+  for (const value of [1, -0.1, NaN, Infinity]) {
+    assert.throws(() => fakerPerson({ random: () => value, today }).person(), /must return/);
+  }
 });

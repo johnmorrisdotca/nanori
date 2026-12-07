@@ -1,5 +1,6 @@
 /** The generator and the lookups over one set of data (the small core, or the full set). */
 import { DECADE_PEOPLE, FIRST_DECADE, JINMEIYO, JOYO, PEOPLE, THEME_KEYS, VARIANTS } from "./data/lists.ts";
+import { DATASET_VERSION } from "./data/version.ts";
 import { isKana, isKanjiChar, normalizeKana, normalizeWidth, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
 import { createRandom, pickWeighted, type Random } from "./random.ts";
 import { capitalize, fromRomaji, romajiKey, toRomaji } from "./romaji.ts";
@@ -286,6 +287,7 @@ export function createNanori(load: () => DataSources) {
   /** Every option is checked before any pool is looked up, so a wrong value fails the same way every time. */
   function check(o: PersonOptions & { count?: number; femaleShare?: number; unique?: unknown; children?: number }): void {
     if (o === null || typeof o !== "object") fail("options must be an object");
+    if (o.datasetVersion !== undefined && o.datasetVersion !== DATASET_VERSION) fail(`expected datasetVersion ${DATASET_VERSION}; got ${String(o.datasetVersion)}`);
     if (o.length !== undefined && !(Number.isInteger(o.length) && o.length >= 1 && o.length <= 5)) fail(`length must be 1 to 5; got ${String(o.length)}`);
     if (o.themes !== undefined) {
       if (!Array.isArray(o.themes)) fail("themes must be an array");
@@ -482,11 +484,17 @@ export function createNanori(load: () => DataSources) {
   }
 
   /** A seeded stream of people: each call gives the next one. Options given to a call are laid over the stream's; the seed is the stream's own. */
-  function personStream(options: PersonOptions = {}): (over?: Omit<PersonOptions, "seed">) => Person {
+  function personStream(options: PersonOptions & { random?: Random } = {}): (over?: Omit<PersonOptions, "seed">) => Person {
     check(options);
-    const random = createRandom(options.seed);
+    const source = options.random;
+    if (source !== undefined && (typeof source !== "function" || options.seed !== undefined)) fail("random must be a function and used without seed");
+    const random = source === undefined ? createRandom(options.seed) : () => {
+      const n = source();
+      if (typeof n !== "number" || !(n >= 0 && n < 1)) fail("random must return a number in [0, 1)");
+      return n;
+    };
     return (over = {}) => {
-      if (over !== null && typeof over === "object" && "seed" in over && (over as PersonOptions).seed !== undefined) fail("a stream's seed is set when the stream is made; make another personStream for another seed");
+      if ((over as PersonOptions)?.seed !== undefined || (over as typeof options)?.random !== undefined) fail("a stream's seed or random function is set when the stream is made");
       const o = { ...options, ...over };
       check(o);
       return makePerson(o, random, genderFor(o, random));

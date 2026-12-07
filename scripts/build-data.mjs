@@ -625,6 +625,21 @@ writeFileSync(
     `/** How many of them were born in each decade from FIRST_DECADE: what a given name's counts are weighed against. */\nexport const DECADE_PEOPLE: readonly number[] = ${JSON.stringify(decadePeopleAll)};\n`,
 );
 
+// Fingerprint the generator data, independent of its generated comments and the opt-in dictionary.
+const fingerprint = createHash("sha256");
+for (const name of [...Object.keys(sizes), "lists"].sort()) {
+  const content = readFileSync(join(OUT, `${name}.ts`), "utf8").split("\n").filter((line) => !/^\s*\//.test(line)).join("\n");
+  fingerprint.update(name + "\0" + content + "\0");
+}
+const datasetVersion = fingerprint.digest("hex").slice(0, 16);
+writeFileSync(join(OUT, "version.ts"),
+  HEADER("the generator's name, kanji and exclusion tables") +
+  "/**\n * The fingerprint of the generator data shared by the main and /full entries. Save the value with a fixture.\n *\n" +
+  ' * @example\n * ```ts\n * import { DATASET_VERSION } from "@johnmorrisdotca/nanori";\n *\n' +
+  " * console.log(DATASET_VERSION);\n * ```\n */\n" +
+  `export const DATASET_VERSION: string = ${JSON.stringify(datasetVersion)};\n`,
+);
+
 // ---------- JMnedict, for the opt-in entry ----------
 let jm = null;
 if (existsSync(join(SRC, "JMnedict.xml.gz"))) {
@@ -670,6 +685,7 @@ const decadePeople = new Array(DECADES).fill(0);
 for (const e of GIVEN) e.decades.forEach((n, i) => (decadePeople[i] += n));
 const stats = {
   built: day,
+  datasetVersion,
   people: { inWikidataFiles: people.size, split: split.length, penNames, artNamesNotCounted: artGiven, used: usedPeople },
   famous: { livingNotable, core: famousCore.size, more: famousMore.size },
   surnames: { all: surnames.size, kept: SURNAMES.length, core: Math.min(CORE_SURNAMES, SURNAMES.length), coreShareOfPeople: Number(coverage(SURNAMES, CORE_SURNAMES).toFixed(4)), keptPeople: surnamePeople, aligned: SURNAMES.filter((e) => e.parts).length },
