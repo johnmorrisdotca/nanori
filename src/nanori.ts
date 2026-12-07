@@ -4,7 +4,7 @@ import { DATASET_VERSION } from "./data/version.ts";
 import { isKana, isKanjiChar, normalizeKana, normalizeWidth, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
 import { createRandom, pickWeighted, type Random } from "./random.ts";
 import { capitalize, fromRomaji, romajiKey, toRomaji } from "./romaji.ts";
-import type { Era, Family, SplitResult, FamilyOptions, FullName, GenderOption, GivenName, KanjiList, KanjiPart, NamePart, PeopleOptions, Person, PersonOptions, PickOptions, Region, Spelling, Stats, Theme } from "./types.ts";
+import type { Era, Family, SplitAnalysis, SplitCandidate, SplitResult, FamilyOptions, FullName, GenderOption, GivenName, KanjiList, KanjiPart, NamePart, PeopleOptions, Person, PersonOptions, PickOptions, Region, Spelling, Stats, Theme } from "./types.ts";
 
 /** The text tables a data set is made of (see scripts/build-data.mjs for their lines). */
 export interface DataSources {
@@ -631,12 +631,24 @@ export function createNanori(load: () => DataSources) {
     const all = options.kind === "family" ? s : options.kind === "given" ? g : [...s, ...g];
     return all.filter((e) => (kana !== null && e.kana === kana) || (key !== null && romajiKey(toRomaji(e.pieces ?? [e.kana], "ascii")) === key)).sort((a, b) => b.count - a.count).map(spelling);
   }
+  let byWritten: Map<string, Entry[]> | undefined;
+  function named(text: string, kind?: Entry["kind"]): Entry[] {
+    if (!byWritten) {
+      byWritten = new Map();
+      const { surnames, given } = data();
+      for (const e of [...surnames, ...given]) {
+        const matches = byWritten.get(e.kanji);
+        if (matches) matches.push(e);
+        else byWritten.set(e.kanji, [e]);
+      }
+    }
+    const matches = byWritten.get(text) ?? [];
+    return kind ? matches.filter((e) => e.kind === kind) : matches;
+  }
+
   /** Every reading of a name as written (林 → はやし, りん…), most common first. */
   function readingsOf(written: string, options: { kind?: "family" | "given" } = {}): Spelling[] {
-    const { surnames: s, given: g } = data();
-    const all = options.kind === "family" ? s : options.kind === "given" ? g : [...s, ...g];
-    const text = normalizeWidth(written).trim();
-    return all.filter((e) => e.kanji === text).sort((a, b) => b.count - a.count).map(spelling);
+    return [...named(normalizeWidth(written).trim(), options.kind)].sort((a, b) => b.count - a.count).map(spelling);
   }
   /** Names whose kanji, kana, romaji or kanji meanings contain the query, most common first. */
   function search(query: string, options: { kind?: "family" | "given"; gender?: GenderOption; limit?: number } = {}): Array<NamePart | GivenName> {
@@ -664,81 +676,100 @@ export function createNanori(load: () => DataSources) {
 
   // ---------- handling real names ----------
   const NAME_TEXT = /^[々〆ヶヵノ之ー\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]+$/u;
-  /**
-   * Splits a full name with no space (山田太郎) into family and given name, by the family names the data knows. With the reading too it is
-   * surer, and the reading is checked: a reading part is given only when it fits (`reading` says how), never made up. Text that is not
-   * a Japanese name (letters, digits) gives null.
-   */
-  function splitName(full: string, reading?: string): SplitResult | null {
+  function splitNameCandidates(full: string, reading?: string): SplitAnalysis {
     const text = normalizeWidth(full).replace(/\s+/g, " ").trim();
-    if (!text || !NAME_TEXT.test(text.replace(/ /g, ""))) return null;
     const kana = reading === undefined ? null : normalizeKana(reading.replace(/\s/g, ""));
-    if (kana !== null && !isKana(kana)) return null;
-    const { surnames: s, given: g } = data();
-    // how the reading fits one part: real people write it so, every kanji can take its share, or neither
-    const fits = (written: string, part: string, kind: "family" | "given"): "known" | "plausible" | "mismatch" => {
-      const v = checkReading(written, part, kind).verdict;
-      return v === "known" || v === "plausible" ? v : "mismatch";
-    };
-    if (text.includes(" ")) {
-      const [a, ...rest] = text.split(" ");
-      const family = a!;
-      const given = rest.join("");
-      if (kana === null) return { family, given, confidence: 1 };
-      return withReading(family, given, kana, 1);
-    }
-    // the reading, if given, decides where it falls between the two names
-    function withReading(family: string, given: string, kana: string, confidence: number): SplitResult {
-      let best: { fr: string; gr: string; fv: ReturnType<typeof fits>; gv: ReturnType<typeof fits> } | null = null;
-      const rank = (v: ReturnType<typeof fits>) => (v === "known" ? 2 : v === "plausible" ? 1 : 0);
-      for (let cut = 1; cut < kana.length; cut++) {
-        const fr = kana.slice(0, cut);
-        const gr = kana.slice(cut);
-        const fv = fits(family, fr, "family");
-        const gv = fits(given, gr, "given");
-        if (!best || rank(fv) + rank(gv) > rank(best.fv) + rank(best.gv)) best = { fr, gr, fv, gv };
-      }
-      if (!best || best.fv === "mismatch" || best.gv === "mismatch") return { family, given, reading: "mismatch", confidence: Math.min(confidence, 0.5) };
-      const how = best.fv === "known" && best.gv === "known" ? "known" : "plausible";
-      return { family, given, familyReading: best.fr, givenReading: best.gr, reading: how, confidence: how === "known" ? confidence : Math.min(confidence, 0.9) };
+    if (!text) return { best: null, candidates: [], abstention: "too-short" };
+    if (!NAME_TEXT.test(text.replace(/ /g, "")) || (kana !== null && !isKana(kana))) {
+      return { best: null, candidates: [], abstention: "invalid-input" };
     }
     const chars = [...text];
-    const options: Array<{ k: number; score: number }> = [];
-    for (let k = 1; k < chars.length; k++) {
-      const fam = chars.slice(0, k).join("");
-      const giv = chars.slice(k).join("");
-      const fc = s.filter((e) => e.kanji === fam).reduce((n, e) => n + e.count, 0);
-      const gc = g.filter((e) => e.kanji === giv).reduce((n, e) => n + e.count, 0);
-      const score = (fc ? Math.log(1 + fc) * 2 : 0) + (gc ? Math.log(1 + gc) : 0);
-      if (score > 0) options.push({ k, score });
+    if (chars.length < 2) return { best: null, candidates: [], abstention: "too-short" };
+    const separator = text.includes(" ");
+
+    function inspect(family: string, given: string) {
+      const families = named(family, "family");
+      const givens = named(given, "given");
+      const familyCount = families.reduce((n, e) => n + e.count, 0);
+      const givenCount = givens.reduce((n, e) => n + e.count, 0);
+      const evidence = { separator, familyCount, givenCount };
+      const weight = 2 * Math.log1p(familyCount) + Math.log1p(givenCount);
+      const both = familyCount > 0 && givenCount > 0;
+      const result: SplitCandidate = { family, given, evidence, confidence: 0 };
+      if (kana === null || (!weight && !separator)) {
+        if (kana === null && !separator) {
+          const fr = families.sort((a, b) => b.count - a.count)[0]?.kana;
+          const gr = givens.sort((a, b) => b.count - a.count)[0]?.kana;
+          if (fr) result.familyReading = fr;
+          if (gr) result.givenReading = gr;
+        }
+        return { result, weight, both, rank: 0 };
+      }
+      result.reading = "mismatch";
+      let rank = 0;
+      for (let cut = 1; cut < kana.length; cut++) {
+        const fr = kana.slice(0, cut);
+        const fv = checkReading(family, fr, "family").verdict;
+        if (fv !== "known" && fv !== "plausible") continue;
+        const gr = kana.slice(cut);
+        const gv = checkReading(given, gr, "given").verdict;
+        if (gv !== "known" && gv !== "plausible") continue;
+        const next = 1 + Number(fv === "known") + Number(gv === "known");
+        if (next <= rank) continue;
+        rank = next;
+        result.familyReading = fr;
+        result.givenReading = gr;
+        result.reading = rank === 3 ? "known" : "plausible";
+        if (rank === 3) break;
+      }
+      return { result, weight, both, rank };
     }
-    if (!options.length) {
-      if (chars.length < 2) return null;
-      const k = chars.length >= 4 ? 2 : 1;
-      const family = chars.slice(0, k).join("");
-      const given = chars.slice(k).join("");
-      return kana === null ? { family, given, confidence: 0.2 } : withReading(family, given, kana, 0.2);
+
+    const ranked: ReturnType<typeof inspect>[] = [];
+    if (separator) {
+      const cut = text.indexOf(" ");
+      ranked.push(inspect(text.slice(0, cut), text.slice(cut + 1).replace(/ /g, "")));
+    } else {
+      for (let cut = 1; cut < chars.length; cut++) {
+        const option = inspect(chars.slice(0, cut).join(""), chars.slice(cut).join(""));
+        if (option.weight || option.rank) ranked.push(option);
+      }
     }
-    // with a reading, a split the reading fits beats one it does not
-    if (kana !== null) {
-      const tried = options.map((o) => ({ o, r: withReading(chars.slice(0, o.k).join(""), chars.slice(o.k).join(""), kana, 1) }));
-      const fitting = tried.filter((t) => t.r.reading !== "mismatch");
-      const pool = fitting.length ? fitting : tried;
-      pool.sort((a, b) => (a.r.reading === "known" ? 0 : 1) - (b.r.reading === "known" ? 0 : 1) || b.o.score - a.o.score);
-      const best = pool[0]!;
-      const total = pool.reduce((n, t) => n + t.o.score, 0);
-      const share = Math.round((best.o.score / total) * (pool.length === 1 && best.o.score > 3 ? 1 : 0.9) * 100) / 100;
-      return { ...best.r, confidence: Math.min(best.r.confidence, share) };
+    ranked.sort((a, b) => b.rank - a.rank || Number(b.both) - Number(a.both) || b.weight - a.weight);
+    const first = ranked[0];
+    const comparable = ranked.filter((row) => row.rank === first?.rank && row.both === first?.both);
+    const total = comparable.reduce((sum, row) => sum + (row.weight || 1), 0);
+    for (const row of ranked) {
+      const share = separator ? 1 : comparable.includes(row) ?
+        Math.round(((row.weight || 1) / total) * (comparable.length === 1 && row.weight > 3 ? 1 : 0.9) * 100) / 100 : 0;
+      const cap = row.result.reading === "mismatch" ? 0.5 : row.result.reading === "plausible" ? 0.9 : 1;
+      row.result.confidence = Math.min(share, cap);
     }
-    options.sort((a, b) => b.score - a.score);
-    const best = options[0]!;
-    const total = options.reduce((n, o) => n + o.score, 0);
-    const family = chars.slice(0, best.k).join("");
-    const given = chars.slice(best.k).join("");
-    const top = (list: Entry[], written: string) => list.filter((e) => e.kanji === written).sort((a, b) => b.count - a.count)[0]?.kana;
-    const fr = top(s, family);
-    const gr = top(g, given);
-    return { family, given, ...(fr ? { familyReading: fr } : {}), ...(gr ? { givenReading: gr } : {}), confidence: Math.round((best.score / total) * (options.length === 1 && best.score > 3 ? 1 : 0.9) * 100) / 100 };
+    const candidates = ranked.map((row) => row.result);
+    let abstention: SplitAnalysis["abstention"] = null;
+    if (!first) abstention = "insufficient-evidence";
+    else if (kana !== null && !first.rank) abstention = "reading-mismatch";
+    else if (!separator && !first.both) abstention = "insufficient-evidence";
+    else if (comparable[1] && comparable[1].weight >= 0.85 * first.weight) abstention = "ambiguous";
+    return { best: abstention ? null : first!.result, candidates, abstention };
+  }
+
+  /** The first ranked split, with the historical length guess when there is no evidence. */
+  function splitName(full: string, reading?: string): SplitResult | null {
+    const { candidates, abstention } = splitNameCandidates(full, reading);
+    const first = candidates[0];
+    if (first) {
+      const result: SplitResult & Partial<Pick<SplitCandidate, "evidence">> = { ...first };
+      delete result.evidence;
+      return result;
+    }
+    if (abstention === "invalid-input" || abstention === "too-short") return null;
+    const chars = [...normalizeWidth(full).trim()];
+    const cut = chars.length >= 4 ? 2 : 1;
+    return {
+      family: chars.slice(0, cut).join(""), given: chars.slice(cut).join(""), confidence: 0.2,
+      ...(reading === undefined ? {} : { reading: "mismatch" }),
+    };
   }
 
   /**
@@ -751,9 +782,8 @@ export function createNanori(load: () => DataSources) {
     const kana = normalizeKana(furigana.replace(/\s/g, ""));
     const text = normalizeWidth(written).replace(/\s/g, "");
     if (!isKana(kana) || !NAME_TEXT.test(text)) return { verdict: "invalid", parts: null };
-    const { surnames: s, given: g, kanji } = data();
-    const pool = kind === "family" ? s : kind === "given" ? g : [...s, ...g];
-    const known = pool.find((e) => e.kanji === text && e.kana === kana);
+    const { kanji } = data();
+    const known = named(text, kind).find((e) => e.kana === kana);
     if (known) return { verdict: "known", parts: known.pieces ? [...known.kanji].map((char, i) => ({ char, reading: known.pieces![i]! })) : null };
     if (isKana(text) && normalizeKana(text) === kana) return { verdict: "plausible", parts: null };
     const chars = [...text];
@@ -828,7 +858,7 @@ export function createNanori(load: () => DataSources) {
     };
   }
 
-  return { person, personStream, people, family, surname, surnames, given, givens, waysToWrite, readingsOf, search, kanjiInfo, kanjiList, splitName, checkReading, edgeCases, stats };
+  return { person, personStream, people, family, surname, surnames, given, givens, waysToWrite, readingsOf, search, kanjiInfo, kanjiList, splitName, splitNameCandidates, checkReading, edgeCases, stats };
 }
 
 export type Nanori = ReturnType<typeof createNanori>;

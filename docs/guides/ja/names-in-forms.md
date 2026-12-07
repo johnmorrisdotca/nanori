@@ -21,6 +21,25 @@ console.log(splitName("山"));
 
 `confidence`（確からしさ）は0から1です。スペースがあれば分け方は決まるので、1になります。全体の読みを第二引数に渡すと、読みが合うように分け方が選ばれ、両方の読みも返ります。短すぎて分けられないときの答えは null です。分けた結果は本人に見せて、直せるようにしてください。名字と下の名前の境目は、プログラムが判断した位置と違うことがあります。
 
+フォームの欄を自動で埋めるか、本人に確認するかを決めるには、`splitNameCandidates` を使います。`candidates` には、根拠の強い順に区切りの候補が入ります。各候補には、名字と下の名前をその表記で使う人の数、スペースで区切られていたか、入力されたふりがなが合うかが含まれます。入力が無効、短すぎる、読みが合わない、根拠が足りない、または複数の候補が僅差の場合は `best` が null になり、`abstention` に理由が入ります。たとえば「平松雄」には区切りの候補が二つあり、「たいらまつお」という読みは「平」と「松雄」の組み合わせを裏づけます。
+
+```ts
+import { splitNameCandidates } from "@johnmorrisdotca/nanori";
+
+const result = splitNameCandidates("平松雄");
+console.log(result.abstention, result.candidates.map(({ family, given, evidence }) => [family, given, evidence]));
+console.log(splitNameCandidates("平松雄", "たいらまつお").best?.family);
+```
+
+スペースがない場合、名字と下の名前がどちらもデータにあるときだけ候補を推奨します。候補は、まず入力された読みの一致度、次に表記の根拠で並べます。上位二つの候補がこの二つの点で同じで、出現頻度のスコアの差が15%以内なら、本人に確認するようにします。`splitName` は従来どおり、候補を絞り切れなくても推定結果を返します。
+
+seimeiとの比較は、次の二つのコマンドで実行できます。Nanoriの `/full` で生成した一般的な名前120組と珍しい名前120組からスペースを除き、メインのエントリで分割して正解、誤り、判定保留の件数を数えます。メインのデータにない名前も含まれます。Nanoriはメインのエントリにかなを渡す場合と、かなを渡さずに `/full` を使う場合も比較します。比較用パッケージは管理対象外のフォルダーにインストールします。比較スクリプトはリポジトリにあります。
+
+```sh
+npm install --prefix .cache/seimei --no-save --no-package-lock --ignore-scripts --no-audit --no-fund seimei@1.1.1
+node scripts/benchmark-splits.ts
+```
+
 ## ふりがなを確かめる
 
 `checkReading` は、ふりがなが書かれた名前に合うかを答え、分かるときは漢字ごとの読みも返します。

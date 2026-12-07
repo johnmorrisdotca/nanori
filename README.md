@@ -336,10 +336,11 @@ readingsOf("中島").map((s) => s.hiragana);   // ["なかじま", "なかしま
 Handling a name typed into a form:
 
 ```ts
-import { splitName, checkReading, checkGivenName, toKatakana, normalizeWidth, sortByReading } from "@johnmorrisdotca/nanori";
+import { splitName, splitNameCandidates, checkReading, checkGivenName, toKatakana, normalizeWidth, sortByReading } from "@johnmorrisdotca/nanori";
 
 splitName("山田太郎");            // { family: "山田", given: "太郎", familyReading: "やまだ", givenReading: "たろう", confidence: 1 }
 splitName("山田太郎", "やまだじろう"); // { family: "山田", given: "太郎", reading: "mismatch", confidence: 0.5 }: no reading is made up
+splitNameCandidates("平松雄").abstention; // "ambiguous", with both plausible boundaries in candidates
 checkReading("翔太", "しょうた"); // { verdict: "known", parts: [{ char: "翔", reading: "しょう" }, { char: "太", reading: "た" }] }
 checkGivenName("髙子");           // { ok: false, problems: [{ char: "髙", reason: "not on the jōyō or jinmeiyō lists" }] }
 toKatakana(normalizeWidth("ﾔﾏﾀﾞ")); // "ヤマダ"
@@ -390,7 +391,7 @@ Every function takes one options object; every option is optional.
 | `waysToWrite(reading)`, `readingsOf(written)` | spellings, most common first |
 | `search(query)` | names by kanji, kana, romaji or meaning |
 | `kanjiInfo(char)`, `kanjiList(char)` | meaning, strokes, list (`joyo`, `jinmeiyo`, `other`), name readings |
-| `splitName(full, reading?)`, `checkReading(written, furigana)`, `checkGivenName(text)` | name handling |
+| `splitName(full, reading?)`, `splitNameCandidates(full, reading?)`, `checkReading(written, furigana)`, `checkGivenName(text)` | name handling |
 | `toStandardForms`, `sameName` | old kanji forms (髙 → 高) |
 | `edgeCases()` | hard real names for tests |
 | `formatName`, `ruby`, `toRows`, `toCSV`, `toJSON`, `toSQL` | output |

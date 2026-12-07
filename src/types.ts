@@ -418,3 +418,46 @@ export interface SplitResult {
   /** 0 to 1: 1 only for a split given with a space or a single clear split whose reading, if given, is known. */
   confidence: number;
 }
+
+
+/**
+ * One candidate boundary, with counts for each written part and the result of checking supplied kana.
+ *
+ * @example
+ * ```ts
+ * import { splitNameCandidates, type SplitCandidate } from "@johnmorrisdotca/nanori";
+ *
+ * const top: SplitCandidate | undefined = splitNameCandidates("山田太郎").candidates[0];
+ * console.log(top?.evidence.familyCount, top?.evidence.givenCount);
+ * ```
+ */
+export interface SplitCandidate extends SplitResult {
+  evidence: {
+    /** True when a space in the input explicitly marked the boundary. */
+    separator: boolean;
+    /** Number of source bearers of the written family name, across readings. */
+    familyCount: number;
+    /** Number of source bearers of the written given name, across readings. */
+    givenCount: number;
+  };
+}
+
+/**
+ * Ranked boundary candidates and a recommendation, or an explicit reason to ask for confirmation.
+ *
+ * @example
+ * ```ts
+ * import { splitNameCandidates, type SplitAnalysis } from "@johnmorrisdotca/nanori";
+ *
+ * const result: SplitAnalysis = splitNameCandidates("山");
+ * console.log(result.best, result.abstention);
+ * ```
+ */
+export interface SplitAnalysis {
+  /** The recommended boundary, or null when the evidence does not support a recommendation. */
+  best: SplitCandidate | null;
+  /** Boundaries with evidence in order, strongest first. */
+  candidates: SplitCandidate[];
+  /** Why no boundary was recommended. Null when there is a recommendation. */
+  abstention: "invalid-input" | "too-short" | "reading-mismatch" | "insufficient-evidence" | "ambiguous" | null;
+}

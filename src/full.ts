@@ -213,6 +213,22 @@ export const kanjiList = (char: string) => full.kanjiList(char);
  */
 export const splitName = (name: string, reading?: string) => full.splitName(name, reading);
 /**
+ * Rank split boundaries from written names and optional furigana, with evidence and an explicit abstention.
+ *
+ * @param name The full name in Japanese, with or without a space marking the boundary.
+ * @param reading The caller's furigana, when known.
+ * @returns Ranked candidates, the recommended boundary or null, and the reason when no boundary is recommended.
+ * @example
+ * ```ts
+ * import { splitNameCandidates } from "@johnmorrisdotca/nanori/full";
+ *
+ * const analysis = splitNameCandidates("山田太郎", "やまだたろう");
+ * console.log(analysis.best?.family, analysis.candidates[0]?.evidence);
+ * ```
+ */
+export const splitNameCandidates = (name: string, reading?: string) => full.splitNameCandidates(name, reading);
+
+/**
  * Does this furigana fit this written name? A warning only: name readings are free in Japan, so "unlikely" is never a rejection.
  *
  * @param written The name in kanji.
