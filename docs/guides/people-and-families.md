@@ -127,7 +127,7 @@ console.log(house.children.map((p) => `${p.given.kanji} ${p.birthYear}`));
 
 `people` never gives the same name with the same reading twice unless `unique: false`, and 10,000 people take under 0.1 second. A name that is written one way and read two ways (清 as きよし and as きよ, say) may come up once for each reading; `unique: "written"` stops that too. With `gender: "any"` exactly `round(count × femaleShare)` of them are women.
 
-No full name is written the same as a famous living person's (one with Wikipedia articles in ten or more languages): such a draw is made again, whatever its reading. `avoidFamous: false` turns that off, and `exclude` adds your own names (`exclude: ["山田太郎"]`).
+No full name is written the same as a famous living person's (one with Wikipedia articles in 12 or more languages): such a draw is made again, whatever its reading. `avoidFamous: false` turns that off, and `exclude` adds your own names (`exclude: ["山田太郎"]`).
 
 ```ts
 import { people } from "@johnmorrisdotca/nanori";

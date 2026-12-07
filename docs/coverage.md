@@ -6,7 +6,7 @@ Measured from the data built on 2026-12-06 (`data/stats.json`, written by `pnpm 
 
 - 164,152 Japanese people in Wikidata with a birth date (1868 on) and a name in kana; 156,869 split into family and given name; 152,024 kept (both names well formed).
 - Left out: people known by a stage or ring name by their work (sumo, rakugo, kabuki, professional wrestling, haiku, and the shamisen, nihon-buyō and jōruri schools, whose names such as 清元 Kiyomoto are not family names), and 1,340 more whose Wikidata entry records a pseudonym equal to their name, or a birth name in Japanese that does not hold their given name (pen and stage names such as 泉 鏡花 Izumi Kyōka, born 泉 鏡太郎). The given names of 668 painters, calligraphers and potters born before 1912, mostly art names (号 gō, such as 五雲 Goun), are not counted; their family names are.
-- Famous living people: 8,402 of the people are alive and have Wikipedia articles in ten or more languages; 3,668 of their full names can be made from the main import and 2,641 more from `/full`, and generation draws again whenever it makes one (stored as hashes).
+- Famous living people: 6,897 of the people are alive and have Wikipedia articles in 12 or more languages; 3,071 of their full names can be made from the main import and 2,142 more from `/full`, and generation draws again whenever it makes one (stored as hashes).
 
 ## Family names
 

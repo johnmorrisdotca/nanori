@@ -15,6 +15,8 @@ export interface DataSources {
   famous?: string[];
 }
 
+type LegacyPick = { legacy?: boolean };
+
 interface Entry {
   kind: "family" | "given";
   kanji: string;
@@ -334,9 +336,9 @@ export function createNanori(load: () => DataSources) {
     return w;
   }
   const pools = new Map<string, { entries: Entry[]; cumulative: Float64Array }>();
-  function filterBasic(entries: Entry[], o: PickOptions): Entry[] {
+  function filterBasic(entries: Entry[], o: PickOptions & LegacyPick): Entry[] {
     const wanted = o.themes?.length ? o.themes.reduce((bits, t) => bits | (1 << THEME_KEYS.indexOf(t)), 0) : 0;
-    return entries.filter((e) => (o.length === undefined || [...e.kanji].length === o.length) && (!wanted || e.themes & wanted));
+    return entries.filter((e) => (o.length === undefined || (o.legacy ? [...e.kanji].filter(isKanjiChar).length : [...e.kanji].length) === o.length) && (!wanted || e.themes & wanted));
   }
   function rarityWeights(entries: Entry[], weights: number[], rarity: PickOptions["rarity"] = "common"): number[] {
     if (rarity === "common") return weights;
@@ -372,22 +374,23 @@ export function createNanori(load: () => DataSources) {
     pools.set(key, p);
     return p;
   }
-  function surnamePool(o: PersonOptions) {
+  function surnamePool(o: PersonOptions & LegacyPick) {
     const r = o.region === undefined ? -1 : REGIONS.indexOf(o.region);
-    const key = `s|${r}|${o.rarity}|${o.length}|${o.themes?.join(",")}`;
+    const key = `s|${r}|${o.rarity}|${o.length}|${o.themes?.join(",")}|${o.legacy}`;
     return pool(key, () => filterBasic(data().surnames, o), (e) => (r < 0 ? e.count : e.regions[r]!), o.rarity);
   }
-  function givenPool(o: PersonOptions, gender: GenderOption, years: Span) {
+  function givenPool(o: PersonOptions & LegacyPick, gender: GenderOption, years: Span) {
     const { from, to } = years;
     // widen the years until there are names: few notable people were born after 2010
     for (let widen = 0; widen <= (o.widen === false ? 0 : 60); widen += 10) {
       const last = widen + 10 > (o.widen === false ? 0 : 60);
       const lo = Math.max(FIRST_DECADE, from - widen);
       const hi = Math.min(LAST_YEAR, to + widen);
-      const key = `g|${gender}|${lo}|${hi}|${o.rarity}|${o.length}|${o.themes?.join(",")}`;
+      const key = `g|${gender}|${lo}|${hi}|${o.rarity}|${o.length}|${o.themes?.join(",")}|${o.legacy}`;
       const p = pool(key, () => filterBasic(data().given, o), (e) => {
         const base = widen ? eraWeight(e, lo, hi) * typicality(e, lo, hi) : eraWeight(e, lo, hi);
         const share = maleShare(e);
+        if (o.legacy && gender !== "any" && genderOf(e) !== gender) return 0;
         if (gender === "male") return share > 0.5 ? base * share : 0;
         if (gender === "female") return share < 0.5 ? base * (1 - share) : 0;
         if (gender === "unisex") return share > 0.2 && share < 0.8 ? base : 0;
@@ -396,7 +399,7 @@ export function createNanori(load: () => DataSources) {
       // stop once the years hold enough people to give a fair spread of names (2,000 or more), or when asked not to widen
       let born = 0;
       for (let d = decadeIndex(lo); d <= decadeIndex(hi); d++) born += DECADE_PEOPLE[d] ?? 0;
-      if (p.entries.length && (born >= 2000 || last)) return { ...p, from: lo, to: hi };
+      if ((p.entries.length && born >= 2000) || (last && (p.entries.length || o.legacy))) return { ...p, from: lo, to: hi };
     }
     return fail(o.widen === false ? "no given name has bearers born in these years; leave widen on to take names from the nearest decades" : "no given name fits these options");
   }
@@ -456,7 +459,7 @@ export function createNanori(load: () => DataSources) {
     const today = todayOf(o);
     return { today, years: span(o, today) };
   };
-  function makePerson(o: PersonOptions, random: Random, gender: "male" | "female" | "unisex", familyEntry?: Entry, excluded = excludedOf(o), when = whenOf(o)): Person {
+  function makePerson(o: PersonOptions & LegacyPick, random: Random, gender: "male" | "female" | "unisex", familyEntry?: Entry, excluded = excludedOf(o), when = whenOf(o)): Person {
     const { today, years } = when;
     const gp = givenPool(o, gender, years);
     let surname = familyEntry ?? pick(surnamePool(o), random);
@@ -502,7 +505,7 @@ export function createNanori(load: () => DataSources) {
   }
 
   /** Many made-up people, by default never the same full name with the same reading twice. Fast for tens of thousands. */
-  function people(options: PeopleOptions = {}): Person[] {
+  function people(options: PeopleOptions & LegacyPick = {}): Person[] {
     check(options);
     const count = options.count ?? 10;
     if (!Number.isInteger(count) || count < 0) fail(`count must be a whole number, 0 or more; got ${String(count)}`);
@@ -576,10 +579,12 @@ export function createNanori(load: () => DataSources) {
     return namePart(pick(surnamePool(options), createRandom(options.seed)));
   }
   /** Several family names, never the same twice. */
-  function surnames(options: PersonOptions & { count?: number } = {}): NamePart[] {
+  function surnames(options: PersonOptions & LegacyPick & { count?: number } = {}): NamePart[] {
     check(options);
     const random = createRandom(options.seed);
-    return distinct(options.count ?? 10, surnamePool(options), random).map(namePart);
+    const p = surnamePool(options);
+    const count = options.count ?? 10;
+    return distinct(options.legacy ? Math.min(count, p.entries.length) : count, p, random).map(namePart);
   }
   /** A given name, picked by how common it is for the gender and era asked for. */
   function given(options: PersonOptions = {}): GivenName {
@@ -588,11 +593,12 @@ export function createNanori(load: () => DataSources) {
     return givenName(pick(givenPool(options, options.gender ?? "any", span(options, todayOf(options))), random));
   }
   /** Several given names, never the same twice. */
-  function givens(options: PersonOptions & { count?: number } = {}): GivenName[] {
+  function givens(options: PersonOptions & LegacyPick & { count?: number } = {}): GivenName[] {
     check(options);
     const random = createRandom(options.seed);
     const p = givenPool(options, options.gender ?? "any", span(options, todayOf(options)));
-    return distinct(options.count ?? 10, p, random).map(givenName);
+    const count = options.count ?? 10;
+    return distinct(options.legacy ? Math.min(count, p.entries.length) : count, p, random).map(givenName);
   }
   /** `count` different names: drawn by weight, then, when draws keep repeating, the next most common ones not yet drawn. */
   function distinct(count: number, p: { entries: Entry[]; cumulative: Float64Array }, random: Random): Entry[] {

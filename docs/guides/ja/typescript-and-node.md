@@ -40,9 +40,11 @@ Node 22.12以降のCommonJSからは、`const { people } = require("@johnmorrisd
 ロックファイルでパッケージのバージョンを固定し、再生成にも同じエントリポイントを使います。シード値、日付、データセットの識別子、その他のオプションを一緒に保存してください。レシピを作るときに `DATASET_VERSION` の値を書き写します。インストール済みのデータと一致しない場合は `RangeError` が発生します。
 
 ```ts
-import { people, toSQL } from "@johnmorrisdotca/nanori";
+import { DATASET_VERSION, people, toSQL, type PeopleOptions } from "@johnmorrisdotca/nanori";
 
-export const users = people({ count: 20, seed: "users-fixture", today: "2026-12-07", datasetVersion: "24185b99711e2ff8" });
+// 初回にJSONを保存し、再生成には保存した内容を読み込みます。
+const saved = JSON.stringify({ count: 20, seed: "users-fixture", today: "2026-12-07", datasetVersion: DATASET_VERSION });
+export const users = people(JSON.parse(saved) as PeopleOptions);
 export const seedSql = toSQL(users, { table: "users", columns: ["family_kanji", "given_kanji", "family_kana", "given_kana", "birth_date"] });
 console.log(users.length, seedSql.split("\n").length);
 ```

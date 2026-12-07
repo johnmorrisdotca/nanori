@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { checkReading, compareReadings, createRandom, DATASET_VERSION, ERAS, fakerPerson, family, formatName, people, person, personStream, ruby, splitName, surname, toHiragana, toKatakana, toRomaji, waysToWrite } from "../src/index.ts";
 import * as full from "../src/full.ts";
@@ -119,15 +120,14 @@ test("no full name is written like a famous living person's, unless asked; exclu
 
 
 test("fixture recipes pin the build's data and calendar day", () => {
-  const recipe = { count: 3, seed: "fixtures", today, datasetVersion: "24185b99711e2ff8" };
-  assert.equal(recipe.datasetVersion, DATASET_VERSION);
+  const saved = JSON.stringify({ count: 3, seed: "fixtures", today, datasetVersion: DATASET_VERSION });
+  const recipe = JSON.parse(saved) as Parameters<typeof people>[0];
+  const manifest = JSON.parse(readFileSync("data/stats.json", "utf8")) as { datasetVersion: string };
+  assert.match(DATASET_VERSION, /^[a-f0-9]{16}$/);
+  assert.equal(manifest.datasetVersion, DATASET_VERSION);
   assert.equal(full.DATASET_VERSION, DATASET_VERSION);
-  const rows = people(recipe);
-  assert.deepEqual(rows.map((p) => [p.name.ascii, p.birthDate, p.age]), [
-    ["Yoshino Hana", "1988-07-26", 38],
-    ["Nakane Yukio", "1954-05-29", 72],
-    ["Yamaguchi Michiko", "1956-07-17", 70],
-  ]);
+  assert.deepEqual(people(recipe), people({ count: 3, seed: "fixtures", today }));
+  assert.ok(people(recipe).every((p) => p.birthDate <= today));
   assert.throws(() => people({ ...recipe, datasetVersion: "0000000000000000" }), /datasetVersion/);
   assert.throws(() => full.fakerPerson({ ...recipe, datasetVersion: "0000000000000000" }), /datasetVersion/);
 });

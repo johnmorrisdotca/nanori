@@ -531,11 +531,11 @@ sizes["given-core"] = writeData("given-core", GIVEN_CORE.map(givenLine), WIKIDAT
 sizes["given-more"] = writeData("given-more", GIVEN.filter((e) => !coreSet.has(e)).map(givenLine), WIKIDATA, "Data: CC0 1.0.");
 
 // ---------- full names of famous living people, which generation avoids ----------
-// The written full names of the people of the source who are alive and famous (Wikipedia articles in 10 or more languages), kept only
+// The written full names of the people of the source who are alive and famous (Wikipedia sitelinks at or above FAMOUS_LINKS), kept only
 // when the data can make them (a family name and a given name of the entry put together), and stored as 20-bit hashes, sorted, as the
 // gaps between them in a varint of 64 letters (a letter from the second 32 means more follows): the package holds no list of real
-// people's names, and a name that only shares a hash is drawn again for nothing, about once in 300 draws.
-const FAMOUS_LINKS = 10;
+// people's names, and a name that only shares a hash is drawn again for nothing, at a rate that depends on the table size.
+const FAMOUS_LINKS = 12;
 const VARIANT_OF = new Map();
 for (let i = 0, chars = [...ITAIJI]; i + 1 < chars.length; i += 2) VARIANT_OF.set(chars[i], chars[i + 1]);
 const writtenKey = (name) => [...name.normalize("NFC").replace(/[\s\u3000・･.]/g, "")].map((ch) => VARIANT_OF.get(ch) ?? ch).join("");
@@ -687,7 +687,7 @@ const stats = {
   built: day,
   datasetVersion,
   people: { inWikidataFiles: people.size, split: split.length, penNames, artNamesNotCounted: artGiven, used: usedPeople },
-  famous: { livingNotable, core: famousCore.size, more: famousMore.size },
+  famous: { threshold: FAMOUS_LINKS, livingNotable, core: famousCore.size, more: famousMore.size },
   surnames: { all: surnames.size, kept: SURNAMES.length, core: Math.min(CORE_SURNAMES, SURNAMES.length), coreShareOfPeople: Number(coverage(SURNAMES, CORE_SURNAMES).toFixed(4)), keptPeople: surnamePeople, aligned: SURNAMES.filter((e) => e.parts).length },
   given: { sexSlips: sexSlips.length, withItemSex: GIVEN.filter((e) => sexMark(e)).length, all: given.size, kept: GIVEN.length, core: GIVEN_CORE.length, aligned: GIVEN.filter((e) => e.parts).length, readings: new Set(GIVEN.map((e) => e.kana)).size, male: GIVEN.filter((e) => e.m > e.f).length, female: GIVEN.filter((e) => e.f > e.m).length },
   decades: Object.fromEntries(decadePeople.map((n, i) => [FIRST_DECADE + i * 10, n])),

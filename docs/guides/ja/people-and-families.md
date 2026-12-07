@@ -127,7 +127,7 @@ console.log(house.children.map((p) => `${p.given.kanji} ${p.birthYear}`));
 
 `people` は、`unique: false` にしない限り、同じ名前を同じ読みで二度出しません。1万人でも0.1秒かかりません。一つの表記に読みが二つある名前（清を「きよし」と「きよ」と読む場合など）は、読みごとに一度ずつ出ることがあります。`unique: "written"` にすると、読みが違っても同じ表記は二度出ません。`gender: "any"` のとき、女性はちょうど `round(count × femaleShare)` 人になります。
 
-有名な人（10以上の言語のウィキペディアに記事がある、今も生きている人）と同じ漢字のフルネームは出しません。そうなったときは、読みが違っても引き直します。`avoidFamous: false` にするとこの確認をしません。`exclude` で、出したくない名前を足せます（`exclude: ["山田太郎"]`）。
+有名な人（12以上の言語のウィキペディアに記事がある、今も生きている人）と同じ漢字のフルネームは出しません。そうなったときは、読みが違っても引き直します。`avoidFamous: false` にするとこの確認をしません。`exclude` で、出したくない名前を足せます（`exclude: ["山田太郎"]`）。
 
 ```ts
 import { people } from "@johnmorrisdotca/nanori";

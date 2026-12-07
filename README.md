@@ -306,7 +306,7 @@ A Playwright or Storybook fixture that never changes:
 ```ts
 import { person } from "@johnmorrisdotca/nanori";
 
-export const customer = person({ seed: "checkout-test", gender: "female", today: "2026-12-07", datasetVersion: "24185b99711e2ff8" });
+export const customer = person({ seed: "checkout-test", gender: "female", today: "2026-12-07", datasetVersion: "645f128c2d5564c1" });
 // fill the form with customer.family.kanji, customer.given.kanji, customer.family.katakana, customer.given.katakana
 ```
 
@@ -420,7 +420,7 @@ The package draws nothing; the demo uses the family's stylesheet.
 - **How common** (`rarity`) means how many notable people in Wikidata carry a name, not a census: close for family names, rougher for given names, and thinnest after 2000.
 - **`widen: false`** promises names with counted bearers in the decades the years touch, not on the exact days: the counts are by decade. Without it, Reiwa takes the 2000s' names.
 - **Romaji and boundaries.** Long vowels are joined only inside one kanji's reading. A reading given as one string cannot show where the kanji meet, so `toRomaji("まつうら", "passport")` is `MATSURA` while `toRomaji(["まつ", "うら"], "passport")` (松浦) is `MATSUURA`; names from the data carry their split and are right.
-- **Famous names.** The check covers living people in the source with Wikipedia articles in ten or more languages whose full name the data can make: 3,668 names for the main import and 2,641 more for `/full`, stored as hashes, not names. It compares written names, so another reading does not slip through. Someone less famous (articles in one or two languages) or missing from Wikidata is not covered, which keeps the main import small; `exclude` is there for those.
+- **Famous names.** The check covers living people in the source with Wikipedia articles in 12 or more languages whose full name the data can make: 3,071 names for the main import and 2,142 more for `/full`, stored as hashes, not names. It compares written names, so another reading does not slip through. Someone less famous (articles in one or two languages) or missing from Wikidata is not covered, which keeps the main import small; `exclude` is there for those.
 - **Readings and the law.** Since 26 May 2025 the family register (戸籍 koseki) records a reading, which must be one generally accepted for the name's characters. `checkReading` says "unlikely" for a reading its data does not support; that is a prompt to ask the person, not a legal ruling.
 
 ## Accessibility

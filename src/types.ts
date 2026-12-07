@@ -281,7 +281,7 @@ export interface PersonOptions extends PickOptions {
    */
   widen?: boolean;
   /**
-   * Default true: a full name written the same as a famous living person's (Wikidata: people with Wikipedia articles in ten or more languages) is drawn again,
+   * Default true: a full name written the same as a famous living person's (Wikidata: people with Wikipedia articles in 12 or more languages) is drawn again,
    * whatever its reading. false turns the check off.
    */
   avoidFamous?: boolean;

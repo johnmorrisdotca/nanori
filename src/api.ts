@@ -80,18 +80,18 @@ export function makeApi(nanori: Nanori) {
   return {
     /** Family names in the shape of `nihon-name-generator`'s generateSurnames (no cap of 10). */
     generateSurnames(options: { count?: number; kanjiCount?: string | number; tag?: string; seed?: string | number } = {}): LegacyName[] {
-      return nanori.surnames({ count: options.count ?? 1, length: legacyLength(options.kanjiCount), themes: legacyThemes(options.tag), seed: options.seed }).map(legacy);
+      return nanori.surnames({ count: options.count ?? 1, legacy: true, length: legacyLength(options.kanjiCount), themes: legacyThemes(options.tag), seed: options.seed }).map(legacy);
     },
     /** Given names in the shape of `nihon-name-generator`'s generateGivenNames. */
     generateGivenNames(options: { count?: number; gender?: string; kanjiCount?: string | number; tag?: string; seed?: string | number } = {}): LegacyName[] {
-      return nanori.givens({ count: options.count ?? 1, gender: legacyGender(options.gender), length: legacyLength(options.kanjiCount), themes: legacyThemes(options.tag), seed: options.seed, born: { from: 1868, to: 2026 } }).map(legacy);
+      return nanori.givens({ count: options.count ?? 1, legacy: true, gender: legacyGender(options.gender), length: legacyLength(options.kanjiCount), themes: legacyThemes(options.tag), seed: options.seed, born: { from: 1868, to: 2026 } }).map(legacy);
     },
     /** Full names in the shape of `nihon-name-generator`'s generateFullNames. */
     generateFullNames(options: { count?: number; gender?: string; tag?: string; seed?: string | number } = {}) {
-      return nanori.people({ count: options.count ?? 1, gender: legacyGender(options.gender), themes: legacyThemes(options.tag), seed: options.seed }).map((p) => {
+      return nanori.people({ count: options.count ?? 1, legacy: true, gender: legacyGender(options.gender), themes: legacyThemes(options.tag), seed: options.seed }).map((p) => {
         const s = legacy(p.family);
         const g = legacy(p.given);
-        return { kanji: `${s.kanji} ${g.kanji}`, reading: `${s.reading} ${g.reading}`, romaji: `${s.romaji} ${g.romaji}`, meaning: `${s.meaning} + ${g.meaning}`, surname: s, givenName: g, kanjiCount: s.kanjiCount + g.kanjiCount, tags: [...new Set([...s.tags, ...g.tags])], gender: p.gender };
+        return { kanji: `${s.kanji} ${g.kanji}`, reading: `${s.reading} ${g.reading}`, romaji: `${s.romaji} ${g.romaji}`, meaning: `${s.meaning} + ${g.meaning}`, surname: s, givenName: g, kanjiCount: s.kanjiCount + g.kanjiCount, tags: [...new Set([...s.tags, ...g.tags])], gender: p.given.gender };
       });
     },
     /** Search in the shape of `nihon-name-generator`'s searchNames. */
