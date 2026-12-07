@@ -392,9 +392,11 @@ Every function takes one options object; every option is optional.
 | `toStandardForms`, `sameName` | old kanji forms (髙 → 高) |
 | `edgeCases()` | hard real names for tests |
 | `formatName`, `ruby`, `toRows`, `toCSV`, `toJSON`, `toSQL` | output |
-| `toHiragana`, `toKatakana`, `toHalfWidthKatakana`, `normalizeWidth`, `compareReadings`, `sortByReading` | kana |
+| `toHiragana`, `toKatakana`, `toHalfWidthKatakana`, `normalizeWidth`, `normalizeKana`, `compareReadings`, `sortByReading` | kana |
 | `toRomaji(kana, style)`, `fromRomaji`, `romajiKey` | romaji |
 | `stats()` | counts |
+
+`toRomaji` accepts `"modified-hepburn"` (macrons), `"hepburn-passport"`, `"kunrei"`, `"nihon-shiki"` and `"ascii"`. The earlier names `"hepburn"` and `"passport"` are aliases. See [Names in forms](docs/guides/names-in-forms.md#kana-and-romaji) for the spelling rules. `normalizeKana` gives the full-width hiragana used to match readings, including expanded repeat marks.
 
 Options: `seed`, `gender` (`male`, `female`, `unisex`, `any`), `era` (`meiji`, `taisho`, `showa`, `heisei`, `reiwa`), `decade` (1950), `born` (`{ from, to }`, default 1950 to 2007), `rarity`, `region`, `length` (characters), `themes`, `widen` (default true: when the years asked for are thin in the data, take given names from the nearest decades; false to refuse), `today` (the date ages count to and no birth date passes: `"YYYY-MM-DD"`, or a `Date` read as the day it is in Japan, UTC+9, so it is the same on every machine; set it for output that never changes), `avoidFamous` (default true), `exclude` (written full names never to give). `people` adds `count`, `femaleShare` and `unique` (`true`, `"written"` or `false`). `gender` picks the given names: `"unisex"` gives names borne by both, and each person is still male or female, drawn by how the name's bearers are split; in `family()` it applies to the children.
 

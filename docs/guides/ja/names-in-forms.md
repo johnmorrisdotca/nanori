@@ -77,6 +77,8 @@ console.log(fromRomaji("Jun'ichi"), fromRomaji("Satō"));
 
 `toRomaji` は、長音記号つきの修正ヘボン式（`Satō`、サリーなら `Sarī`）、記号なしのASCII（`Sato`）、パスポート式（`SATO`、`SARI`、ほんまなら `HOMMA`）で書きます。長音を一つにまとめるのは、一つの漢字の読みの中だけです。漢字ごとに分けた読みがあれば、それを渡してください。`toRomaji("まつうら", "passport")` は `MATSURA`、`toRomaji(["まつ", "うら"], "passport")`（松浦）は `MATSUURA` になります。`fromRomaji` は、記号ありとなしのヘボン式と、人がよく入力する形（`si`、`tu`）を読みます。ローマ字でないときは null を返します。`ō` は「おう」になるので、「おお」は `oo` と入力します。
 
+`"modified-hepburn"` は長音記号つきの修正ヘボン式、`"hepburn-passport"` は大文字の旅券式、`"kunrei"` は訓令式、`"nihon-shiki"` は日本式です。訓令式と日本式では長音に曲折アクセントを使います。たとえば「はっちょう」は順に `hatchō`、`HATCHO`、`hattyô`、`hattyô` となり、「ぢ」は訓令式では `zi`、日本式では `di` です。従来の指定名 `"hepburn"` と `"passport"` も使えます。本人の登録表記は旅券で確認してください。[外務省の旅券用綴り方表](https://www.ezairyu.mofa.go.jp/passport/hebon.html)・[文化庁の旧表（1954年）](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/roma/honbun.html)
+
 漢字ごとの読みが分かっているときは、読みを分けて渡します。長音記号は、同じ区切りの中の母音にだけ付きます。小浦（こ、うら）は `Koura` で、`Kōra` にはなりません。
 
 ```ts
@@ -99,7 +101,7 @@ console.log(toKatakana(normalizeWidth("ﾔﾏﾀﾞ　ＴＡＲＯ")));
 console.log(splitName(normalizeWidth("山田　太郎")));
 ```
 
-分割や検索の前に、入力された文字を整えて、元の文字は別に残してください。
+照合用の読みには `normalizeKana` を使えます。全角ひらがなにそろえ、濁点・半濁点を結合し、くり返し記号を展開します。変換、読み順の並べ替え、読みの検索にも同じ処理が使われます。入力された表記は別に残してください。
 
 ## 読み順に並べる
 

@@ -1,5 +1,5 @@
 /** Kana to romaji in Hepburn (with long-vowel marks, plain ASCII, or as a Japanese passport writes it), and romaji back to kana. */
-import { expandRepeats, toHiragana } from "./kana.ts";
+import { normalizeKana } from "./kana.ts";
 
 const BASE: Record<string, string> = {
   あ: "a", い: "i", う: "u", え: "e", お: "o",
@@ -15,13 +15,21 @@ const BASE: Record<string, string> = {
 const Y_SOUNDS: Record<string, string> = { し: "sh", ち: "ch", じ: "j", ぢ: "j" };
 const SMALL_Y: Record<string, string> = { ゃ: "a", ゅ: "u", ょ: "o" };
 const SMALL_V: Record<string, string> = { ぁ: "a", ぃ: "i", ぅ: "u", ぇ: "e", ぉ: "o" };
-const MACRON: Record<string, string> = { a: "ā", i: "ī", u: "ū", e: "ē", o: "ō" };
+const VOWELS = "aiueo";
+const KUNREI: Record<string, string> = { sh: "s", ch: "t", ts: "t", f: "h", j: "z" };
+const PASSPORT: Record<string, string> = {
+  she: "shie", che: "chie", je: "jie", ti: "tei", di: "dei", dyu: "deyu", wi: "ui", we: "ue", wo: "uo",
+  fa: "fua", fi: "fui", fe: "fue", fo: "fuo", va: "ba", vi: "bi", vu: "bu", ve: "be", vo: "bo",
+};
 
 /**
  * How romaji is written. "hepburn" is modified Hepburn (as in Kenkyūsha's dictionary and the Library of Congress table): long vowels with a
  * macron (Satō, Sarī), ん as n before every consonant (Honma, Nanba) and n' before a vowel or y (Jun'ichi). "ascii" is the same without
  * macrons or long vowels (Sato). "passport" is the Hepburn of Japanese passports (the Ministry of Foreign Affairs' table): upper case,
  * no long vowels (SATO, YUKO, SARI), M before B, M and P (HOMMA, NAMBA), no apostrophe.
+ *
+ * "modified-hepburn" and "hepburn-passport" are the explicit names for "hepburn" and "passport". "kunrei" and "nihon-shiki" use
+ * circumflexes for long vowels. Nihon-shiki distinguishes the kana that Kunrei merges (for example ぢ is di, not zi).
  *
  * A long vowel is joined only inside one piece of a reading: give the reading split by kanji when you have it, since まつうら as one
  * string is MATSURA, while ["まつ", "うら"] (松浦) is MATSUURA.
@@ -34,13 +42,17 @@ const MACRON: Record<string, string> = { a: "ā", i: "ī", u: "ū", e: "ē", o: 
  * console.log(toRomaji("さとう", style));
  * ```
  */
-export type RomajiStyle = "hepburn" | "ascii" | "passport";
+export type RomajiStyle = "hepburn" | "ascii" | "passport" | "modified-hepburn" | "hepburn-passport" | "kunrei" | "nihon-shiki";
 
 /** The syllables of the reading, each with the piece (kanji or morpheme) it belongs to. */
-function syllables(pieces: readonly string[]): Array<[string, number]> {
-  const chars: Array<[string, number]> = pieces.flatMap((piece, index) => [...toHiragana(piece)].map((ch) => [ch, index] as [string, number]));
-  // ゝ and ゞ repeat the kana before them (すゞき is suzuki)
-  for (let i = 1; i < chars.length; i++) if (chars[i]![0] === "ゝ" || chars[i]![0] === "ゞ") chars[i]![0] = [...expandRepeats(chars[i - 1]![0] + chars[i]![0])].at(-1)!;
+function syllables(pieces: readonly string[], passport: boolean, kunrei: boolean, nihon: boolean): Array<[string, number]> {
+  // Keep piece boundaries for long vowels; expand iteration marks across adjoining pieces.
+  const chars: Array<[string, number]> = [];
+  for (const [index, piece] of pieces.entries()) {
+    const previous = chars.at(-1)?.[0] ?? "";
+    const kana = /^[ゝゞヽヾ]/u.test(piece) ? normalizeKana(previous + piece).slice(previous.length) : normalizeKana(piece);
+    for (const ch of kana) chars.push([ch, index]);
+  }
   const out: Array<[string, number]> = [];
   let double = false;
   for (let i = 0; i < chars.length; i++) {
@@ -62,7 +74,19 @@ function syllables(pieces: readonly string[]): Array<[string, number]> {
       syl = head + SMALL_V[next]!;
       i++;
     } else if (ch === "ー") syl = "ー";
-    else syl = BASE[ch] ?? ch;
+    else if (passport && next === "ゅ" && ch === "で") {
+      syl = "dyu";
+      i++;
+    } else syl = BASE[ch] ?? ch;
+    if (passport) syl = PASSPORT[syl] ?? syl;
+    if (kunrei) {
+      syl = syl.replace(/^(sh|ch|ts|f|j)([aiueo])$/, (_, head: string, vowel: string) =>
+        KUNREI[head] + (vowel !== "i" && /^(sh|ch|j)$/.test(head) ? "y" : "") + vowel);
+      if (nihon) {
+        if (ch === "ぢ" || ch === "づ") syl = "d" + syl.slice(1);
+        if (ch === "ゐ" || ch === "ゑ" || ch === "を") syl = "w" + syl;
+      }
+    }
     if (double && syl) syl = (syl.startsWith("ch") ? "t" : syl[0]) + syl;
     double = false;
     out.push([syl, ch === "ー" && out.length ? out[out.length - 1]![1] : seg]);
@@ -75,7 +99,7 @@ function syllables(pieces: readonly string[]): Array<[string, number]> {
  * Kana to romaji. `kana` may be the reading split into the kana of each kanji: long vowels are joined only inside one piece, so 井上 (い, のうえ) is Inoue, not Inōe.
  *
  * @param kana The reading in kana, or an array of the reading of each piece.
- * @param style `"hepburn"` (default), `"ascii"` or `"passport"`.
+ * @param style `"modified-hepburn"` (default), `"hepburn-passport"`, `"kunrei"`, `"nihon-shiki"` or `"ascii"`. `"hepburn"` and `"passport"` are aliases.
  * @returns The romaji, in lower case except for passport style, which is upper case.
  * @example
  * ```ts
@@ -86,7 +110,11 @@ function syllables(pieces: readonly string[]): Array<[string, number]> {
  * ```
  */
 export function toRomaji(kana: string | readonly string[], style: RomajiStyle = "hepburn"): string {
-  const parts = syllables(typeof kana === "string" ? [kana] : kana);
+  const passport = style === "passport" || style === "hepburn-passport";
+  const nihon = style === "nihon-shiki";
+  const kunrei = nihon || style === "kunrei";
+  const vowels = kunrei ? "âîûêô" : passport || style === "ascii" ? "" : "āīūēō";
+  const parts = syllables(typeof kana === "string" ? [kana] : kana, passport, kunrei, nihon);
   let out = "";
   for (let i = 0; i < parts.length; i++) {
     const [syl, seg] = parts[i]!;
@@ -94,23 +122,26 @@ export function toRomaji(kana: string | readonly string[], style: RomajiStyle = 
     const prev = out.slice(-1);
     // the long-sound mark always lengthens the vowel before it (サリー is Sarī); a written vowel only within one piece, and never after
     // の (せのお is Senoo: の is a particle, not part of a long vowel), nor い after i (にいがた is Niigata)
+    const vowel = vowels[VOWELS.indexOf(prev)];
     if (syl === "ー") {
-      if (style === "hepburn" && MACRON[prev]) out = out.slice(0, -1) + MACRON[prev];
+      if (vowel) out = out.slice(0, -1) + vowel;
       continue;
     }
-    const sameVowel = syl.length === 1 && syl === prev && syl !== "i" && prevSyl !== "n" && !(syl === "o" && prevSyl === "no");
+    const lastO = passport && (!parts[i + 1] || /^[\s・]/.test(parts[i + 1]![0]));
+    const sameVowel = syl === prev && syl !== "i" && prevSyl !== "n" && VOWELS.includes(syl)
+      && !(syl === "o" && (lastO || prevSyl === "no")) && (!passport || syl === "o" || syl === "u");
     const ou = syl === "u" && prev === "o" && prevSyl !== "n" && parts[i + 1]?.[0] !== "e";
     if ((sameVowel || ou) && seg === prevSeg && prevSyl.length > 0) {
-      if (style === "hepburn") out = out.slice(0, -1) + MACRON[prev];
+      if (vowel) out = out.slice(0, -1) + vowel;
       continue;
     }
     if (prevSyl === "n" && syl.length > 0) {
-      if (/^[aiueoy]/.test(syl) && style !== "passport") out += "'";
-      if (style === "passport" && /^[bmp]/.test(syl)) out = out.slice(0, -1) + "m";
+      if (/^[aiueoy]/.test(syl) && !passport) out += "'";
+      if (passport && /^[bmp]/.test(syl)) out = out.slice(0, -1) + "m";
     }
     out += syl;
   }
-  return style === "passport" ? out.toUpperCase() : out;
+  return passport ? out.toUpperCase() : out;
 }
 
 /**

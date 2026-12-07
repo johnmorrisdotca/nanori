@@ -358,7 +358,7 @@ export const getAvailableTags = () => legacy.getAvailableTags();
 export const getStats = () => legacy.getStats();
 
 export { sameName, toStandardForms } from "./api.ts";
-export { compareReadings, gojuonKey, isHiragana, isKana, isKanjiChar, isKatakana, normalizeWidth, sortByReading, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
+export { compareReadings, gojuonKey, isHiragana, isKana, isKanjiChar, isKatakana, normalizeKana, normalizeWidth, sortByReading, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
 export { capitalize, fromRomaji, romajiKey, toRomaji, type RomajiStyle } from "./romaji.ts";
 export { formatName, ruby, toCSV, toJSON, toRows, toSQL, type FormatOptions, type Honorific, type PersonRow, type Script } from "./format.ts";
 export { createRandom } from "./random.ts";

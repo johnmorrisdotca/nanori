@@ -23,6 +23,32 @@ test("ASCII and passport styles", () => {
   assert.equal(toRomaji("じゅんいち", "passport"), "JUNICHI");
 });
 
+// Ministry of Foreign Affairs passport table and examples: https://www.ezairyu.mofa.go.jp/passport/hebon.html
+test("passport profile follows the official spelling examples", () => {
+  const fixtures = [
+    ["ナンバ", "NAMBA"], ["ホンマ", "HOMMA"], ["サンペイ", "SAMPEI"],
+    ["キッカワ", "KIKKAWA"], ["ホッチ", "HOTCHI"], ["ハッチョウ", "HATCHO"],
+    ["サリー", "SARI"], ["ニイナ", "NIINA"], ["ヒュウガ", "HYUGA"],
+    ["コウタ", "KOTA"], ["オオコウチ", "OKOCHI"], ["タカトオ", "TAKATOO"],
+    ["タカトウ", "TAKATO"], ["ヴィヴィアン", "BIBIAN"], ["シェ", "SHIE"],
+    ["ファ", "FUA"], ["デュ", "DEYU"], ["ウィ", "UI"],
+  ];
+  for (const [kana, romaji] of fixtures) {
+    assert.equal(toRomaji(kana!, "hepburn-passport"), romaji, kana);
+    assert.equal(toRomaji(kana!, "passport"), romaji, kana);
+  }
+});
+
+test("named profiles distinguish the same reading", () => {
+  const kana = "しちつふじぢづを";
+  assert.equal(toRomaji(kana, "modified-hepburn"), "shichitsufujijizuo");
+  assert.equal(toRomaji(kana, "kunrei"), "sitituhuzizizuo");
+  assert.equal(toRomaji(kana, "nihon-shiki"), "sitituhuzididuwo");
+  assert.equal(toRomaji("はっちょう", "kunrei"), "hattyô");
+  assert.equal(toRomaji("ぢゃ", "nihon-shiki"), "dya");
+  assert.equal(toRomaji("サリー", "modified-hepburn"), "sarī");
+});
+
 test("romaji however typed gives one key", () => {
   for (const typed of ["Satō", "Satou", "Satoh", "SATO", "sato"]) assert.equal(romajiKey(typed), "sato");
   assert.equal(romajiKey("Homma"), romajiKey("Honma"));

@@ -77,6 +77,8 @@ console.log(fromRomaji("Jun'ichi"), fromRomaji("Satō"));
 
 `toRomaji` writes modified Hepburn with long-vowel marks (`Satō`, and `Sarī` for サリー), plain ASCII (`Sato`) or as a Japanese passport does (`SATO`, `SARI`, and `HOMMA` for ほんま). Long vowels are joined only inside one kanji's reading, so give the reading split by kanji when you have it: `toRomaji("まつうら", "passport")` is `MATSURA`, `toRomaji(["まつ", "うら"], "passport")` (松浦) is `MATSUURA`. `fromRomaji` reads Hepburn with or without marks and the forms people type (`si`, `tu`), and gives null when the text is not romaji. `ō` becomes おう; type `oo` for おお.
 
+Use `"modified-hepburn"` for macrons, `"hepburn-passport"` for uppercase passport spelling, `"kunrei"` for Kunrei-shiki, and `"nihon-shiki"` for Nihon-shiki. The last two use circumflexes. For example, はっちょう gives `hatchō`, `HATCHO`, or `hattyô`, and ぢ is `zi` in Kunrei-shiki and `di` in Nihon-shiki. The older names `"hepburn"` and `"passport"` still work. Check a person's actual passport for their registered spelling. [Ministry of Foreign Affairs passport table](https://www.ezairyu.mofa.go.jp/passport/hebon.html) · [Agency for Cultural Affairs, historical 1954 tables](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/roma/honbun.html)
+
 When the reading is known for each kanji, pass the pieces: long vowels are only joined inside a piece, so 小浦 (こ, うら) is `Koura`, not `Kōra`.
 
 ```ts
@@ -99,7 +101,7 @@ console.log(toKatakana(normalizeWidth("ﾔﾏﾀﾞ　ＴＡＲＯ")));
 console.log(splitName(normalizeWidth("山田　太郎")));
 ```
 
-Normalise what a person typed before you split it or look it up, and keep the original beside it.
+Use `normalizeKana` for a canonical reading. It uses full-width hiragana, joins separate voicing marks and expands repeat marks. Romanization, sorting and reading lookups use the same normalization. Keep the original input for display.
 
 ## Sort by reading
 

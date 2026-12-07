@@ -38,10 +38,10 @@ Where the package stands, for whoever picks it up next. Updated 2026-12-07 (thir
 
 ## Backlog: the independent review's ten improvements, ranked by value against cost
 
-Copied from the review of 2026-12-07 (`~/Library/CloudStorage/Dropbox/Projects/Handoff/nanori/review/nanori-review-2026-12-07.md`, section 7). Not built; a one-line view on each.
+Copied from the review of 2026-12-07 (`~/Library/CloudStorage/Dropbox/Projects/Handoff/nanori/review/nanori-review-2026-12-07.md`, section 7). Status and scope of each item.
 
 1. **Date validation, exact era bounds, exact batch quotas, with the reproductions as tests** (small). Done in the third session (`test/regressions.test.ts`).
-2. **Named romanization profiles with official passport fixtures; canonical kana normalisation across conversion, sorting and lookup** (medium). Worth it: the conventions are now named in the docs and the known cases fixed; a fixture table from the Ministry of Foreign Affairs' list would make it provable.
+2. **Named romanization profiles with official passport fixtures; canonical kana normalisation across conversion, sorting and lookup** (medium). Done. Four named profiles and official passport fixtures. One canonical kana function is shared by conversion, sorting and reading lookups.
 3. **Split candidates with evidence and an explicit abstention; benchmark against npm's `seimei`** (medium). Good next step for form users; `splitName` already abstains and reports `reading: "mismatch"`, so a `candidates` array is the natural addition.
 4. **Pin date and dataset version in fixture recipes; let faker callers pass their own seeded random** (small). Cheap and useful: the README now names the four things a replay needs; a `random` option is a small API addition.
 5. **Uniqueness by written name, reading or both; caller exclusions; a public-demo preset** (small to medium). Mostly done: `unique: "written"`, `exclude`, and the famous-name guard on by default; a preset is sugar.

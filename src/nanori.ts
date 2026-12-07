@@ -1,6 +1,6 @@
 /** The generator and the lookups over one set of data (the small core, or the full set). */
 import { DECADE_PEOPLE, FIRST_DECADE, JINMEIYO, JOYO, PEOPLE, THEME_KEYS, VARIANTS } from "./data/lists.ts";
-import { isKana, isKanjiChar, normalizeWidth, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
+import { isKana, isKanjiChar, normalizeKana, normalizeWidth, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
 import { createRandom, pickWeighted, type Random } from "./random.ts";
 import { capitalize, fromRomaji, romajiKey, toRomaji } from "./romaji.ts";
 import type { Era, Family, SplitResult, FamilyOptions, FullName, GenderOption, GivenName, KanjiList, KanjiPart, NamePart, PeopleOptions, Person, PersonOptions, PickOptions, Region, Spelling, Stats, Theme } from "./types.ts";
@@ -132,7 +132,7 @@ export function createNanori(load: () => DataSources) {
     const surnames = src.surnames.flatMap((text) =>
       text.split("\n").filter(Boolean).map((line): Entry => {
         const [kanji, reading, count, regions, themes] = line.split("|");
-        return { kind: "family", kanji: kanji!, pieces: reading!.includes(".") ? reading!.split(".") : null, kana: reading!.replace(/\./g, ""), count: num(count), m: 0, f: 0, decades: [], regions: list(regions, 9), themes: themeBits(themes), item: -1 };
+        return { kind: "family", kanji: kanji!, pieces: reading!.includes(".") ? reading!.split(".") : null, kana: normalizeKana(reading!.replace(/\./g, "")), count: num(count), m: 0, f: 0, decades: [], regions: list(regions, 9), themes: themeBits(themes), item: -1 };
       }),
     );
     const given = src.given.flatMap((text) =>
@@ -141,7 +141,7 @@ export function createNanori(load: () => DataSources) {
         const male = num(m);
         const female = num(f);
         const byDecade = list(decades, DECADE_COUNT);
-        return { kind: "given", kanji: kanji!, pieces: reading!.includes(".") ? reading!.split(".") : null, kana: reading!.replace(/\./g, ""), count: byDecade.reduce((a, b) => a + b, 0), m: male, f: female, decades: byDecade, regions: [], themes: themeBits(themes), item: sex === "m" ? 1 : sex === "f" ? 0 : sex === "u" ? 0.5 : -1 };
+        return { kind: "given", kanji: kanji!, pieces: reading!.includes(".") ? reading!.split(".") : null, kana: normalizeKana(reading!.replace(/\./g, "")), count: byDecade.reduce((a, b) => a + b, 0), m: male, f: female, decades: byDecade, regions: [], themes: themeBits(themes), item: sex === "m" ? 1 : sex === "f" ? 0 : sex === "u" ? 0.5 : -1 };
       }),
     );
     const kanji = new Map<string, KanjiRow>();
@@ -600,7 +600,8 @@ export function createNanori(load: () => DataSources) {
   /** Reading in hiragana for kana or romaji input; null when it is neither. */
   function readingOf(text: string): string | null {
     const t = normalizeWidth(text).trim();
-    if (isKana(t.replace(/\s/g, ""))) return toHiragana(t.replace(/\s/g, ""));
+    const kana = normalizeKana(t.replace(/\s/g, ""));
+    if (isKana(kana)) return kana;
     if (/^[a-zA-ZÀ-ſ' -]+$/.test(t)) return fromRomaji(t);
     return null;
   }
@@ -657,7 +658,7 @@ export function createNanori(load: () => DataSources) {
   function splitName(full: string, reading?: string): SplitResult | null {
     const text = normalizeWidth(full).replace(/\s+/g, " ").trim();
     if (!text || !NAME_TEXT.test(text.replace(/ /g, ""))) return null;
-    const kana = reading === undefined ? null : toHiragana(normalizeWidth(reading).replace(/\s/g, ""));
+    const kana = reading === undefined ? null : normalizeKana(reading.replace(/\s/g, ""));
     if (kana !== null && !isKana(kana)) return null;
     const { surnames: s, given: g } = data();
     // how the reading fits one part: real people write it so, every kanji can take its share, or neither
@@ -733,13 +734,14 @@ export function createNanori(load: () => DataSources) {
    * reading can still be registered with proof that it is in use. So "unlikely" is a warning to check with the person, never a legal ruling.
    */
   function checkReading(written: string, furigana: string, kind?: "family" | "given"): { verdict: "known" | "plausible" | "unlikely" | "invalid"; parts: Array<{ char: string; reading: string }> | null } {
-    const kana = toHiragana(normalizeWidth(furigana).replace(/\s/g, ""));
+    const kana = normalizeKana(furigana.replace(/\s/g, ""));
     const text = normalizeWidth(written).replace(/\s/g, "");
     if (!isKana(kana) || !NAME_TEXT.test(text)) return { verdict: "invalid", parts: null };
     const { surnames: s, given: g, kanji } = data();
     const pool = kind === "family" ? s : kind === "given" ? g : [...s, ...g];
     const known = pool.find((e) => e.kanji === text && e.kana === kana);
     if (known) return { verdict: "known", parts: known.pieces ? [...known.kanji].map((char, i) => ({ char, reading: known.pieces![i]! })) : null };
+    if (isKana(text) && normalizeKana(text) === kana) return { verdict: "plausible", parts: null };
     const chars = [...text];
     const readings = (ch: string, prev?: string): string[] => {
       if (ch === "々" && prev) return readings(prev);
