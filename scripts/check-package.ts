@@ -39,6 +39,8 @@ assert.equal(people({ count: 100, seed: "pack" }).length, 100);
 assert.match(person().name.romaji, / /);
 const { dictionaryWaysToWrite } = await import(${JSON.stringify(`${pkg.name}/jmnedict`)});
 assert.ok(dictionaryWaysToWrite("Haruto").length > 10);
+const { formFixtures } = await import(${JSON.stringify(`${pkg.name}/fixtures`)});
+assert.ok(formFixtures().widths.length >= 2);
 console.log(${imports.length} + " entries import by ESM and require");
 `,
   );

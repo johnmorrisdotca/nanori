@@ -8,6 +8,7 @@ All notable changes to this project are written here. The format follows
 
 ### Added
 
+- Opt-in `/fixtures` entry with test cases for rare kanji, width variants, ambiguous readings and gojūon ordering.
 - Ranked name splits with written-name counts and furigana evidence, including explicit abstention for form callers.
 - A dataset fingerprint that can be pinned alongside the fixture date, and caller-supplied random functions for person streams and faker-style calls.
 - Named romanization profiles for passport Hepburn, modified Hepburn, Kunrei-shiki and Nihon-shiki, and canonical kana normalization for conversion, sorting and reading lookups.

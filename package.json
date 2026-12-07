@@ -153,6 +153,11 @@
       "import": "./dist/romaji.js",
       "default": "./dist/romaji.js"
     },
+    "./fixtures": {
+      "types": "./dist/fixtures.d.ts",
+      "import": "./dist/fixtures.js",
+      "default": "./dist/fixtures.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

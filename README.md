@@ -392,6 +392,7 @@ Every function takes one options object; every option is optional.
 | `search(query)` | names by kanji, kana, romaji or meaning |
 | `kanjiInfo(char)`, `kanjiList(char)` | meaning, strokes, list (`joyo`, `jinmeiyo`, `other`), name readings |
 | `splitName(full, reading?)`, `splitNameCandidates(full, reading?)`, `checkReading(written, furigana)`, `checkGivenName(text)` | name handling |
+| `formFixtures()` from `/fixtures` | optional bundles for rare kanji, kana widths, ambiguous readings and sort order |
 | `toStandardForms`, `sameName` | old kanji forms (髙 → 高) |
 | `edgeCases()` | hard real names for tests |
 | `formatName`, `ruby`, `toRows`, `toCSV`, `toJSON`, `toSQL` | output |

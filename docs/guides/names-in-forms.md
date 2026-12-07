@@ -146,3 +146,12 @@ import { edgeCases } from "@johnmorrisdotca/nanori";
 
 for (const { case: why, name } of edgeCases().slice(0, 6)) console.log(name.kanji, name.romaji, "-", why);
 ```
+
+Import `formFixtures` from the opt-in `/fixtures` entry for ready-to-use test data. `rareKanji` pairs each original spelling with its standard form, `widths` supplies inputs and their canonical kana, `ambiguousReadings` lists multiple readings of one spelling, and `sortOrder` supplies an unsorted list and its expected gojūon order. Save the returned `datasetVersion` if you snapshot the fixtures.
+
+```ts
+import { formFixtures } from "@johnmorrisdotca/nanori/fixtures";
+
+const { rareKanji, sortOrder } = formFixtures();
+console.log(rareKanji[0]?.written, sortOrder.expected);
+```

@@ -146,3 +146,12 @@ import { edgeCases } from "@johnmorrisdotca/nanori";
 
 for (const { case: why, name } of edgeCases().slice(0, 6)) console.log(name.kanji, name.romaji, "-", why);
 ```
+
+フォームのテストデータは、`/fixtures` エントリの `formFixtures` から取得できます。`rareKanji` は珍しい漢字を含む元の表記と標準の表記、`widths` は幅や濁点の表記が異なる入力と正規化した読み、`ambiguousReadings` は同じ表記に対する複数の読みを返します。`sortOrder` には並べ替える前の一覧と、期待される五十音順の一覧が入っています。テストデータを保存するときは、返された `datasetVersion` も一緒に保存してください。
+
+```ts
+import { formFixtures } from "@johnmorrisdotca/nanori/fixtures";
+
+const { rareKanji, sortOrder } = formFixtures();
+console.log(rareKanji[0]?.written, sortOrder.expected);
+```

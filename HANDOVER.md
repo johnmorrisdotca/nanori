@@ -47,7 +47,7 @@ Copied from the review of 2026-12-07 (`~/Library/CloudStorage/Dropbox/Projects/H
 5. **Uniqueness by written name, reading or both; caller exclusions; a public-demo preset** (small to medium). Mostly done: `unique: "written"`, `exclude`, and the famous-name guard on by default; a preset is sugar.
 6. **Audit low-support rows with a Japanese reader; keep sourced corrections outside the generated files** (medium). Worth doing before 0.2: start from the sex-slip list (`NANORI_DIAG`), 和郎 わろう (warō), and the art-name rule's leftovers.
 7. **Make the `nihon-name-generator` migration testable against its 1.0.0 contract** (small to medium). Done. `test/legacy.test.ts` checks the documented six functions in both entries. The 1.0.0 tarball did not ship its advertised declarations; the tests use the published README and implementation.
-8. **Opt-in fixture bundles for Japanese forms (rare kanji, widths, ambiguous readings, sort order)** (medium). Nice; `edgeCases()` is the seed of it.
+8. **Opt-in fixture bundles for Japanese forms (rare kanji, widths, ambiguous readings, sort order)** (medium). Done. `/fixtures` exposes four form-test bundles built on `edgeCases()` and the core names, with a dataset fingerprint.
 9. **Distribute JMnedict as a separate package and benchmark its first lookup** (medium). Recommended for 0.2: it keeps the 4 MB dictionary and the CC BY-SA review out of every install; needs a new package name, which is the owner's call.
 10. **Permission for recent birth-name counts; validate era and regional weights against independent samples** (high). The only real fix for Reiwa realism; asking a ranking's owner is the owner's call.
 
