@@ -42,7 +42,7 @@ const rows = people({ count: 500, seed: "fixtures", today: "2026-12-07" }); // t
 toCSV(rows);
 ```
 
-A saved fixture replays exactly from four things: the package version, the entry point (the main import, `/full`), the `seed` and `today`. Without `today`, ages and the newest birth dates follow the calendar (today in Japan).
+For repeatable fixtures, pin the package version, import the same entry point, and save the generator options with a fixed `seed`, `today` and `datasetVersion`. Save the value of `DATASET_VERSION` as a literal so a data change raises an error during replay. See the [fixture recipe](docs/guides/typescript-and-node.md#test-data-for-a-test-runner).
 
 ## Who it is for
 
@@ -306,7 +306,7 @@ A Playwright or Storybook fixture that never changes:
 ```ts
 import { person } from "@johnmorrisdotca/nanori";
 
-export const customer = person({ seed: "checkout-test", gender: "female", today: "2026-12-07" });
+export const customer = person({ seed: "checkout-test", gender: "female", today: "2026-12-07", datasetVersion: "645f128c2d5564c1" });
 // fill the form with customer.family.kanji, customer.given.kanji, customer.family.katakana, customer.given.katakana
 ```
 
@@ -321,6 +321,8 @@ fake.firstName("female");         // "智恵"
 fake.fullName({ sex: "male" });   // "上田 哲也"
 ```
 
+Supply a `random` function in place of `seed` to share a caller-owned random sequence. `fakerPerson` and `personStream` expect each draw to be in `[0, 1)`.
+
 Every way to write a name, and its readings:
 
 ```ts
@@ -334,10 +336,11 @@ readingsOf("中島").map((s) => s.hiragana);   // ["なかじま", "なかしま
 Handling a name typed into a form:
 
 ```ts
-import { splitName, checkReading, checkGivenName, toKatakana, normalizeWidth, sortByReading } from "@johnmorrisdotca/nanori";
+import { splitName, splitNameCandidates, checkReading, checkGivenName, toKatakana, normalizeWidth, sortByReading } from "@johnmorrisdotca/nanori";
 
 splitName("山田太郎");            // { family: "山田", given: "太郎", familyReading: "やまだ", givenReading: "たろう", confidence: 1 }
 splitName("山田太郎", "やまだじろう"); // { family: "山田", given: "太郎", reading: "mismatch", confidence: 0.5 }: no reading is made up
+splitNameCandidates("平松雄").abstention; // "ambiguous", with both plausible boundaries in candidates
 checkReading("翔太", "しょうた"); // { verdict: "known", parts: [{ char: "翔", reading: "しょう" }, { char: "太", reading: "た" }] }
 checkGivenName("髙子");           // { ok: false, problems: [{ char: "髙", reason: "not on the jōyō or jinmeiyō lists" }] }
 toKatakana(normalizeWidth("ﾔﾏﾀﾞ")); // "ヤマダ"
@@ -388,13 +391,16 @@ Every function takes one options object; every option is optional.
 | `waysToWrite(reading)`, `readingsOf(written)` | spellings, most common first |
 | `search(query)` | names by kanji, kana, romaji or meaning |
 | `kanjiInfo(char)`, `kanjiList(char)` | meaning, strokes, list (`joyo`, `jinmeiyo`, `other`), name readings |
-| `splitName(full, reading?)`, `checkReading(written, furigana)`, `checkGivenName(text)` | name handling |
+| `splitName(full, reading?)`, `splitNameCandidates(full, reading?)`, `checkReading(written, furigana)`, `checkGivenName(text)` | name handling |
+| `formFixtures()` from `/fixtures` | optional bundles for rare kanji, kana widths, ambiguous readings and sort order |
 | `toStandardForms`, `sameName` | old kanji forms (髙 → 高) |
 | `edgeCases()` | hard real names for tests |
 | `formatName`, `ruby`, `toRows`, `toCSV`, `toJSON`, `toSQL` | output |
-| `toHiragana`, `toKatakana`, `toHalfWidthKatakana`, `normalizeWidth`, `compareReadings`, `sortByReading` | kana |
+| `toHiragana`, `toKatakana`, `toHalfWidthKatakana`, `normalizeWidth`, `normalizeKana`, `compareReadings`, `sortByReading` | kana |
 | `toRomaji(kana, style)`, `fromRomaji`, `romajiKey` | romaji |
 | `stats()` | counts |
+
+`toRomaji` accepts `"modified-hepburn"` (macrons), `"hepburn-passport"`, `"kunrei"`, `"nihon-shiki"` and `"ascii"`. The earlier names `"hepburn"` and `"passport"` are aliases. See [Names in forms](docs/guides/names-in-forms.md#kana-and-romaji) for the spelling rules. `normalizeKana` gives the full-width hiragana used to match readings, including expanded repeat marks.
 
 Options: `seed`, `gender` (`male`, `female`, `unisex`, `any`), `era` (`meiji`, `taisho`, `showa`, `heisei`, `reiwa`), `decade` (1950), `born` (`{ from, to }`, default 1950 to 2007), `rarity`, `region`, `length` (characters), `themes`, `widen` (default true: when the years asked for are thin in the data, take given names from the nearest decades; false to refuse), `today` (the date ages count to and no birth date passes: `"YYYY-MM-DD"`, or a `Date` read as the day it is in Japan, UTC+9, so it is the same on every machine; set it for output that never changes), `avoidFamous` (default true), `exclude` (written full names never to give). `people` adds `count`, `femaleShare` and `unique` (`true`, `"written"` or `false`). `gender` picks the given names: `"unisex"` gives names borne by both, and each person is still male or female, drawn by how the name's bearers are split; in `family()` it applies to the children.
 
@@ -416,7 +422,7 @@ The package draws nothing; the demo uses the family's stylesheet.
 - **How common** (`rarity`) means how many notable people in Wikidata carry a name, not a census: close for family names, rougher for given names, and thinnest after 2000.
 - **`widen: false`** promises names with counted bearers in the decades the years touch, not on the exact days: the counts are by decade. Without it, Reiwa takes the 2000s' names.
 - **Romaji and boundaries.** Long vowels are joined only inside one kanji's reading. A reading given as one string cannot show where the kanji meet, so `toRomaji("まつうら", "passport")` is `MATSURA` while `toRomaji(["まつ", "うら"], "passport")` (松浦) is `MATSUURA`; names from the data carry their split and are right.
-- **Famous names.** The check covers living people in the source with Wikipedia articles in ten or more languages whose full name the data can make: 3,668 names for the main import and 2,641 more for `/full`, stored as hashes, not names. It compares written names, so another reading does not slip through. Someone less famous (articles in one or two languages) or missing from Wikidata is not covered, which keeps the main import small; `exclude` is there for those.
+- **Famous names.** The check covers living people in the source with Wikipedia articles in 12 or more languages whose full name the data can make: 3,071 names for the main import and 2,142 more for `/full`, stored as hashes, not names. It compares written names, so another reading does not slip through. Someone less famous (articles in one or two languages) or missing from Wikidata is not covered, which keeps the main import small; `exclude` is there for those.
 - **Readings and the law.** Since 26 May 2025 the family register (戸籍 koseki) records a reading, which must be one generally accepted for the name's characters. `checkReading` says "unlikely" for a reading its data does not support; that is a prompt to ask the person, not a legal ruling.
 
 ## Accessibility

@@ -21,6 +21,25 @@ console.log(splitName("山"));
 
 `confidence`（確からしさ）は0から1です。スペースがあれば分け方は決まるので、1になります。全体の読みを第二引数に渡すと、読みが合うように分け方が選ばれ、両方の読みも返ります。短すぎて分けられないときの答えは null です。分けた結果は本人に見せて、直せるようにしてください。名字と下の名前の境目は、プログラムが判断した位置と違うことがあります。
 
+フォームの欄を自動で埋めるか、本人に確認するかを決めるには、`splitNameCandidates` を使います。`candidates` には、根拠の強い順に区切りの候補が入ります。各候補には、名字と下の名前をその表記で使う人の数、スペースで区切られていたか、入力されたふりがなが合うかが含まれます。入力が無効、短すぎる、読みが合わない、根拠が足りない、または複数の候補が僅差の場合は `best` が null になり、`abstention` に理由が入ります。たとえば「平松雄」には区切りの候補が二つあり、「たいらまつお」という読みは「平」と「松雄」の組み合わせを裏づけます。
+
+```ts
+import { splitNameCandidates } from "@johnmorrisdotca/nanori";
+
+const result = splitNameCandidates("平松雄");
+console.log(result.abstention, result.candidates.map(({ family, given, evidence }) => [family, given, evidence]));
+console.log(splitNameCandidates("平松雄", "たいらまつお").best?.family);
+```
+
+スペースがない場合、名字と下の名前がどちらもデータにあるときだけ候補を推奨します。候補は、まず入力された読みの一致度、次に表記の根拠で並べます。上位二つの候補がこの二つの点で同じで、出現頻度のスコアの差が15%以内なら、本人に確認するようにします。`splitName` は従来どおり、候補を絞り切れなくても推定結果を返します。
+
+seimeiとの比較は、次の二つのコマンドで実行できます。Nanoriの `/full` で生成した一般的な名前120組と珍しい名前120組からスペースを除き、メインのエントリで分割して正解、誤り、判定保留の件数を数えます。メインのデータにない名前も含まれます。この比較では、メインのエントリにふりがなを渡す場合と、ふりがなを渡さずに `/full` を使う場合も試します。比較用パッケージは、Gitの管理対象外のフォルダーにインストールします。比較スクリプトはリポジトリにあります。
+
+```sh
+npm install --prefix .cache/seimei --no-save --no-package-lock --ignore-scripts --no-audit --no-fund seimei@1.1.1
+node scripts/benchmark-splits.ts
+```
+
 ## ふりがなを確かめる
 
 `checkReading` は、ふりがなが書かれた名前に合うかを答え、分かるときは漢字ごとの読みも返します。
@@ -77,6 +96,8 @@ console.log(fromRomaji("Jun'ichi"), fromRomaji("Satō"));
 
 `toRomaji` は、長音記号つきの修正ヘボン式（`Satō`、サリーなら `Sarī`）、記号なしのASCII（`Sato`）、パスポート式（`SATO`、`SARI`、ほんまなら `HOMMA`）で書きます。長音を一つにまとめるのは、一つの漢字の読みの中だけです。漢字ごとに分けた読みがあれば、それを渡してください。`toRomaji("まつうら", "passport")` は `MATSURA`、`toRomaji(["まつ", "うら"], "passport")`（松浦）は `MATSUURA` になります。`fromRomaji` は、記号ありとなしのヘボン式と、人がよく入力する形（`si`、`tu`）を読みます。ローマ字でないときは null を返します。`ō` は「おう」になるので、「おお」は `oo` と入力します。
 
+`"modified-hepburn"` は長音記号つきの修正ヘボン式、`"hepburn-passport"` は大文字のパスポート式、`"kunrei"` は訓令式、`"nihon-shiki"` は日本式です。訓令式と日本式では、長音を曲折アクセント付きの母音（`ô`）で表します。たとえば「はっちょう」は順に `hatchō`、`HATCHO`、`hattyô`、`hattyô` となり、「ぢ」は訓令式では `zi`、日本式では `di` です。従来の `"hepburn"` と `"passport"` の指定も使えます。本人の登録表記は、実際の旅券で確認してください。参考：[外務省のヘボン式ローマ字綴方表（旅券）](https://www.ezairyu.mofa.go.jp/passport/hebon.html)・[内閣告示「ローマ字のつづり方」（1954年、文化庁掲載）](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/roma/honbun.html)
+
 漢字ごとの読みが分かっているときは、読みを分けて渡します。長音記号は、同じ区切りの中の母音にだけ付きます。小浦（こ、うら）は `Koura` で、`Kōra` にはなりません。
 
 ```ts
@@ -99,7 +120,7 @@ console.log(toKatakana(normalizeWidth("ﾔﾏﾀﾞ　ＴＡＲＯ")));
 console.log(splitName(normalizeWidth("山田　太郎")));
 ```
 
-分割や検索の前に、入力された文字を整えて、元の文字は別に残してください。
+照合用の読みには `normalizeKana` を使えます。全角ひらがなにそろえ、分かれて入力された濁点・半濁点を前の文字に結合し、くり返し記号を展開します。ローマ字への変換、読み順の並べ替え、読みの検索にも同じ処理が使われます。入力された表記は別に残してください。
 
 ## 読み順に並べる
 
@@ -124,4 +145,13 @@ console.log(["わたなべ", "あべ", "さとう"].sort(compareReadings));
 import { edgeCases } from "@johnmorrisdotca/nanori";
 
 for (const { case: why, name } of edgeCases().slice(0, 6)) console.log(name.kanji, name.romaji, "-", why);
+```
+
+フォームのテストデータは、`/fixtures` エントリの `formFixtures` から取得できます。`rareKanji` は珍しい漢字を含む表記とその標準の表記、`widths` は幅や濁点の書き方が異なる入力と正規化した読み、`ambiguousReadings` は一つの表記に対する複数の読みです。`sortOrder` には並べ替える前の一覧と、期待される五十音順の一覧が入っています。テストデータを保存するときは、返された `datasetVersion` も一緒に保存してください。
+
+```ts
+import { formFixtures } from "@johnmorrisdotca/nanori/fixtures";
+
+const { rareKanji, sortOrder } = formFixtures();
+console.log(rareKanji[0]?.written, sortOrder.expected);
 ```

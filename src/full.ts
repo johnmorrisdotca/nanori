@@ -48,7 +48,7 @@ export const people = (options?: PeopleOptions) => full.people(options);
 /**
  * A seeded stream of people: each call of the function it gives back returns the next person.
  *
- * @param options The options of `person`, used for every person the stream makes.
+ * @param options The options of `person`, plus an optional `random` function returning numbers in [0, 1) in place of a `seed`.
  * @returns A function that returns the next `Person`; it takes options of its own to change them for that one call.
  * @example
  * ```ts
@@ -58,7 +58,7 @@ export const people = (options?: PeopleOptions) => full.people(options);
  * console.log(next().name.kanji, next().name.kanji, next({ gender: "female" }).name.kanji);
  * ```
  */
-export const personStream = (options?: PersonOptions) => full.personStream(options);
+export const personStream = (options?: Parameters<typeof full.personStream>[0]) => full.personStream(options);
 /**
  * Two parents and their children, sharing one family name, with no given name twice and birth years that fit.
  *
@@ -213,6 +213,22 @@ export const kanjiList = (char: string) => full.kanjiList(char);
  */
 export const splitName = (name: string, reading?: string) => full.splitName(name, reading);
 /**
+ * Rank split boundaries from written names and optional furigana, with evidence and an explicit abstention.
+ *
+ * @param name The full name in Japanese, with or without a space marking the boundary.
+ * @param reading The caller's furigana, when known.
+ * @returns Ranked candidates, the recommended boundary or null, and the reason when no boundary is recommended.
+ * @example
+ * ```ts
+ * import { splitNameCandidates } from "@johnmorrisdotca/nanori/full";
+ *
+ * const analysis = splitNameCandidates("山田太郎", "やまだたろう");
+ * console.log(analysis.best?.family, analysis.candidates[0]?.evidence);
+ * ```
+ */
+export const splitNameCandidates = (name: string, reading?: string) => full.splitNameCandidates(name, reading);
+
+/**
  * Does this furigana fit this written name? A warning only: name readings are free in Japan, so "unlikely" is never a rejection.
  *
  * @param written The name in kanji.
@@ -270,7 +286,7 @@ export const checkGivenName = (text: string) => api.checkGivenName(text);
 /**
  * A faker-style person API (`firstName`, `lastName`, `fullName`, `sex`), seeded, with real Japanese names, to use in place of faker's ja locale.
  *
- * @param options The options of `person`, and `script` for the script of the names: `"kanji"` (default), `"hiragana"`, `"katakana"`, `"romaji"` or `"ascii"`.
+ * @param options The options of `person`, `random` (a function returning numbers in [0, 1), in place of `seed`), and `script`: `"kanji"` (default), `"hiragana"`, `"katakana"`, `"romaji"` or `"ascii"`.
  * @returns An object with the functions `firstName`, `lastName`, `fullName`, `sex` and `person`.
  * @example
  * ```ts
@@ -361,9 +377,10 @@ export const getAvailableTags = () => api.getAvailableTags();
 export const getStats = () => api.getStats();
 
 export { sameName, toStandardForms } from "./api.ts";
-export { compareReadings, gojuonKey, isHiragana, isKana, isKanjiChar, isKatakana, normalizeWidth, sortByReading, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
+export { compareReadings, gojuonKey, isHiragana, isKana, isKanjiChar, isKatakana, normalizeKana, normalizeWidth, sortByReading, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
 export { capitalize, fromRomaji, romajiKey, toRomaji, type RomajiStyle } from "./romaji.ts";
 export { formatName, ruby, toCSV, toJSON, toRows, toSQL, type FormatOptions, type Honorific, type PersonRow, type Script } from "./format.ts";
 export { createRandom } from "./random.ts";
+export { DATASET_VERSION } from "./data/version.ts";
 export { ERAS, REGIONS } from "./nanori.ts";
 export type * from "./types.ts";

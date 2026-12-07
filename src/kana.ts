@@ -103,31 +103,14 @@ export function toHalfWidthKatakana(text: string): string {
  * ```
  */
 export function normalizeWidth(text: string): string {
-  let out = "";
-  const chars = [...text];
-  for (let i = 0; i < chars.length; i++) {
-    const ch = chars[i]!;
-    const code = ch.codePointAt(0)!;
-    const half = HALF.indexOf(ch);
-    if (half >= 0) {
-      const base = FULL[half]!;
-      const next = chars[i + 1];
-      if (next === "ﾞ" && VOICED_BASE.includes(base)) {
-        out += VOICED[VOICED_BASE.indexOf(base)];
-        i++;
-      } else if (next === "ﾟ" && SEMI_BASE.includes(base)) {
-        out += SEMI[SEMI_BASE.indexOf(base)];
-        i++;
-      } else out += base;
-    } else if (code >= 0xff01 && code <= 0xff5e) out += String.fromCodePoint(code - 0xfee0);
-    else if (ch === "　") out += " ";
-    else if (ch === "ﾞ") out += "゛";
-    else if (ch === "ﾟ") out += "゜";
-    else out += ch;
-  }
-  return out.replace(/ {2,}/g, " ").replace(/([\u3041-\u3096\u309d\u30a1-\u30fa\u30fd])([\u3099-\u309c])/gu, (pair, kana: string, mark: string) => {
-    const joined = (kana + (mark === "\u309b" ? "\u3099" : mark === "\u309c" ? "\u309a" : mark)).normalize("NFC");
-    return [...joined].length === 1 ? joined : pair;
+  return text.replace(/[\uff01-\uff5e\uff61-\uff9f\u3000]/gu, (ch) => {
+    const code = ch.charCodeAt(0);
+    if (code <= 0x3000) return " ";
+    if (code <= 0xff5e) return String.fromCharCode(code - 0xfee0);
+    return (FULL + "゛゜")[code - 0xff61]!;
+  }).replace(/ {2,}/g, " ").replace(/([ぁ-ゖゝァ-ヺヽ])([\u3099-\u309c])/gu, (pair, kana: string, mark: string) => {
+    const joined = (kana + "\u3099\u309a"[(mark.charCodeAt(0) - 0x3099) % 2]).normalize("NFC");
+    return joined.length === 1 ? joined : pair;
   });
 }
 
@@ -144,11 +127,26 @@ export function normalizeWidth(text: string): string {
  * ```
  */
 export const expandRepeats = (hiragana: string): string =>
-  hiragana.replace(/(.)([ゝゞ])/gu, (_, prev: string, mark: string) => {
-    const plain = prev.normalize("NFD")[0]!;
+  hiragana.replace(/([ぁ-ゖ])([ゝゞ]+)/gu, (_, first: string, marks: string) => {
+    const plain = first.normalize("NFD")[0]!;
     const voiced = (plain + "\u3099").normalize("NFC");
-    return prev + (mark === "ゞ" && voiced.length === 1 ? voiced : plain);
+    return first + marks.replace(/./g, (mark) => mark === "ゞ" && voiced.length === 1 ? voiced : plain);
   });
+
+/**
+ * Canonical kana for matching readings: full-width hiragana, with separate voicing marks joined and repeat marks expanded.
+ * Spaces and long-vowel marks are kept. Kanji are kept as typed.
+ *
+ * @param text A reading in hiragana, katakana or half-width katakana.
+ * @returns The reading in a consistent form for conversion, sorting and lookup.
+ * @example
+ * ```ts
+ * import { normalizeKana } from "@johnmorrisdotca/nanori/kana";
+ *
+ * console.log(normalizeKana("ｽヾｷ"));
+ * ```
+ */
+export const normalizeKana = (text: string): string => expandRepeats(toHiragana(text));
 
 /**
  * True when every character is hiragana (ー and ゝゞ count).
@@ -222,7 +220,7 @@ for (const [vowel, row] of Object.entries({ あ: "あかさたなはまやらわ
  * ```
  */
 export function gojuonKey(reading: string): string {
-  const hira = [...expandRepeats(toHiragana(reading))];
+  const hira = [...normalizeKana(reading)];
   let base = "";
   let marks = "";
   for (let i = 0; i < hira.length; i++) {

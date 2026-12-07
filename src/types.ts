@@ -271,6 +271,8 @@ export interface PersonOptions extends PickOptions {
    * (UTC+9) so it gives the same day on every machine. Default: today in Japan. Set it, with the seed, for output that never changes.
    */
   today?: Date | string;
+  /** Optional dataset fingerprint saved with a fixture. A mismatch with DATASET_VERSION throws a RangeError. */
+  datasetVersion?: string;
   /**
    * What to do when the years asked for have too few named people in the data (births after about 2005 are thin in Wikidata).
    * Default true: take the given names from the nearest decades that have them, widening ten years at a time (the birth dates stay in
@@ -279,7 +281,7 @@ export interface PersonOptions extends PickOptions {
    */
   widen?: boolean;
   /**
-   * Default true: a full name written the same as a famous living person's (Wikidata: people with Wikipedia articles in ten or more languages) is drawn again,
+   * Default true: a full name written the same as a famous living person's (Wikidata: people with Wikipedia articles in 12 or more languages) is drawn again,
    * whatever its reading. false turns the check off.
    */
   avoidFamous?: boolean;
@@ -415,4 +417,47 @@ export interface SplitResult {
   reading?: "known" | "plausible" | "mismatch";
   /** 0 to 1: 1 only for a split given with a space or a single clear split whose reading, if given, is known. */
   confidence: number;
+}
+
+
+/**
+ * One candidate boundary, with counts for each written part and the result of checking supplied kana.
+ *
+ * @example
+ * ```ts
+ * import { splitNameCandidates, type SplitCandidate } from "@johnmorrisdotca/nanori";
+ *
+ * const top: SplitCandidate | undefined = splitNameCandidates("山田太郎").candidates[0];
+ * console.log(top?.evidence.familyCount, top?.evidence.givenCount);
+ * ```
+ */
+export interface SplitCandidate extends SplitResult {
+  evidence: {
+    /** True when a space in the input explicitly marked the boundary. */
+    separator: boolean;
+    /** Number of source bearers of the written family name, across readings. */
+    familyCount: number;
+    /** Number of source bearers of the written given name, across readings. */
+    givenCount: number;
+  };
+}
+
+/**
+ * Ranked boundary candidates and a recommendation, or an explicit reason to ask for confirmation.
+ *
+ * @example
+ * ```ts
+ * import { splitNameCandidates, type SplitAnalysis } from "@johnmorrisdotca/nanori";
+ *
+ * const result: SplitAnalysis = splitNameCandidates("山");
+ * console.log(result.best, result.abstention);
+ * ```
+ */
+export interface SplitAnalysis {
+  /** The recommended boundary, or null when the evidence does not support a recommendation. */
+  best: SplitCandidate | null;
+  /** Boundaries with evidence in order, strongest first. */
+  candidates: SplitCandidate[];
+  /** Why no boundary was recommended. Null when there is a recommendation. */
+  abstention: "invalid-input" | "too-short" | "reading-mismatch" | "insufficient-evidence" | "ambiguous" | null;
 }

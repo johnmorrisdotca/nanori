@@ -1,5 +1,6 @@
 {
   "built": "2026-12-06",
+  "datasetVersion": "645f128c2d5564c1",
   "people": {
     "inWikidataFiles": 164152,
     "split": 156869,
@@ -8,9 +9,10 @@
     "used": 152024
   },
   "famous": {
-    "livingNotable": 8402,
-    "core": 3668,
-    "more": 2641
+    "threshold": 12,
+    "livingNotable": 6897,
+    "core": 3071,
+    "more": 2142
   },
   "surnames": {
     "all": 18981,
@@ -107,8 +109,8 @@
     "surnames-more": 145127,
     "given-core": 110973,
     "given-more": 342529,
-    "famous-core": 7404,
-    "famous-more": 5576,
+    "famous-core": 6356,
+    "famous-more": 4687,
     "kanji-core": 43582,
     "kanji-all": 169899,
     "jmnedict": 1805584

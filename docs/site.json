@@ -28,6 +28,10 @@
     "./romaji": {
       "en": "Kana to romaji and back, alone",
       "ja": "かなとローマ字の変換だけ"
+    },
+    "./fixtures": {
+      "en": "Opt-in test cases for Japanese name forms",
+      "ja": "日本語の名前フォーム向けのテストデータ"
     }
   }
 }

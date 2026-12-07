@@ -28,6 +28,8 @@ const next = personStream({ seed: "queue", today: "2026-12-07" });
 console.log(next().name.romaji, next().name.romaji, next({ gender: "female" }).name.romaji);
 ```
 
+Give `personStream` or `fakerPerson` a `random` function to consume the same seeded sequence as your application. Each call to the function must return a number in `[0, 1)`. Use `random` in place of `seed`. To replay, reset that random source as well as pinning the date and dataset.
+
 ## Gender
 
 `gender` is `"female"`, `"male"`, `"unisex"` or `"any"`. A name counts as male or female when at least four in five of the people who carry it are, and `"unisex"` picks the names both sexes carry. With `"any"`, `people` makes half women and half men; `femaleShare` changes the share and keeps it exact.
@@ -125,7 +127,7 @@ console.log(house.children.map((p) => `${p.given.kanji} ${p.birthYear}`));
 
 `people` never gives the same name with the same reading twice unless `unique: false`, and 10,000 people take under 0.1 second. A name that is written one way and read two ways (清 as きよし and as きよ, say) may come up once for each reading; `unique: "written"` stops that too. With `gender: "any"` exactly `round(count × femaleShare)` of them are women.
 
-No full name is written the same as a famous living person's (one with Wikipedia articles in ten or more languages): such a draw is made again, whatever its reading. `avoidFamous: false` turns that off, and `exclude` adds your own names (`exclude: ["山田太郎"]`).
+No full name is written the same as a famous living person's (one with Wikipedia articles in 12 or more languages): such a draw is made again, whatever its reading. `avoidFamous: false` turns that off, and `exclude` adds your own names (`exclude: ["山田太郎"]`).
 
 ```ts
 import { people } from "@johnmorrisdotca/nanori";

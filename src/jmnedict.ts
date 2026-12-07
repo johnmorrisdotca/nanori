@@ -6,7 +6,7 @@
  * Group's licence (https://www.edrdg.org/edrdg/licence.html). A page that shows it must say so; `JMNEDICT_CREDIT` is the line to show.
  */
 import table from "./data/jmnedict.ts";
-import { isKana, toHiragana } from "./kana.ts";
+import { isKana, normalizeKana, normalizeWidth } from "./kana.ts";
 import { fromRomaji, romajiKey, toRomaji } from "./romaji.ts";
 
 /**
@@ -54,12 +54,20 @@ export interface DictionaryName {
 
 const KINDS: DictionaryKind[] = ["family", "male", "female", "given"];
 let rows: Map<string, string[][]> | null = null;
+const equivalents = new Map<string, string[]>();
 const byReading = () => {
   if (rows) return rows;
   rows = new Map();
   for (const line of table.split("\n")) {
     const [reading, ...kinds] = line.split("|");
-    if (reading) rows.set(reading, kinds.map((k) => (k ? k.split(",") : [])));
+    if (!reading) continue;
+    rows.set(reading, kinds.map((k) => (k ? k.split(",") : [])));
+    if (/[ゝゞヽヾ]/u.test(reading)) {
+      const key = normalizeKana(reading);
+      const forms = equivalents.get(key) ?? [];
+      forms.push(reading);
+      equivalents.set(key, forms);
+    }
   }
   return rows;
 };
@@ -82,9 +90,15 @@ const make = (reading: string, kanji: string, kind: number): DictionaryName => (
  * ```
  */
 export function dictionaryWaysToWrite(reading: string, options: { kind?: DictionaryKind } = {}): DictionaryName[] {
-  const text = reading.trim();
-  const kana = isKana(text) ? toHiragana(text) : fromRomaji(text);
-  const readings = kana && byReading().has(kana) ? [kana] : [...byReading().keys()].filter((r) => romajiKey(toRomaji(r, "ascii")) === romajiKey(text));
+  const text = normalizeWidth(reading).trim();
+  const plain = normalizeKana(text.replace(/\s/g, ""));
+  const kana = isKana(plain) ? plain : fromRomaji(text);
+  const rows = byReading();
+  const readings = kana ? [...(rows.has(kana) ? [kana] : []), ...(equivalents.get(kana) ?? [])] : [];
+  if (!isKana(plain) && readings.length === 0) {
+    const key = romajiKey(text);
+    if (key) for (const r of rows.keys()) if (romajiKey(toRomaji(r, "ascii")) === key) readings.push(r);
+  }
   const out: DictionaryName[] = [];
   for (const r of readings)
     byReading().get(r)!.forEach((list, kind) => {
@@ -135,7 +149,9 @@ export function dictionaryReadings(written: string, options: { kind?: Dictionary
  */
 export function isDictionaryName(written: string, reading?: string): boolean {
   const found = dictionaryReadings(written);
-  return reading === undefined ? found.length > 0 : found.some((n) => n.hiragana === toHiragana(reading.replace(/\s/g, "")));
+  if (reading === undefined) return found.length > 0;
+  const kana = normalizeKana(reading.replace(/\s/g, ""));
+  return found.some((n) => normalizeKana(n.hiragana) === kana);
 }
 
 /**
