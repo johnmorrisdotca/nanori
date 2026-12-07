@@ -33,7 +33,7 @@ console.log(splitNameCandidates("平松雄", "たいらまつお").best?.family)
 
 スペースがない場合、名字と下の名前がどちらもデータにあるときだけ候補を推奨します。候補は、まず入力された読みの一致度、次に表記の根拠で並べます。上位二つの候補がこの二つの点で同じで、出現頻度のスコアの差が15%以内なら、本人に確認するようにします。`splitName` は従来どおり、候補を絞り切れなくても推定結果を返します。
 
-seimeiとの比較は、次の二つのコマンドで実行できます。Nanoriの `/full` で生成した一般的な名前120組と珍しい名前120組からスペースを除き、メインのエントリで分割して正解、誤り、判定保留の件数を数えます。メインのデータにない名前も含まれます。Nanoriはメインのエントリにかなを渡す場合と、かなを渡さずに `/full` を使う場合も比較します。比較用パッケージは管理対象外のフォルダーにインストールします。比較スクリプトはリポジトリにあります。
+seimeiとの比較は、次の二つのコマンドで実行できます。Nanoriの `/full` で生成した一般的な名前120組と珍しい名前120組からスペースを除き、メインのエントリで分割して正解、誤り、判定保留の件数を数えます。メインのデータにない名前も含まれます。この比較では、メインのエントリにふりがなを渡す場合と、ふりがなを渡さずに `/full` を使う場合も試します。比較用パッケージは、Gitの管理対象外のフォルダーにインストールします。比較スクリプトはリポジトリにあります。
 
 ```sh
 npm install --prefix .cache/seimei --no-save --no-package-lock --ignore-scripts --no-audit --no-fund seimei@1.1.1
@@ -96,7 +96,7 @@ console.log(fromRomaji("Jun'ichi"), fromRomaji("Satō"));
 
 `toRomaji` は、長音記号つきの修正ヘボン式（`Satō`、サリーなら `Sarī`）、記号なしのASCII（`Sato`）、パスポート式（`SATO`、`SARI`、ほんまなら `HOMMA`）で書きます。長音を一つにまとめるのは、一つの漢字の読みの中だけです。漢字ごとに分けた読みがあれば、それを渡してください。`toRomaji("まつうら", "passport")` は `MATSURA`、`toRomaji(["まつ", "うら"], "passport")`（松浦）は `MATSUURA` になります。`fromRomaji` は、記号ありとなしのヘボン式と、人がよく入力する形（`si`、`tu`）を読みます。ローマ字でないときは null を返します。`ō` は「おう」になるので、「おお」は `oo` と入力します。
 
-`"modified-hepburn"` は長音記号つきの修正ヘボン式、`"hepburn-passport"` は大文字の旅券式、`"kunrei"` は訓令式、`"nihon-shiki"` は日本式です。訓令式と日本式では長音に曲折アクセントを使います。たとえば「はっちょう」は順に `hatchō`、`HATCHO`、`hattyô`、`hattyô` となり、「ぢ」は訓令式では `zi`、日本式では `di` です。従来の指定名 `"hepburn"` と `"passport"` も使えます。本人の登録表記は旅券で確認してください。[外務省の旅券用綴り方表](https://www.ezairyu.mofa.go.jp/passport/hebon.html)・[文化庁の旧表（1954年）](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/roma/honbun.html)
+`"modified-hepburn"` は長音記号つきの修正ヘボン式、`"hepburn-passport"` は大文字のパスポート式、`"kunrei"` は訓令式、`"nihon-shiki"` は日本式です。訓令式と日本式では、長音を曲折アクセント付きの母音（`ô`）で表します。たとえば「はっちょう」は順に `hatchō`、`HATCHO`、`hattyô`、`hattyô` となり、「ぢ」は訓令式では `zi`、日本式では `di` です。従来の `"hepburn"` と `"passport"` の指定も使えます。本人の登録表記は、実際の旅券で確認してください。参考：[外務省のヘボン式ローマ字綴方表（旅券）](https://www.ezairyu.mofa.go.jp/passport/hebon.html)・[内閣告示「ローマ字のつづり方」（1954年、文化庁掲載）](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/roma/honbun.html)
 
 漢字ごとの読みが分かっているときは、読みを分けて渡します。長音記号は、同じ区切りの中の母音にだけ付きます。小浦（こ、うら）は `Koura` で、`Kōra` にはなりません。
 
@@ -120,7 +120,7 @@ console.log(toKatakana(normalizeWidth("ﾔﾏﾀﾞ　ＴＡＲＯ")));
 console.log(splitName(normalizeWidth("山田　太郎")));
 ```
 
-照合用の読みには `normalizeKana` を使えます。全角ひらがなにそろえ、濁点・半濁点を結合し、くり返し記号を展開します。変換、読み順の並べ替え、読みの検索にも同じ処理が使われます。入力された表記は別に残してください。
+照合用の読みには `normalizeKana` を使えます。全角ひらがなにそろえ、分かれて入力された濁点・半濁点を前の文字に結合し、くり返し記号を展開します。ローマ字への変換、読み順の並べ替え、読みの検索にも同じ処理が使われます。入力された表記は別に残してください。
 
 ## 読み順に並べる
 
@@ -147,7 +147,7 @@ import { edgeCases } from "@johnmorrisdotca/nanori";
 for (const { case: why, name } of edgeCases().slice(0, 6)) console.log(name.kanji, name.romaji, "-", why);
 ```
 
-フォームのテストデータは、`/fixtures` エントリの `formFixtures` から取得できます。`rareKanji` は珍しい漢字を含む元の表記と標準の表記、`widths` は幅や濁点の表記が異なる入力と正規化した読み、`ambiguousReadings` は同じ表記に対する複数の読みを返します。`sortOrder` には並べ替える前の一覧と、期待される五十音順の一覧が入っています。テストデータを保存するときは、返された `datasetVersion` も一緒に保存してください。
+フォームのテストデータは、`/fixtures` エントリの `formFixtures` から取得できます。`rareKanji` は珍しい漢字を含む表記とその標準の表記、`widths` は幅や濁点の書き方が異なる入力と正規化した読み、`ambiguousReadings` は一つの表記に対する複数の読みです。`sortOrder` には並べ替える前の一覧と、期待される五十音順の一覧が入っています。テストデータを保存するときは、返された `datasetVersion` も一緒に保存してください。
 
 ```ts
 import { formFixtures } from "@johnmorrisdotca/nanori/fixtures";
