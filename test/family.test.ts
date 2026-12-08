@@ -30,7 +30,7 @@ test("this package is in the family, with its Japanese name and a line on it", (
   const own = template.FAMILY.find((one) => one.id === id);
   assert.equal(own?.id, id);
   assert.match(template.FAMILY_PITCH[id] ?? "", /^[^A-Z.].*[^.]$/);
-  assert.ok(template.FAMILY_NOT_ON_NPM.includes(id), "not on npm until John says yes");
+  assert.ok(!template.FAMILY_NOT_ON_NPM.includes(id), "on npm since John's yes on 2026-12-09");
 });
 
 test("the README's family block is the one the writer makes", () => {
