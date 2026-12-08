@@ -52,7 +52,7 @@ export function renderDemo(lang: Lang): string {
   ));
   const other = lang === "ja" ? `${root}index.html` : `${root}ja/index.html`;
   const scripts =
-    `<script>${family.FAMILY_SCRIPT}</script>` +
+    `<script>${family.FAMILY_SCRIPT}</script>\n<script type="module" src="${root}kazoku-parts.js"></script>` +
     `<script>try{localStorage.setItem(${JSON.stringify(`${id}.page.lang`)},${JSON.stringify(lang)});}catch(e){}var familyLang=familyLanguage({id:${JSON.stringify(id)},words:${JSON.stringify({ en: WORDS.en, ja: WORDS.ja })}});` +
     `document.addEventListener("kazoku-languagechange",function(e){var l=e.detail.lang;if(l!==${JSON.stringify(lang)}&&(l==="en"||l==="ja")){location.href=${JSON.stringify(other)}+location.search+location.hash;}});</script>` +
     `<script type="module" src="${root}demo.js"></script>`;

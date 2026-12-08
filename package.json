@@ -182,7 +182,7 @@
     "quality": "node scripts/quality.ts && node scripts/coverage.mjs",
     "sources": "node scripts/fetch-sources.mjs",
     "refresh": "node scripts/refresh-sources.mjs",
-    "site": "pnpm build && node scripts/site.ts && kazoku-family-css site",
+    "site": "pnpm build && node scripts/site.ts && kazoku-family-css site && kazoku-parts site",
     "docs:site": "pnpm build && kazoku-docs-site build",
     "docs:check": "pnpm build && kazoku-docs-site check",
     "size": "kazoku-docs-site size",
