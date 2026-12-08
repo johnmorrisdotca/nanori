@@ -2,7 +2,7 @@
 
 **Nanori** is a Japanese name generator for test data, seed data and fiction: it makes realistic Japanese people from real family and given names, picked as often as real people carry them, with kanji, hiragana, katakana furigana, Hepburn romaji, gender, era and birth date, and it gives apps the helpers they need for real Japanese names (split a full name, convert kana and romaji, sort by reading, check furigana and name kanji). The name has two meanings: 名乗り (nanori) is "giving one's name", and nanori are also the kanji readings used only in names.
 
-Try it in the browser: [johnmorrisdotca.github.io/nanori](https://johnmorrisdotca.github.io/nanori/). Not on npm yet: the name and the first publish wait for the owner's yes.
+Try it in the browser: [johnmorrisdotca.github.io/nanori](https://johnmorrisdotca.github.io/nanori/).
 
 <table align="center">
 <tr>
@@ -498,7 +498,7 @@ Nanori is one of forty-two packages, each made for the same site, each at
 - [Hikidashi](https://github.com/johnmorrisdotca/hikidashi) (引き出し): a drawer of small Japanese text tools: era dates, kanji numerals, readings and sentence difficulty. [Demo](https://johnmorrisdotca.github.io/hikidashi/).
 - [Jisho](https://github.com/johnmorrisdotca/jisho) (辞書): words of Japanese looked up by reading or written form, and the grades, JLPT levels, readings and look-alike pairs of 2,999 kanji. [Demo](https://johnmorrisdotca.github.io/jisho/).
 - [Kotoba](https://github.com/johnmorrisdotca/kotoba) (言葉): word lists and word-game rules in English, French, German and Japanese. [Demo](https://johnmorrisdotca.github.io/kotoba/).
-- [Nanori](https://github.com/johnmorrisdotca/nanori) (名乗り): realistic Japanese people for test data, weighted by how common each real name is, with readings, romaji, eras and name-handling helpers. [Demo](https://johnmorrisdotca.github.io/nanori/). Not on npm yet.
+- [Nanori](https://github.com/johnmorrisdotca/nanori) (名乗り): realistic Japanese people for test data, weighted by how common each real name is, with readings, romaji, eras and name-handling helpers. [Demo](https://johnmorrisdotca.github.io/nanori/).
 
 **Space Program X**
 
