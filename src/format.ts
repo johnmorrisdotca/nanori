@@ -1,4 +1,5 @@
 /** Writing a person's name out: order, script, honorifics, furigana as ruby HTML, and rows for CSV, JSON and SQL. */
+import { ruby as renderRuby } from "@johnmorrisdotca/kazoku-ui/ruby";
 import type { NamePart, Person } from "./types.ts";
 
 /**
@@ -114,26 +115,10 @@ const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "
  */
 export function ruby(name: NamePart | Pick<Person, "family" | "given">, options: { kana?: "hiragana" | "katakana"; separator?: string } = {}): string {
   if ("family" in name) return `${ruby(name.family, options)}${escapeHtml(options.separator ?? " ")}${ruby(name.given, options)}`;
-  const kata = options.kana === "katakana";
-  const conv = (s: string) => (kata ? s.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)) : s);
-  if (name.parts.every((p) => p.reading !== null)) {
-    let out = "";
-    let open = false;
-    for (const p of name.parts) {
-      const isKana = /^[ぁ-ゖァ-ヺー]$/.test(p.char);
-      if (isKana) {
-        if (open) out += "</ruby>";
-        open = false;
-        out += escapeHtml(p.char);
-      } else {
-        if (!open) out += "<ruby>";
-        open = true;
-        out += `${escapeHtml(p.char)}<rt>${escapeHtml(conv(p.reading!))}</rt>`;
-      }
-    }
-    return open ? `${out}</ruby>` : out;
-  }
-  return `<ruby>${escapeHtml(name.kanji)}<rt>${escapeHtml(conv(name.hiragana))}</rt></ruby>`;
+  if (options.kana !== "katakana") return renderRuby(name.kanji, name.hiragana, name.parts);
+  const katakana = (reading: string) => reading.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60));
+  const parts = name.parts.map(({ char, reading }) => ({ char, reading: reading === null ? null : katakana(reading) }));
+  return renderRuby(name.kanji, katakana(name.hiragana), parts);
 }
 
 /**

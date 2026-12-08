@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { checkGivenName, checkReading, edgeCases, formatName, person, readingsOf, ruby, sameName, splitName, toCSV, toSQL, toStandardForms, waysToWrite, generateFullNames, generateSurnames, getStats, fakerPerson } from "../src/index.ts";
+import { search } from "../src/full.ts";
 
 test("split a full name with no space", () => {
   assert.deepEqual(splitName("山田太郎"), { family: "山田", given: "太郎", familyReading: "やまだ", givenReading: "たろう", confidence: splitName("山田太郎")!.confidence });
@@ -52,6 +53,20 @@ test("formatting: order, scripts, honorifics, ruby, CSV and SQL", () => {
   assert.match(toSQL([p], { table: "users" }), /^INSERT INTO users \(/);
   assert.throws(() => toSQL([p], { table: "x; drop" }), /plain SQL name/);
   assert.equal(toSQL([{ ...p, family: { ...p.family, kanji: "O'Neil" } }]).includes("'O''Neil'"), true);
+});
+
+test("ruby preserves per-kanji, whole-name and kana-only output", () => {
+  const satou = search("佐藤").find((name) => name.kanji === "佐藤" && name.hiragana === "さとう")!;
+  const asuka = search("明日香").find((name) => name.kanji === "明日香" && name.hiragana === "あすか");
+  const inoue = search("井ノ上").find((name) => name.kanji === "井ノ上" && name.hiragana === "いのうえ")!;
+  const yukari = search("ゆかり").find((name) => name.kanji === "ゆかり")!;
+  assert.ok(asuka && "gender" in asuka);
+  assert.equal(ruby(satou), "<ruby>佐<rt>さ</rt>藤<rt>とう</rt></ruby>");
+  assert.equal(ruby(asuka), "<ruby>明日香<rt>あすか</rt></ruby>");
+  assert.equal(ruby(inoue), "<ruby>井<rt>い</rt></ruby>ノ<ruby>上<rt>うえ</rt></ruby>");
+  assert.equal(ruby(yukari), "ゆかり");
+  assert.equal(ruby({ family: satou, given: asuka }, { kana: "katakana", separator: " & " }),
+    "<ruby>佐<rt>サ</rt>藤<rt>トウ</rt></ruby> &amp; <ruby>明日香<rt>アスカ</rt></ruby>");
 });
 
 test("the old package's API still works, without its cap of ten", () => {

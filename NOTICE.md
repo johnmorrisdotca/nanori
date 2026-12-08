@@ -2,6 +2,8 @@
 
 The code of this package is under the MIT licence (see [LICENSE](LICENSE)). The data in `src/data/` (and `dist/data/`) comes from the sources below, under their licences, which travel with it. Each data file opens with its source and licence. The texts of the licences are in [LICENSES/](LICENSES).
 
+The published formatter includes the shared furigana renderer from kazoku-ui under the same [MIT licence](LICENSE).
+
 | Entry point | File | Made from | Terms |
 | --- | --- | --- | --- |
 | `.`, `/full` | `surnames-core`, `surnames-more`, `given-core`, `given-more` | Wikidata: the names of Japanese people with a birth date and a name in kana | CC0 1.0 (no rights reserved) |
