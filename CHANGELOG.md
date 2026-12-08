@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-09
+
 ### Added
 
 - Opt-in `/fixtures` entry with test cases for rare kanji, width variants, ambiguous readings and gojūon ordering.
@@ -21,6 +23,7 @@ All notable changes to this project are written here. The format follows
 
 ### Changed
 
+- The demo uses shared furigana for the title, generated names, lookup and form results, and embed previews. デモのタイトル、生成した名前、検索・フォームの結果、埋め込みプレビューに共通のふりがな表示を使います。
 - The famous-name guard now uses at least 12 Wikimedia sitelinks, up from 10, to keep the main bundle inside its existing byte budget.
 
 ## [0.1.0] - 2026-12-07
@@ -58,5 +61,6 @@ Before the first release, after an independent review:
 - `formatName` with `script: "passport"` puts the family name first, as `name.passport` does; `family()` with `gender: "unisex"` gives the children unisex names.
 - Data: the names that schools of traditional music and dance give their members (清元 Kiyomoto) are not family names; the given names of painters, calligraphers and potters born before 1912, mostly art names (五雲 Goun), are not counted; and one bearer recorded against what a thin name's last kanji almost always marks (夏花 Kahana) is taken as a slip in the source.
 
-[Unreleased]: https://github.com/johnmorrisdotca/nanori/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/johnmorrisdotca/nanori/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/johnmorrisdotca/nanori/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/johnmorrisdotca/nanori/releases/tag/v0.1.0

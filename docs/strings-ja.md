@@ -5,6 +5,7 @@ Every string the demo page shows, in English and Japanese, from `scripts/words.t
 | Key | English | Japanese |
 |---|---|---|
 | `title` | Nanori: Japanese name generator with real names, furigana and romaji | Nanori：実在の名前でつくる日本人名ジェネレーター（ふりがな・ローマ字つき） |
+| `nameReading` | なのり | なのり |
 | `description` | A Japanese name generator for test data and fiction: real family and given names picked by how common they are, with kanji, katakana furigana, Hepburn romaji, gender, era and birth date. Look up every way to write a name, convert kana and romaji, split full names and test forms with hard real names. | テストデータや創作に使える、日本人の名前ジェネレーターです。実在する名字と名前を、よくある名前ほど出やすく選びます。漢字・ふりがな・ローマ字・性別・生まれた時代・生年月日つき。名前の書き方を調べたり、かなとローマ字を変換したり、フルネームを名字と名前に分けたり、難しい実在の名前で入力フォームをテストしたりできます。 |
 | `pitch` | Real Japanese names, picked by how common they are. | 実在する日本人の名前を、よくある名前ほど出やすく作ります。 |
 | `tabGenerate` | Generate | 名前を作る |
@@ -97,6 +98,6 @@ Every string the demo page shows, in English and Japanese, from `scripts/words.t
 | `frameWhat` | a Japanese name generator | 日本人名ジェネレーター |
 | `tabEmbed` | Put it in your page | ページに入れる |
 | `embedIntro` | Choose who to show, and copy the code that puts exactly those people in a page: a script tag, an ES module, React, Vue, Angular, Svelte or an iframe. | 表示する人を選ぶと、その人たちをページに入れるコードをコピーできます。scriptタグ、ESモジュール、React、Vue、Angular、Svelte、iframeに対応しています。 |
-| `embedTitle` | Nanori people | Nanoriの人物 |
+| `embedTitle` | Nanori names | Nanoriの名前 |
 | `embedCredit` | Nanori by John Morris (MIT). Names from Wikidata (CC0). | Nanori（作者：John Morris、MIT）。名前はWikidata（CC0）。 |
 | `embedFrameCredit` | Names: Wikidata (CC0). | 名前：Wikidata（CC0）。 |

@@ -4,6 +4,7 @@ export type Lang = "en" | "ja";
 export const WORDS = {
   en: {
     title: "Nanori: Japanese name generator with real names, furigana and romaji",
+    nameReading: "なのり",
     description: "A Japanese name generator for test data and fiction: real family and given names picked by how common they are, with kanji, katakana furigana, Hepburn romaji, gender, era and birth date. Look up every way to write a name, convert kana and romaji, split full names and test forms with hard real names.",
     pitch: "Real Japanese names, picked by how common they are.",
     tabGenerate: "Generate",
@@ -96,12 +97,13 @@ export const WORDS = {
     frameWhat: "a Japanese name generator",
     tabEmbed: "Put it in your page",
     embedIntro: "Choose who to show, and copy the code that puts exactly those people in a page: a script tag, an ES module, React, Vue, Angular, Svelte or an iframe.",
-    embedTitle: "Nanori people",
+    embedTitle: "Nanori names",
     embedCredit: "Nanori by John Morris (MIT). Names from Wikidata (CC0).",
     embedFrameCredit: "Names: Wikidata (CC0).",
   },
   ja: {
     title: "Nanori：実在の名前でつくる日本人名ジェネレーター（ふりがな・ローマ字つき）",
+    nameReading: "なのり",
     description: "テストデータや創作に使える、日本人の名前ジェネレーターです。実在する名字と名前を、よくある名前ほど出やすく選びます。漢字・ふりがな・ローマ字・性別・生まれた時代・生年月日つき。名前の書き方を調べたり、かなとローマ字を変換したり、フルネームを名字と名前に分けたり、難しい実在の名前で入力フォームをテストしたりできます。",
     pitch: "実在する日本人の名前を、よくある名前ほど出やすく作ります。",
     tabGenerate: "名前を作る",
@@ -194,7 +196,7 @@ export const WORDS = {
     frameWhat: "日本人名ジェネレーター",
     tabEmbed: "ページに入れる",
     embedIntro: "表示する人を選ぶと、その人たちをページに入れるコードをコピーできます。scriptタグ、ESモジュール、React、Vue、Angular、Svelte、iframeに対応しています。",
-    embedTitle: "Nanoriの人物",
+    embedTitle: "Nanoriの名前",
     embedCredit: "Nanori（作者：John Morris、MIT）。名前はWikidata（CC0）。",
     embedFrameCredit: "名前：Wikidata（CC0）。",
   },

@@ -1,6 +1,7 @@
 // The text that puts names in a page, for each way a page is made. Nanori has no element: a page asks for the names (`people`, `surnames` or
 // `givenNames`) and writes them, so each way is the same call in that way's own shape, and the embed page does it with no script at all.
 import { embedSnippet, type EmbedKind } from "@johnmorrisdotca/kazoku-ui/embed-panel";
+import { WORDS, type Lang } from "../scripts/words.ts";
 
 export const PACKAGE = "@johnmorrisdotca/nanori";
 export const SITE = "https://johnmorrisdotca.github.io/nanori/";
@@ -69,7 +70,7 @@ export function frameQuery(choice: Choice, language: string, theme: string | und
 }
 
 /** The `iframe` way: the embed page at a width. `base` is where the page is: the published site for the copied code, the demo's own copy for the picture beside it. */
-export function frameCode(query: string, title: string, width: number, base: string): string {
+export function frameCode(query: string, language: Lang, width: number, base: string): string {
   const kind: EmbedKind = "iframe";
   return embedSnippet(kind, {
     package: PACKAGE,
@@ -79,6 +80,6 @@ export function frameCode(query: string, title: string, width: number, base: str
     entries: [],
     attrs: [],
     name: "names",
-    iframe: { src: `${base}embed.html?${query}`, title, width, height: Math.round(width * 1.1667) },
+    iframe: { src: `${base}embed.html?${query}`, title: WORDS[language].embedTitle, width, height: Math.round(width * 1.1667) },
   });
 }

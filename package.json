@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/nanori",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Nanori 名乗り: a Japanese name generator for test data, seed data and fiction, picking real family and given names by how common they are, with kanji, hiragana, katakana furigana, Hepburn romaji, gender, era and birth date, seeded; plus helpers to split, convert, sort and validate Japanese names. No dependencies.",
   "keywords": [
     "japanese",
@@ -172,7 +172,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json && node scripts/make-cli.mjs",
+    "build": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p tsconfig.json && esbuild src/format.ts --bundle --format=esm --target=es2022 --outfile=dist/format.js && node scripts/make-cli.mjs",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.check.json && tsc -p tsconfig.tools.json && tsc -p tsconfig.demo.json",
     "test": "node --test test/*.test.ts",
@@ -182,16 +182,16 @@
     "quality": "node scripts/quality.ts && node scripts/coverage.mjs",
     "sources": "node scripts/fetch-sources.mjs",
     "refresh": "node scripts/refresh-sources.mjs",
-    "site": "pnpm build && node scripts/site.ts",
-    "docs:site": "pnpm build && node scripts/docs-site.mjs build",
-    "docs:check": "pnpm build && node scripts/docs-site.mjs check",
-    "size": "node scripts/docs-site.mjs size",
+    "site": "pnpm build && node scripts/site.ts && kazoku-family-css site",
+    "docs:site": "pnpm build && kazoku-docs-site build",
+    "docs:check": "pnpm build && kazoku-docs-site check",
+    "size": "kazoku-docs-site size",
     "dev": "pnpm site && node scripts/dev.ts 8950",
     "test:usage": "pnpm site && node scripts/check-usage.mjs",
     "test:package": "pnpm build && node scripts/check-package.ts",
-    "test:demo": "pnpm site && node scripts/docs-site.mjs build && playwright test",
+    "test:demo": "pnpm site && kazoku-docs-site build && playwright test",
     "screenshots": "pnpm site && node scripts/screenshots.ts",
-    "family:readme": "node scripts/family-readme.mjs",
+    "family:readme": "kazoku-family-readme",
     "rename": "node scripts/rename.mjs",
     "prepublishOnly": "pnpm check"
   },
@@ -202,7 +202,7 @@
     "@angular/platform-browser": "^22.3.2",
     "@eslint/js": "^9.0.0",
     "@johnmorrisdotca/kamon-crests": "^1.16.0",
-    "@johnmorrisdotca/kazoku-ui": "^0.55.0",
+    "@johnmorrisdotca/kazoku-ui": "^1.3.0",
     "@playwright/test": "1.64.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/node": "^24.0.0",

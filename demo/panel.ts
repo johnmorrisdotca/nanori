@@ -32,7 +32,10 @@ export function startEmbedPanel(): void {
       }),
     );
   };
-  const frame = (width: number, preview: boolean) => frameCode(frameQuery(choice, ja() ? "ja" : "en", preview ? forced() : undefined), say().embedTitle, width, preview ? up() : SITE);
+  const frame = (width: number, preview: boolean) => {
+    const language = ja() ? "ja" : "en";
+    return frameCode(frameQuery(choice, language, preview ? forced() : undefined), language, width, preview ? up() : SITE);
+  };
   const drawChoices = () => {
     const w = say();
     const word = (key: string) => (w as Record<string, string>)[key] ?? key;

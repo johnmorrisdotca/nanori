@@ -13,6 +13,7 @@ const theme = pick("theme", ["dark", "light"]);
 if (theme) document.documentElement.dataset.theme = theme;
 document.documentElement.lang = lang;
 const say = WORDS[lang];
+document.title = say.embedTitle;
 
 const kind = pick("kind", ["people", "family", "given"]) ?? "people";
 const era = pick<Era>("era", ["meiji", "taisho", "showa", "heisei", "reiwa"]);
@@ -31,7 +32,7 @@ const element = (tag: string, className: string, text?: string, language?: strin
 };
 const genderWord = (g: string) => (g === "female" ? say.female : g === "male" ? say.male : say.unisex);
 function card(name: NamePart | GivenName | Person): HTMLElement {
-  const written = "gender" in name && "birthYear" in name ? name.name : name;
+  const written = "family" in name ? name.name : name;
   const kanji = element("span", "kanji", undefined, "ja");
   kanji.innerHTML = ruby(name);
   const article = element("article", "card");
