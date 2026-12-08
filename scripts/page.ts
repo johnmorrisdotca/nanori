@@ -10,7 +10,7 @@ interface Family {
   familyHeader(o: { id: string; links?: Array<{ href: string; say: string }> }): string;
   familyFooter(o: { id: string }): string;
 }
-const family = (await import(new URL("./family-template.mjs", import.meta.url).href)) as Family;
+const family = (await import("@johnmorrisdotca/kazoku-ui/family-template")) as Family;
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { name: string };
 export const id = pkg.name.replace(/^@[^/]+\//, "");
 const NOTICE = "https://github.com/johnmorrisdotca/nanori/blob/main/NOTICE.md";

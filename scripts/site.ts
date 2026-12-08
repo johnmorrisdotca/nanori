@@ -10,7 +10,7 @@ mkdirSync("site/ja", { recursive: true });
 writeFileSync("site/index.html", renderDemo("en"));
 writeFileSync("site/ja/index.html", renderDemo("ja"));
 writeFileSync("site/embed.html", renderEmbed());
-for (const file of ["family.css", "nanori.css", "embed.css"]) cpSync(`demo/${file}`, `site/${file}`);
+for (const file of ["nanori.css", "embed.css"]) cpSync(`demo/${file}`, `site/${file}`);
 const common = { outdir: "site", bundle: true, format: "esm", target: "es2022", minify: true, legalComments: "none", charset: "utf8", logLevel: "warning" } as const;
 const crests = crestTable(installedVersion());
 console.log(`crest table: ${Object.keys(crests.crests).length} family names, ${JSON.stringify(crests).length} bytes`);
