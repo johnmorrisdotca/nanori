@@ -13,6 +13,8 @@ All notable changes to this project are written here. The format follows
 - A dataset fingerprint that can be pinned alongside the fixture date, and caller-supplied random functions for person streams and faker-style calls.
 - Named romanization profiles for passport Hepburn, modified Hepburn, Kunrei-shiki and Nihon-shiki, and canonical kana normalization for conversion, sorting and reading lookups.
 
+- Demo page: Download TXT with a kanji, romaji or both line format that Copy all shares, kept names (saved in the browser) with the same exports, a speaker button that reads the kana aloud when the browser has a Japanese voice, and the family crest from Kamon Crests on family names that have one.
+
 ### Fixed
 
 - Legacy generation filters by actual kanji count and reports the given-name gender category in full-name results. The documented legacy API shapes and counts are tested against the 1.0.0 contract.
