@@ -10,6 +10,7 @@
 .seedrow .fam-label { min-width: 6.5rem; }
 .actions { grid-area: actions; }
 .results { grid-area: results; }
+[data-panel="kept"] .actions, [data-panel="kept"] .results { grid-area: auto; }
 .fam-tabs { margin-bottom: 14px; overflow-x: auto; }
 .fam-tabs button { white-space: nowrap; padding: 0 10px; }
 .panel { display: grid; gap: 10px; }
@@ -32,7 +33,15 @@
 .card .kana, .card .facts, .card .meaning { font-size: .8rem; color: var(--muted); }
 .card .meaning { font-style: italic; }
 .card .case { font-size: .75rem; color: var(--accent); font-weight: 600; }
-.card .copy { justify-self: start; min-height: 36px; margin-top: 4px; }
+.card .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 4px; }
+.card .bar .fam-button { min-height: 36px; min-width: 36px; padding: 0 12px; }
+.card .speak { display: none; padding: 0 9px; }
+html[data-ja-voice] .card .speak { display: inline-flex; }
+.card .crests { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.card .crest { display: inline-flex; width: 34px; height: 34px; color: var(--ink); }
+.card .crest svg { width: 100%; height: 100%; }
+.card .more { border: 0; background: none; color: var(--accent); font-weight: 600; font-size: .8rem; text-decoration: underline; min-height: 36px; padding: 0 4px; }
+.actions .fam-label { min-width: 0; }
 .wide { width: 100%; max-width: 28rem; font-size: 1.1rem; }
 .pairs { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; }
 .pairs dt { color: var(--muted); font-size: .85rem; }
@@ -45,5 +54,8 @@
   .fam-tabs button { flex: 1 1 auto; font-size: .85rem; padding: 0 6px; }
   .results { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .card { padding: 10px; }
+  .card .bar { gap: 4px; }
+  .card .bar .fam-button { padding: 0 9px; font-size: .8rem; }
+  .card .speak { padding: 0 8px; }
   .card .kanji { font-size: 1.35rem; }
 }

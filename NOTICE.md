@@ -33,3 +33,7 @@ What the Group's conditions ask, and where this package does it:
 - **Keep it current.** The Group asks for a procedure for updating its files regularly. `pnpm refresh` is that procedure, run by hand and never on a timer: it fetches the newest Wikidata, Unihan and JMnedict files into `~/Projects/backups/nanori/<day>-sources` (outside the repository), rebuilds every table with `scripts/build-data.mjs`, runs the quality and coverage checks, and shows the diff of `src/data`, `data/` and `docs/coverage.md`; then `pnpm check` and a commit. `pnpm sources` and `pnpm data` are its first and second halves.
 
 The date and SHA-256 of every file used are in `data/stats.json` (`sources`).
+
+## The demo page and Kamon Crests
+
+Only the demo page (not the package) shows family crests. Kamon Crests (https://github.com/johnmorrisdotca/kamon-crests, MIT) is a development dependency: the site build reads which family names have crests into a small table, and the page loads a crest's drawing from jsDelivr when a card shows it. Kamon Crests draws its crests from the 1892 crest book (National Diet Library 780550, public domain). Nothing from it is in the published package.

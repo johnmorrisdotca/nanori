@@ -1,5 +1,5 @@
 // The demo page: a generator with its choices in rows of buttons, a lookup of every way to write a name, a converter, and hard names for
-// testing forms. The choices are kept in the address, so a link brings back the same names.
+// testing forms. The choices are kept in the address, so a link brings back the same names. Names a reader keeps are kept in this browser.
 import "@johnmorrisdotca/kazoku-ui/menu/define";
 import "@johnmorrisdotca/kazoku-ui/language-picker/define";
 import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
@@ -8,11 +8,21 @@ import { startEmbedPanel } from "./panel.ts";
 import { capitalize, checkReading, edgeCases, family, givenNames, people, readingsOf, ruby, splitName, surnames, toCSV, toHalfWidthKatakana, toHiragana, toJSON, toKatakana, toRomaji, waysToWrite, fromRomaji, isKana } from "../src/full.ts";
 import type { Era, GenderOption, GivenName, NamePart, Person, Rarity } from "../src/types.ts";
 import { WORDS, type Lang } from "../scripts/words.ts";
+import { crestAddress, crestSvg, crestsFor, type CrestTable } from "./crests.ts";
+
+declare const __CRESTS__: CrestTable;
 
 const lang: Lang = document.documentElement.lang === "ja" ? "ja" : "en";
 const say = WORDS[lang];
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const params = new URLSearchParams(location.search);
+function stored(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
 const state: Record<string, string> = {
   tab: params.get("tab") ?? "generate",
   kind: params.get("kind") ?? "people",
@@ -21,7 +31,9 @@ const state: Record<string, string> = {
   rarity: params.get("rarity") ?? "common",
   count: params.get("count") ?? "12",
   seed: params.get("seed") ?? Math.random().toString(36).slice(2, 8),
+  format: params.get("format") ?? stored("nanori.demo.format") ?? "both",
 };
+if (!["kanji", "romaji", "both"].includes(state.format)) state.format = "both";
 const keep = () => {
   const q = new URLSearchParams(state);
   history.replaceState(null, "", `${location.pathname}?${q}`);
@@ -35,15 +47,17 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
   return node;
 };
 
-function seg(id: string, key: string, items: Array<[string, string]>) {
+const segDraws = new Map<string, Array<() => void>>();
+function seg(id: string, key: string, items: Array<[string, string]>, changed: () => void = generate) {
   const host = $(id);
   const draw = () => host.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === state[key])));
+  segDraws.set(key, [...(segDraws.get(key) ?? []), draw]);
   host.replaceChildren(...items.map(([value, label]) => {
     const b = el("button", { type: "button", textContent: label, dataset: { value } });
     b.addEventListener("click", () => {
       state[key] = value;
-      draw();
-      generate();
+      segDraws.get(key)!.forEach((d) => d());
+      changed();
     });
     return b;
   }));
@@ -51,7 +65,46 @@ function seg(id: string, key: string, items: Array<[string, string]>) {
 }
 
 // ----- generate -----
-let shown: Person[] = [];
+type Role = "parent" | "child";
+type Entry = { type: "person"; data: Person; role?: Role } | { type: "family" | "given"; data: NamePart | GivenName };
+const keyOf = (e: Entry) => (e.type === "person" ? `person:${e.data.name.kanji}:${e.data.name.katakana}:${e.data.birthDate}` : `${e.type}:${e.data.kanji}:${e.data.katakana}`);
+const written = (e: Entry) => (e.type === "person" ? e.data.name : e.data);
+const surnameOf = (e: Entry): NamePart | null => (e.type === "person" ? e.data.family : e.type === "family" ? e.data : null);
+const partEntry = (n: NamePart | GivenName): Entry => ({ type: n.kind, data: n });
+/** One name on one line, in the format the reader chose: Copy all and the TXT file both use it. */
+const lineOf = (e: Entry) => {
+  const w = written(e);
+  return state.format === "kanji" ? w.kanji : state.format === "romaji" ? w.romaji : `${w.kanji} (${w.romaji})`;
+};
+
+const KEPT = "nanori.demo.kept";
+const validKept = (e: Entry | null): e is Entry => (e?.type === "person" ? typeof e.data?.name?.kanji === "string" && e.data.family !== undefined && e.data.given !== undefined : (e?.type === "family" || e?.type === "given") && typeof e.data?.kanji === "string");
+let kept: Entry[] = [];
+try {
+  const saved: unknown = JSON.parse(localStorage.getItem(KEPT) ?? "[]");
+  kept = Array.isArray(saved) ? (saved as Array<Entry | null>).filter(validKept) : [];
+} catch {
+  /* nothing saved, or the browser will not say */
+}
+const isKept = (e: Entry) => kept.some((k) => keyOf(k) === keyOf(e));
+function toggleKept(e: Entry) {
+  kept = isKept(e) ? kept.filter((k) => keyOf(k) !== keyOf(e)) : [...kept, e];
+  try {
+    localStorage.setItem(KEPT, JSON.stringify(kept));
+  } catch {
+    /* the browser refused; the names stay kept until the page closes */
+  }
+  document.querySelectorAll<HTMLElement>("[data-key]").forEach((card) => {
+    const on = kept.some((k) => keyOf(k) === card.dataset.key);
+    const button = card.querySelector<HTMLElement>(".keep")!;
+    button.setAttribute("aria-pressed", String(on));
+    button.textContent = on ? say.kept : say.keep;
+  });
+  drawKept();
+}
+
+let onScreen: Entry[] = [];
+let onScreenKind = "";
 const genderWord = (g: string) => (g === "female" ? say.female : g === "male" ? say.male : say.unisex);
 const meanings = (n: NamePart) => n.parts.filter((p) => p.meaning).map((p) => `${p.char} ${p.meaning.split(/[,;]/)[0]}`).join(" · ");
 const nameHtml = (n: NamePart | Pick<Person, "family" | "given">) => {
@@ -59,44 +112,84 @@ const nameHtml = (n: NamePart | Pick<Person, "family" | "given">) => {
   span.innerHTML = ruby(n);
   return span;
 };
-async function copy(text: string) {
+async function copy(text: string, note = "copied") {
   try {
     await navigator.clipboard.writeText(text);
-    $("copied").textContent = say.copied;
-    setTimeout(() => ($("copied").textContent = ""), 1500);
+    $(note).textContent = say.copied;
+    setTimeout(() => ($(note).textContent = ""), 1500);
   } catch {
     /* the browser refused; nothing to do */
   }
 }
-function personCard(p: Person, role?: string): HTMLElement {
-  const line = `${p.name.kanji} (${p.name.katakana}) ${p.name.romaji}`;
-  const button = el("button", { type: "button", className: "fam-button copy", textContent: say.copy });
-  button.addEventListener("click", () => void copy(line));
+
+// Hear it: the browser's own voice, only when it has a Japanese one. The kana is spoken, never the kanji, so the reading is the one shown.
+let voice: SpeechSynthesisVoice | undefined;
+function findVoice() {
+  voice = speechSynthesis.getVoices().find((v) => v.lang.replace("_", "-").toLowerCase().startsWith("ja"));
+  document.documentElement.toggleAttribute("data-ja-voice", voice !== undefined);
+}
+if ("speechSynthesis" in window) {
+  findVoice();
+  speechSynthesis.addEventListener("voiceschanged", findVoice);
+}
+function hear(e: Entry) {
+  const utterance = new SpeechSynthesisUtterance(written(e).hiragana);
+  utterance.lang = "ja-JP";
+  if (voice) utterance.voice = voice;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(utterance);
+}
+const SPEAKER = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+
+// The family crest: the first one a family name has, small, linking to its page; "+N" opens the others. The drawing is loaded from the CDN when the card is made.
+function crestLink(id: string, name: string) {
+  const link = el("a", { className: "crest", href: crestAddress(id), target: "_blank", rel: "noopener", title: say.crestOf.replace("{name}", name) });
+  link.setAttribute("aria-label", link.title);
+  void crestSvg(__CRESTS__, id).then((svg) => (svg === null ? link.remove() : (link.innerHTML = svg)));
+  return link;
+}
+function crestsOf(e: Entry): HTMLElement | null {
+  const s = surnameOf(e);
+  const ids = s ? crestsFor(__CRESTS__, s.kanji, s.hiragana) : [];
+  if (!s || !ids.length) return null;
+  const box = el("span", { className: "crests", dataset: { testid: "crest" } }, crestLink(ids[0]!, s.kanji));
+  if (ids.length > 1) {
+    const more = el("button", { type: "button", className: "more", textContent: `+${ids.length - 1}`, title: say.moreCrests.replace("{n}", String(ids.length - 1)) });
+    more.addEventListener("click", () => more.replaceWith(...ids.slice(1).map((id) => crestLink(id, s.kanji))));
+    box.append(more);
+  }
+  return box;
+}
+
+function card(e: Entry): HTMLElement {
+  const w = written(e);
+  const copyButton = el("button", { type: "button", className: "fam-button copy", textContent: say.copy });
+  copyButton.addEventListener("click", () => void copy(`${w.kanji} (${w.katakana}) ${w.romaji}`));
+  const on = isKept(e);
+  const keepButton = el("button", { type: "button", className: "fam-button keep", textContent: on ? say.kept : say.keep, title: say.keepTip, dataset: { testid: "keep" } });
+  keepButton.setAttribute("aria-pressed", String(on));
+  keepButton.addEventListener("click", () => toggleKept(e));
+  const speakButton = el("button", { type: "button", className: "fam-button speak", title: say.hear, dataset: { testid: "speak" } });
+  speakButton.innerHTML = SPEAKER;
+  speakButton.setAttribute("aria-label", say.hear);
+  speakButton.addEventListener("click", () => hear(e));
+  const crests = crestsOf(e);
+  const detail =
+    e.type === "person"
+      ? [`${e.role ? `${say[e.role]} · ` : ""}${genderWord(e.data.gender)} · ${say.born.replace("{year}", String(e.data.birthYear))} · ${say.age.replace("{age}", String(e.data.age))}`, meanings(e.data.family) + (meanings(e.data.given) ? ` / ${meanings(e.data.given)}` : "")]
+      : [`${"gender" in e.data ? `${genderWord(e.data.gender)} · ` : ""}${e.data.count.toLocaleString(lang)} ${say.people}`, meanings(e.data)];
   return el(
     "article",
-    { className: "card", dataset: { testid: "card" } },
-    nameHtml(p),
-    el("span", { className: "romaji" }, p.name.romaji),
-    el("span", { className: "kana", lang: "ja" }, p.name.katakana),
-    el("span", { className: "facts" }, `${role ? `${role} · ` : ""}${genderWord(p.gender)} · ${say.born.replace("{year}", String(p.birthYear))} · ${say.age.replace("{age}", String(p.age))}`),
-    el("span", { className: "meaning" }, meanings(p.family) + (meanings(p.given) ? ` / ${meanings(p.given)}` : "")),
-    button,
+    { className: "card", dataset: { testid: "card", key: keyOf(e) } },
+    nameHtml(e.data),
+    el("span", { className: "romaji" }, w.romaji),
+    el("span", { className: "kana", lang: "ja" }, w.katakana),
+    el("span", { className: "facts" }, detail[0]!),
+    el("span", { className: "meaning" }, detail[1]!),
+    el("div", { className: "bar" }, copyButton, keepButton, speakButton, ...(crests ? [crests] : [])),
   );
 }
-function nameCard(n: NamePart | GivenName): HTMLElement {
-  const button = el("button", { type: "button", className: "fam-button copy", textContent: say.copy });
-  button.addEventListener("click", () => void copy(`${n.kanji} (${n.katakana}) ${n.romaji}`));
-  return el(
-    "article",
-    { className: "card", dataset: { testid: "card" } },
-    nameHtml(n),
-    el("span", { className: "romaji" }, n.romaji),
-    el("span", { className: "kana", lang: "ja" }, n.katakana),
-    el("span", { className: "facts" }, `${"gender" in n ? `${genderWord(n.gender)} · ` : ""}${n.count.toLocaleString(lang)} ${say.people}`),
-    el("span", { className: "meaning" }, meanings(n)),
-    button,
-  );
-}
+
 function generate() {
   keep();
   const count = Number(state.count);
@@ -107,32 +200,57 @@ function generate() {
     ...(state.era === "any" ? {} : { era: state.era as Era }),
   };
   const out = $("results");
+  // Kept names on the screen stay; only the others are made again.
+  const held = onScreenKind === state.kind ? onScreen.filter(isKept) : [];
+  const heldKeys = new Set(held.map(keyOf));
+  const room = Math.max(0, count - held.length);
   try {
-    if (state.kind === "family") {
-      shown = [];
-      out.replaceChildren(...surnames({ ...options, count }).map(nameCard));
-    } else if (state.kind === "given") {
-      shown = [];
-      out.replaceChildren(...givenNames({ ...options, count }).map(nameCard));
-    } else if (state.kind === "household") {
+    let fresh: Entry[];
+    if (state.kind === "family") fresh = surnames({ ...options, count }).map(partEntry);
+    else if (state.kind === "given") fresh = givenNames({ ...options, count }).map(partEntry);
+    else if (state.kind === "household") {
       const f = family({ ...options, gender: state.gender === "any" ? "any" : (state.gender as GenderOption), children: Math.max(1, Math.min(6, Math.round(count / 6))) });
-      shown = [...f.parents, ...f.children];
-      out.replaceChildren(...f.parents.map((p) => personCard(p, say.parent)), ...f.children.map((p) => personCard(p, say.child)));
-    } else {
-      shown = people({ ...options, count });
-      out.replaceChildren(...shown.map((p) => personCard(p)));
-    }
+      fresh = [...f.parents.map((data): Entry => ({ type: "person", data, role: "parent" })), ...f.children.map((data): Entry => ({ type: "person", data, role: "child" }))];
+    } else fresh = people({ ...options, count }).map((data): Entry => ({ type: "person", data }));
+    fresh = fresh.filter((e) => !heldKeys.has(keyOf(e)));
+    onScreen = [...held, ...(state.kind === "household" ? fresh : fresh.slice(0, room))];
+    onScreenKind = state.kind;
+    out.replaceChildren(...onScreen.map(card));
   } catch (error) {
-    shown = [];
+    onScreen = [];
+    onScreenKind = "";
     out.replaceChildren(el("p", { className: "note" }, error instanceof Error ? error.message : String(error)));
   }
-  $("csv").toggleAttribute("disabled", shown.length === 0);
-  $("json").toggleAttribute("disabled", shown.length === 0);
+  for (const id of ["copy-all", "txt", "csv", "json"]) $(id).toggleAttribute("disabled", onScreen.length === 0);
 }
 function download(name: string, type: string, text: string) {
   const a = el("a", { href: URL.createObjectURL(new Blob([text], { type })), download: name });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const rowsOf = (list: Entry[]) => list.map((e) => ({ type: e.type, kanji: written(e).kanji, hiragana: written(e).hiragana, katakana: written(e).katakana, romaji: written(e).romaji }));
+const cell = (v: string) => (/[",\n]/.test(v) ? `"${v.replaceAll('"', '""')}"` : v);
+const peopleOf = (list: Entry[]) => list.flatMap((e) => (e.type === "person" ? [e.data] : []));
+function asCSV(list: Entry[]) {
+  if (peopleOf(list).length === list.length) return toCSV(peopleOf(list));
+  const rows = rowsOf(list);
+  return [Object.keys(rows[0]!).join(","), ...rows.map((r) => Object.values(r).map(cell).join(","))].join("\n");
+}
+const asJSON = (list: Entry[]) => (peopleOf(list).length === list.length ? toJSON(peopleOf(list)) : JSON.stringify(rowsOf(list), null, 2));
+/** Copy all, TXT, CSV and JSON for one list of names; `id` is the prefix of its buttons. */
+function exporting(id: string, list: () => Entry[], file: () => string, note: string) {
+  const text = () => list().map(lineOf).join("\n");
+  $(`${id}copy-all`).addEventListener("click", () => void copy(text(), note));
+  $(`${id}txt`).addEventListener("click", () => download(`${file()}.txt`, "text/plain;charset=utf-8", `${text()}\n`));
+  $(`${id}csv`).addEventListener("click", () => download(`${file()}.csv`, "text/csv;charset=utf-8", `\ufeff${asCSV(list())}`));
+  $(`${id}json`).addEventListener("click", () => download(`${file()}.json`, "application/json", asJSON(list())));
+}
+
+// ----- kept names -----
+function drawKept() {
+  $("kept-count").textContent = `(${kept.length})`;
+  $("kept-out").replaceChildren(...(kept.length ? kept.map(card) : [el("p", { className: "note" }, say.keptNone)]));
+  for (const id of ["kept-copy-all", "kept-txt", "kept-csv", "kept-json", "kept-clear"]) $(id).toggleAttribute("disabled", kept.length === 0);
 }
 
 // ----- ways to write, readings -----
@@ -184,7 +302,7 @@ function showTab(tab: string) {
     embedStarted = true;
     startEmbedPanel();
   }
-  if (tab === "hard" && !$("hard-out").childElementCount) $("hard-out").replaceChildren(...edgeCases().map((c) => { const card = nameCard(c.name); card.prepend(el("span", { className: "case" }, c.case)); return card; }));
+  if (tab === "hard" && !$("hard-out").childElementCount) $("hard-out").replaceChildren(...edgeCases().map((c) => { const one = card(partEntry(c.name)); one.prepend(el("span", { className: "case" }, c.case)); return one; }));
 }
 document.querySelectorAll<HTMLButtonElement>("#tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab!)));
 seg("seg-kind", "kind", [["people", say.kindPeople], ["household", say.kindHousehold], ["family", say.kindFamily], ["given", say.kindGiven]]);
@@ -203,9 +321,21 @@ $("again").addEventListener("click", () => {
   seed.value = state.seed;
   generate();
 });
-$("copy-all").addEventListener("click", () => void copy(shown.length ? shown.map((p) => `${p.name.kanji}\t${p.name.katakana}\t${p.name.romaji}`).join("\n") : [...$("results").querySelectorAll(".romaji")].map((r) => r.textContent).join("\n")));
-$("csv").addEventListener("click", () => download(`nanori-${state.seed}.csv`, "text/csv;charset=utf-8", `\ufeff${toCSV(shown)}`));
-$("json").addEventListener("click", () => download(`nanori-${state.seed}.json`, "application/json", toJSON(shown)));
+seg("seg-format", "format", [["kanji", say.formatKanji], ["romaji", say.formatRomaji], ["both", say.formatBoth]], saveFormat);
+seg("kept-seg-format", "format", [["kanji", say.formatKanji], ["romaji", say.formatRomaji], ["both", say.formatBoth]], saveFormat);
+function saveFormat() {
+  try {
+    localStorage.setItem("nanori.demo.format", state.format);
+  } catch {
+    /* the choice stays in the address */
+  }
+  keep();
+}
+exporting("", () => onScreen, () => `nanori-${state.seed}`, "copied");
+exporting("kept-", () => kept, () => "nanori-kept", "kept-copied");
+$("kept-clear").addEventListener("click", () => {
+  kept.slice().forEach(toggleKept);
+});
 $("ways").addEventListener("input", () => {
   const v = ($("ways") as HTMLInputElement).value.trim();
   spellings($("ways-out"), v ? waysToWrite(v) : []);
@@ -219,4 +349,5 @@ $("split").addEventListener("input", split);
 $("check-name").addEventListener("input", check);
 $("check-kana").addEventListener("input", check);
 generate();
+drawKept();
 showTab(state.tab);

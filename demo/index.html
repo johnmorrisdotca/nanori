@@ -4,6 +4,7 @@
 <!--frame:header-->
 <div class="fam-tabs" role="tablist" id="tabs">
   <button type="button" role="tab" data-tab="generate" aria-selected="true" data-say="tabGenerate"></button>
+  <button type="button" role="tab" data-tab="kept" aria-selected="false" data-testid="tab-kept"><span data-say="tabKept"></span> <span id="kept-count"></span></button>
   <button type="button" role="tab" data-tab="ways" aria-selected="false" data-say="tabWays"></button>
   <button type="button" role="tab" data-tab="convert" aria-selected="false" data-say="tabConvert"></button>
   <button type="button" role="tab" data-tab="hard" aria-selected="false" data-say="tabHard"></button>
@@ -19,8 +20,14 @@
     <div class="fam-row"><span class="fam-label" data-say="count"></span><span class="fam-seg" id="seg-count" role="group" aria-label="{{count}}"></span></div>
   </div>
   <div class="fam-row seedrow"><label class="fam-label" for="seed" data-say="seed"></label><input id="seed" class="fam-field" data-mono="true" autocomplete="off" spellcheck="false" title="{{seedTip}}" data-testid="seed"><button type="button" id="again" class="fam-button" data-primary="true" data-say="again" data-testid="again"></button></div>
-  <div class="actions"><button type="button" id="copy-all" class="fam-button" data-say="copyAll"></button><button type="button" id="csv" class="fam-button" data-say="csv"></button><button type="button" id="json" class="fam-button" data-say="json"></button><span id="copied" class="note" aria-live="polite"></span></div>
+  <div class="actions"><span class="fam-label" data-say="textFormat"></span><span class="fam-seg" id="seg-format" role="group" aria-label="{{textFormat}}" title="{{formatTip}}" data-testid="seg-format"></span><button type="button" id="copy-all" class="fam-button" data-say="copyAll"></button><button type="button" id="txt" class="fam-button" data-say="txt" data-testid="txt"></button><button type="button" id="csv" class="fam-button" data-say="csv"></button><button type="button" id="json" class="fam-button" data-say="json"></button><span id="copied" class="note" aria-live="polite"></span></div>
   <div id="results" class="results" data-testid="results" aria-live="polite"></div>
+</section>
+
+<section class="panel" data-panel="kept" hidden data-testid="kept">
+  <p data-say="keptIntro"></p>
+  <div class="actions"><span class="fam-label" data-say="textFormat"></span><span class="fam-seg" id="kept-seg-format" role="group" aria-label="{{textFormat}}" title="{{formatTip}}"></span><button type="button" id="kept-copy-all" class="fam-button" data-say="copyAll"></button><button type="button" id="kept-txt" class="fam-button" data-say="txt" data-testid="kept-txt"></button><button type="button" id="kept-csv" class="fam-button" data-say="csv"></button><button type="button" id="kept-json" class="fam-button" data-say="json"></button><button type="button" id="kept-clear" class="fam-button" data-danger="true" data-say="keptClear" data-testid="kept-clear"></button><span id="kept-copied" class="note" aria-live="polite"></span></div>
+  <div id="kept-out" class="results" data-testid="kept-out"></div>
 </section>
 
 <section class="panel" data-panel="ways" hidden>

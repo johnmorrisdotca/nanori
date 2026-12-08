@@ -41,6 +41,22 @@ Every string the demo page shows, in English and Japanese, from `scripts/words.t
 | `copied` | Copied | コピーしました |
 | `csv` | Download CSV | CSVで保存 |
 | `json` | Download JSON | JSONで保存 |
+| `tabKept` | Kept names | キープした名前 |
+| `keptIntro` | Names you keep stay on the screen when you press New names, and are saved in this browser only. Nothing is sent anywhere. | キープした名前は、「別の名前を作る」を押しても画面に残ります。このブラウザにだけ保存され、どこにも送りません。 |
+| `keptNone` | Nothing kept yet. Press Keep on a name you like. | キープした名前はまだありません。気に入った名前の「キープ」を押してください。 |
+| `keptClear` | Clear all | すべて消す |
+| `keep` | Keep | キープ |
+| `kept` | Kept | キープ中 |
+| `keepTip` | Keep this name: it stays when you press New names | この名前をキープします。「別の名前を作る」を押しても残ります |
+| `textFormat` | Text format | テキストの書き方 |
+| `formatTip` | How each name is written by Copy all and the TXT file | 「すべてコピー」とTXTファイルに、名前をどう書くかを選びます |
+| `formatKanji` | Kanji | 漢字 |
+| `formatRomaji` | Romaji | ローマ字 |
+| `formatBoth` | Both | 両方 |
+| `txt` | Download TXT | TXTで保存 |
+| `hear` | Hear the reading | 読み方を聞く |
+| `crestOf` | Family crest of the {name} family (opens hyakumon.com) | {name}家の家紋（hyakumon.comで開きます） |
+| `moreCrests` | {n} more crests for this family name | この名字の家紋が、ほかに{n}種類あります |
 | `born` | born {year} | {year}年生まれ |
 | `age` | age {age} | {age}歳 |
 | `female` | female | 女性 |
@@ -76,7 +92,7 @@ Every string the demo page shows, in English and Japanese, from `scripts/words.t
 | `invalid` | Not a name and a reading in kana | 名前とかなの読みを入力してください |
 | `hardIntro` | Real names that break forms and databases. Use them in tests. | 入力フォームやデータベースで問題になりやすい、実在の名前です。テストに使ってください。 |
 | `meaningOf` | Meaning | 意味 |
-| `credit` | Names from Wikidata (CC0). Kanji meanings from the Unicode Character Database (Unihan). Nothing here is a real person: real family and given names are put together at random. | 名前はWikidata（CC0）、漢字の意味はUnicode文字データベース（Unihan）のデータを使っています。ここに出てくるのは実在の人物ではありません。実在する名字と下の名前を、ランダムに組み合わせています。 |
+| `credit` | Names from Wikidata (CC0). Kanji meanings from the Unicode Character Database (Unihan). Family crests: Kamon Crests (MIT), drawn from the 1892 crest book (public domain). Nothing here is a real person: real family and given names are put together at random. | 名前はWikidata（CC0）、漢字の意味はUnicode文字データベース（Unihan）のデータを使っています。家紋はKamon Crests（MIT）のもので、1892年の紋帳（パブリックドメイン）をもとに描いています。ここに出てくるのは実在の人物ではありません。実在する名字と下の名前を、ランダムに組み合わせています。 |
 | `docs` | Documentation | ドキュメント |
 | `frameWhat` | a Japanese name generator | 日本人名ジェネレーター |
 | `tabEmbed` | Put it in your page | ページに入れる |

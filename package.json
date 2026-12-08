@@ -201,6 +201,7 @@
     "@angular/core": "^22.3.2",
     "@angular/platform-browser": "^22.3.2",
     "@eslint/js": "^9.0.0",
+    "@johnmorrisdotca/kamon-crests": "^1.16.0",
     "@johnmorrisdotca/kazoku-ui": "^0.55.0",
     "@playwright/test": "1.64.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
