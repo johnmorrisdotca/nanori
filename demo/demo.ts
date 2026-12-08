@@ -4,8 +4,9 @@ import "@johnmorrisdotca/kazoku-ui/menu/define";
 import "@johnmorrisdotca/kazoku-ui/language-picker/define";
 import "@johnmorrisdotca/kazoku-ui/theme-switch/define";
 import "@johnmorrisdotca/kazoku-ui/page-frame/define";
+import { ruby as renderRuby } from "@johnmorrisdotca/kazoku-ui/ruby";
 import { startEmbedPanel } from "./panel.ts";
-import { capitalize, checkReading, edgeCases, family, givenNames, people, readingsOf, ruby, splitName, surnames, toCSV, toHalfWidthKatakana, toHiragana, toJSON, toKatakana, toRomaji, waysToWrite, fromRomaji, isKana } from "../src/full.ts";
+import { capitalize, checkReading, edgeCases, family, givenNames, normalizeKana, normalizeWidth, people, readingsOf, ruby, splitName, surnames, toCSV, toHalfWidthKatakana, toHiragana, toJSON, toKatakana, toRomaji, waysToWrite, fromRomaji, isKana } from "../src/full.ts";
 import type { Era, GenderOption, GivenName, NamePart, Person, Rarity } from "../src/types.ts";
 import { WORDS, type Lang } from "../scripts/words.ts";
 import { crestAddress, crestSvg, crestsFor, type CrestTable } from "./crests.ts";
@@ -254,13 +255,23 @@ function drawKept() {
 }
 
 // ----- ways to write, readings -----
+function readingHtml(text: string, reading?: string, kind?: NamePart["kind"]) {
+  const span = el("span", { className: "kanji", lang: "ja" });
+  const parts = reading ? checkReading(text, reading, kind).parts : null;
+  span.innerHTML = renderRuby(text, reading, parts ?? []);
+  return span;
+}
+
 function spellings(host: HTMLElement, list: ReturnType<typeof waysToWrite>) {
-  host.replaceChildren(...(list.length ? list.slice(0, 60).map((s) => el("article", { className: "card small" }, el("span", { className: "kanji", lang: "ja" }, s.kanji), el("span", { className: "romaji" }, `${s.romaji} · ${s.hiragana}`), el("span", { className: "facts" }, `${s.kind === "family" ? say.family : `${say.given}, ${genderWord(s.gender ?? "unisex")}`} · ${s.count.toLocaleString(lang)} ${say.people}`))) : [el("p", { className: "note" }, say.waysNone)]));
+  host.replaceChildren(...(list.length ? list.slice(0, 60).map((s) => el("article", { className: "card small" }, readingHtml(s.kanji, s.hiragana, s.kind), el("span", { className: "romaji" }, `${s.romaji} · ${s.hiragana}`), el("span", { className: "facts" }, `${s.kind === "family" ? say.family : `${say.given}, ${genderWord(s.gender ?? "unisex")}`} · ${s.count.toLocaleString(lang)} ${say.people}`))) : [el("p", { className: "note" }, say.waysNone)]));
 }
 
 // ----- convert -----
-function pairs(host: HTMLElement, rows: Array<[string, string]>) {
-  host.replaceChildren(...rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", { lang: /[ぁ-ヿ一-鿿]/.test(v) ? "ja" : "en" }, v)]));
+function pairs(host: HTMLElement, rows: Array<[string, string | HTMLElement]>) {
+  host.replaceChildren(...rows.flatMap(([k, v]) => [
+    el("dt", {}, k),
+    el("dd", typeof v === "string" && /[ぁ-ヿ一-鿿]/.test(v) ? { lang: "ja" } : {}, v),
+  ]));
 }
 function convert() {
   const text = ($("convert") as HTMLInputElement).value.trim();
@@ -279,7 +290,11 @@ function convert() {
 function split() {
   const text = ($("split") as HTMLInputElement).value.trim();
   const s = text ? splitName(text) : null;
-  pairs($("split-out"), s ? [[say.family, `${s.family}${s.familyReading ? ` (${s.familyReading})` : ""}`], [say.given, `${s.given}${s.givenReading ? ` (${s.givenReading})` : ""}`], [say.confidence, `${Math.round(s.confidence * 100)}%`]] : []);
+  pairs($("split-out"), s ? [
+    [say.family, readingHtml(s.family, s.familyReading, "family")],
+    [say.given, readingHtml(s.given, s.givenReading, "given")],
+    [say.confidence, `${Math.round(s.confidence * 100)}%`],
+  ] : []);
 }
 function check() {
   const name = ($("check-name") as HTMLInputElement).value.trim();
@@ -287,7 +302,14 @@ function check() {
   const out = $("check-out");
   if (!name || !kana) return void (out.textContent = "");
   const r = checkReading(name, kana);
-  out.textContent = `${say[r.verdict]}${r.parts ? ` (${r.parts.map((p) => `${p.char} ${p.reading}`).join(" · ")})` : ""}`;
+  out.textContent = say[r.verdict];
+  if (r.verdict === "known") {
+    const span = el("span", { lang: "ja" });
+    span.innerHTML = renderRuby(normalizeWidth(name).replace(/\s/g, ""), normalizeKana(kana.replace(/\s/g, "")), r.parts ?? []);
+    out.append(" ", span);
+  } else if (r.parts) {
+    out.append(" ", el("span", { lang: "ja" }, `(${r.parts.map((p) => `${p.char} ${p.reading}`).join(" · ")})`));
+  }
   out.dataset.verdict = r.verdict;
 }
 

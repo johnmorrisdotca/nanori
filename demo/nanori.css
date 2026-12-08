@@ -28,7 +28,7 @@
 .card { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 12px; display: grid; gap: 3px; align-content: start; }
 .card .kanji { font-size: 1.7rem; line-height: 1.9; font-weight: 600; }
 .card.small .kanji { font-size: 1.4rem; line-height: 1.4; }
-.card rt { font-size: .5em; font-weight: 400; color: var(--muted); }
+.card rt, .pairs rt, .verdict rt, .intro h1 rt { font-size: .5em; font-weight: 400; color: var(--muted); }
 .card .romaji { font-weight: 600; }
 .card .kana, .card .facts, .card .meaning { font-size: .8rem; color: var(--muted); }
 .card .meaning { font-style: italic; }

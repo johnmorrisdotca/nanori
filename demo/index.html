@@ -34,7 +34,7 @@
   <p data-say="waysIntro"></p>
   <input id="ways" class="fam-field wide" autocomplete="off" spellcheck="false" placeholder="{{waysPlaceholder}}" aria-label="{{tabWays}}" data-testid="ways">
   <div id="ways-out" class="results small" data-testid="ways-out"></div>
-  <p data-say="readingsIntro"></p>
+  <p id="readings-intro">{{readingsIntroHtml}}</p>
   <input id="readings" class="fam-field wide" autocomplete="off" spellcheck="false" placeholder="{{readingsPlaceholder}}" aria-label="{{readingsPlaceholder}}">
   <div id="readings-out" class="results small"></div>
 </section>
@@ -45,7 +45,7 @@
   <dl id="convert-out" class="pairs"></dl>
   <h2 data-say="split"></h2>
   <input id="split" class="fam-field wide" autocomplete="off" spellcheck="false" placeholder="{{splitPlaceholder}}" aria-label="{{split}}">
-  <dl id="split-out" class="pairs"></dl>
+  <dl id="split-out" class="pairs" aria-live="polite"></dl>
   <h2 data-say="check"></h2>
   <div class="fam-row"><input id="check-name" class="fam-field" placeholder="翔太" aria-label="{{checkName}}"><input id="check-kana" class="fam-field" placeholder="しょうた" aria-label="{{checkKana}}"></div>
   <p id="check-out" class="verdict" aria-live="polite"></p>

@@ -21,6 +21,7 @@ All notable changes to this project are written here. The format follows
 
 ### Changed
 
+- The demo uses shared furigana for the title, generated names, lookup and form results, and embed previews. デモのタイトル、生成した名前、検索・フォームの結果、埋め込みプレビューに共通のふりがな表示を使います。
 - The famous-name guard now uses at least 12 Wikimedia sitelinks, up from 10, to keep the main bundle inside its existing byte budget.
 
 ## [0.1.0] - 2026-12-07

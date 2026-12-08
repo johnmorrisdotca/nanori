@@ -28,6 +28,40 @@ test("the Japanese page says its words in Japanese", async ({ page }) => {
   await expect(page.getByTestId("card").first()).toContainText("歳");
 });
 
+test("the demo and its preview show sourced readings", async ({ page }) => {
+  for (const path of ["", "ja/"]) {
+    await page.goto(`${path}?seed=sakura&count=6`);
+    await expect(page.getByRole("heading", { name: "Nanori 名乗り", exact: true }).locator("rt")).toHaveText("なのり");
+    await expect(page).toHaveTitle(/Nanori/);
+    await expect(page.getByTestId("results").locator(".kanji rt").first()).toBeVisible();
+    await expect(page.getByTestId("results").locator(".romaji").first()).toBeVisible();
+
+    await page.locator("#tabs [data-tab=ways]").click();
+    await page.getByTestId("ways").fill("Satō");
+    await expect(page.locator("#ways-out ruby").first().locator("rt")).toHaveText(["さ", "とう"]);
+    await expect(page.locator("#readings-intro rt")).toHaveText(["はやし", "しょう"]);
+    await page.locator("#readings").fill("明日香");
+    await expect(page.locator("#readings-out ruby").first().locator("rt")).toHaveText("あすか");
+
+    await page.locator("#tabs [data-tab=convert]").click();
+    await page.locator("#split").fill("山田太郎");
+    await expect(page.locator("#split-out rt")).toHaveText(["やま", "だ", "た", "ろう"]);
+    await page.locator("#split").fill("亝亟 伖仉");
+    await expect(page.locator("#split-out dd").first()).toHaveText("亝亟");
+    await expect(page.locator("#split-out ruby")).toHaveCount(0);
+    await page.locator("#check-name").fill("翔太");
+    await page.locator("#check-kana").fill("しょうた");
+    await expect(page.locator("#check-out rt")).toHaveText(["しょう", "た"]);
+    await page.locator("#check-kana").fill("やまだ");
+    await expect(page.locator("#check-out ruby")).toHaveCount(0);
+
+    await page.locator("#tabs [data-tab=embed]").click();
+    const preview = page.getByTestId("embed-panel").frameLocator("iframe");
+    await expect(preview.locator(".kanji rt").first()).toBeVisible();
+    await expect(preview.locator(".romaji").first()).toBeVisible();
+  }
+});
+
 const KINDS = ["people", "household", "family", "given"];
 const katakanaToHiragana = (text: string) => text.replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0x60));
 async function readDownload(download: Download) {
