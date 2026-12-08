@@ -6,7 +6,7 @@ Everything above the marker is the same in every package repo: change it here, t
 Everything below the marker belongs to the repo. Public repo: no private hosts, addresses, home paths, logins or keys.
 -->
 
-This repo is one of the family of John Morris's npm packages. The rules every package repo shares are below; what differs is in the **Facts** table under the marker.
+This repo is one of the family of npm packages. The rules every package repo shares are below; what differs is in the **Facts** table under the marker.
 
 ## Read first
 
@@ -24,16 +24,16 @@ This repo is one of the family of John Morris's npm packages. The rules every pa
 - **Commits.** As John Morris <john@johnmorris.ca>, Conventional Commits, subject 50 characters or less, no AI attribution, files added by name (never `git add -A`). Push fast-forward to `main` after `git fetch` and a rebase.
 - **Live 3D (WebGL) needs a freeze test and software drawing.** A package with WebGL has `e2e/freeze.demo.*` and `pnpm test:freeze` (one frame at a time, nothing drawn at rest or out of sight, live contexts and GPU objects flat, canvas within 6 million pixels and 4096 a side), its `release.yml` passes `freeze-command: pnpm test:freeze` to the shared release, and every Chromium project in `playwright.config` draws in software (`SOFTWARE_GL_ARGS` from `@johnmorrisdotca/kazoku-ui/testing`), never on the Mac's graphics card. Native browser runs one at a time, closed when finished; runs in CI's own image (`kazoku-ci-image`, kazoku-ui `docs/guides/browser-lock.md`) up to the machine's image slots, several at once. Details: spx-stats `docs/package-work.md`, "No 3D release without a freeze test".
 - **No long pages of fold-open sections.** A stack or loop of `<details>` or accordions that a reader scrolls through to find things is not allowed in a demo or site. Put choices in clicks in a row (kind, then family, then model), tabs, a grid or a search, with the chosen thing and its options on one screen. One small "More options" fold, or one "The call that draws it" fold beside its own demo, is fine. Details: spx-stats `docs/package-work.md`, "No long pages of fold-open sections".
-- **Never.** GitHub issues, pull requests, discussions or comments; a token, key or private address in any file, commit or ticket; John's SPX, SPXN or SPXIS marks in an MIT package; anything that bills; a new package name, first publish, major version, deprecation or licence change without John's yes.
-- **Japanese.** Whatever you write for John, give the English beside it. A docs page is in one language.
+- **Never.** GitHub issues, pull requests, discussions or comments; a token, key or private address in any file, commit or ticket; the maintainer's SPX, SPXN or SPXIS marks in an MIT package; anything that bills; a new package name, first publish, major version, deprecation or licence change without the maintainer's yes.
+- **Japanese.** Whatever you write for the maintainer, give the English beside it. A docs page is in one language.
 
 ## Checks, release, hand-off
 
 - **Before every push** run the checks in Facts, all of what a release runs (`pnpm check`, the browser tests, `pnpm test:usage`, and `pnpm test:freeze` for live 3D), never a subset. Green locally, then green in CI after the push (`gh run watch`).
 - **Main stays green.** Whoever turns `main` red fixes it or reverts within the hour and says so (`coord.py log --kind note`). A flaky test gets a ticket at once and is fixed, never run again until it passes. A change to a shared file (the family template, `docs-site.mjs`, `check-standard.mjs`, a workflow) is tried on a branch of every repo and green in each CI before it goes to any `main`. machine1 checks every `main` once a day and lists the red ones with their owner. Details: spx-stats `docs/package-work.md`, "Main stays green".
-- **Release.** Make a release commit (bump `package.json`, move the CHANGELOG's Unreleased block under the version), push it, wait for CI on that commit. **Do not tag and do not publish.** John runs the Release workflow (Actions → Release → Run workflow, from `main`). It checks the tag against `package.json` and skips a version already on npm. When that same commit's CI has already passed, it builds and publishes without running the check or the freeze again; when no passing run is found, it runs them. It tags `v<version>` and publishes by trusted publishing. Do not wait for a second CI on main when this commit already passed. The repo's `release.yml` should call kazoku-ui's `reusable-release.yml` (kazoku-ui `docs/release-workflow.md`); the trusted-publisher entry on npmjs.com names `release.yml`.
+- **Release.** Make a release commit (bump `package.json`, move the CHANGELOG's Unreleased block under the version), push it, wait for CI on that commit. **Do not tag and do not publish.** The maintainer runs the Release workflow (Actions → Release → Run workflow, from `main`). It checks the tag against `package.json` and skips a version already on npm. When that same commit's CI has already passed, it builds and publishes without running the check or the freeze again; when no passing run is found, it runs them. It tags `v<version>` and publishes by trusted publishing. Do not wait for a second CI on main when this commit already passed. The repo's `release.yml` should call kazoku-ui's `reusable-release.yml` (kazoku-ui `docs/release-workflow.md`); the trusted-publisher entry on npmjs.com names `release.yml`.
 - **Hand-off** for every finished ticket: write `<ticket-id>.json` and run `SPX_HANDOFF_PROJECT=<hand-off project> python3 -I scripts/handoff/handoff.py check|write <file>` from the spx-stats checkout (the variable on the same command line; the id is the ticket's whole id). Read the replies at the start and before you finish. Then release your hold: `pnpm task --board <board> release <id> --by "<who>"`.
-- **Report** in under 12 lines, first line `<your name>, ticket <id> (<title>)` (`subagent of <name>` for a subagent): what changed, shas, CI, anything John must decide, new tickets, and last `HAND-OFF WRITTEN: <path>`. If you stop for any reason, say so at once.
+- **Report** in under 12 lines, first line `<your name>, ticket <id> (<title>)` (`subagent of <name>` for a subagent): what changed, shas, CI, anything the maintainer must decide, new tickets, and last `HAND-OFF WRITTEN: <path>`. If you stop for any reason, say so at once.
 
 <!-- repo-specific: everything below this line belongs to this repo. A template update never touches it. -->
 
@@ -41,13 +41,13 @@ This repo is one of the family of John Morris's npm packages. The rules every pa
 
 | | |
 |---|---|
-| Package | `@johnmorrisdotca/nanori` (not on npm yet; the name, the first publish and the GitHub repository wait for John's yes) |
+| Package | `@johnmorrisdotca/nanori` (not on npm yet; the name, the first publish and the GitHub repository wait for the maintainer's yes) |
 | Repo | `johnmorrisdotca/nanori` (not created yet; local only) |
 | Board | `modules` |
 | Title prefix and `--area` | `nanori` |
 | Ports | 8950 to 8974 only: 8950 the demo and dev server, 8951 the browser tests, 8952 the README pictures, 8953 and up anything else and worktrees. Every server and browser test names its port: `node scripts/dev.ts 8950` accepts no other block |
 | Checks before a push | `pnpm check` (lint, types, tests, build, the packed package, the size budgets), `pnpm test:demo` and `pnpm test:usage`; CI (`.github/workflows/ci.yml`) runs all three |
-| Release | `.github/workflows/release.yml`, run by pushing a `v*` tag: it checks the tag against `package.json` and the CHANGELOG, runs `pnpm check`, publishes to npm by trusted publishing (no token; the trusted publisher on npmjs.com names `release.yml`) and makes the GitHub release from CHANGELOG.md. Not until John says yes to the name and the first publish |
+| Release | `.github/workflows/release.yml`, run by pushing a `v*` tag: it checks the tag against `package.json` and the CHANGELOG, runs `pnpm check`, publishes to npm by trusted publishing (no token; the trusted publisher on npmjs.com names `release.yml`) and makes the GitHub release from CHANGELOG.md. Not until the maintainer says yes to the name and the first publish |
 | Hand-off project | `nanori` |
 
 ## This repo
