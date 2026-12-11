@@ -98,7 +98,7 @@ console.log(fromRomaji("Jun'ichi"), fromRomaji("Satō"));
 
 `"modified-hepburn"` は長音記号つきの修正ヘボン式、`"hepburn-passport"` は大文字のパスポート式、`"kunrei"` は訓令式、`"nihon-shiki"` は日本式です。訓令式と日本式では、長音を曲折アクセント付きの母音（`ô`）で表します。たとえば「はっちょう」は順に `hatchō`、`HATCHO`、`hattyô`、`hattyô` となり、「ぢ」は訓令式では `zi`、日本式では `di` です。従来の `"hepburn"` と `"passport"` の指定も使えます。本人の登録表記は、実際の旅券で確認してください。参考：[外務省のヘボン式ローマ字綴方表（旅券）](https://www.ezairyu.mofa.go.jp/passport/hebon.html)・[内閣告示「ローマ字のつづり方」（1954年、文化庁掲載）](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/roma/honbun.html)
 
-漢字ごとの読みが分かっているときは、読みを分けて渡します。長音記号は、同じ区切りの中の母音にだけ付きます。小浦（こ、うら）は `Koura` で、`Kōra` にはなりません。
+漢字ごとの読みが分かっているときは、読みを分けて渡します。人名のローマ字表記では、長音は同じ区切りの中の母音だけまとめます。小浦（こ、うら）は `Koura` です。
 
 ```ts
 import { toRomaji } from "@johnmorrisdotca/nanori/romaji";
@@ -106,7 +106,7 @@ import { toRomaji } from "@johnmorrisdotca/nanori/romaji";
 console.log(toRomaji(["こ", "うら"]), toRomaji("こうら"));
 ```
 
-ローマ字で読みを検索する場合は、`RomajiStyle` に `"keyboard"` を指定します。読みの母音をそのまま書くので、「とうきょう」は `toukyou`、「じゅうどう」は `juudou` になります。小さい「っ」の後では、原則として次の子音を重ねます（「がっこう」は `gakkou`、「まっちゃ」は `matcha`）。「ん」は `n` で、次の音も n で始まる場合は `nn` になります（「はんのう」は `hannou`）。「あいうえお」や「やゆよ」の前では `n'` になります（「じゅんいち」は `jun'ichi`）。カタカナの母音の後に「ー」が続くと、その母音を重ねます（「ゲーム」は `geemu`）。ひらがなの「ー」はハイフンになります（「げーむ」は `ge-mu`）。
+キーボード入力のローマ字で読みを検索するときは、`RomajiStyle` に `"keyboard"` を指定します。読みに書かれた母音をそのまま残すので、「とうきょう」は `toukyou`、「じゅうどう」は `juudou` になります。小さい「っ」は、原則として次の子音を重ねて表します（「がっこう」は `gakkou`、「まっちゃ」は `matcha`）。「ん」は `n` と書き、次の音が n で始まるときは `nn` にします（「はんのう」は `hannou`）。「あいうえお」と「やゆよ」（小さい字を除く）の前では `n'` にします（「じゅんいち」は `jun'ichi`）。カタカナの音のあとの「ー」は、その音の母音を重ねます（「ゲーム」は `geemu`）。ひらがなの「ー」はハイフンにします（「げーむ」は `ge-mu`）。
 
 ```ts
 import { toRomaji, type RomajiStyle } from "@johnmorrisdotca/nanori/romaji";
@@ -115,7 +115,7 @@ const style: RomajiStyle = "keyboard";
 console.log(toRomaji("とうきょう", style), toRomaji("じゅうどう", style));
 ```
 
-`"keyboard"` は、読みを配列で渡すと、つなげてから変換します。全角の仮名と一般的な日本語の句読点は変換し、漢字、ラテン文字、半角カタカナはそのまま残します。
+`"keyboard"` では、読みを分けた配列で渡しても、つなげてから変換します。全角の仮名と、一般的な日本語の句読点や記号は変換し、漢字、ラテン文字、半角カタカナはそのまま残します。
 
 `romajiKey` は、どの書き方の名前も一つのキーにします（`Satō`、`Satou`、`Satoh`、`SATO` はどれも `sato`）。入力された文字と保存した文字を照らし合わせるときに使います。
 
