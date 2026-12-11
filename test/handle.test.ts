@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { checkGivenName, checkReading, edgeCases, formatName, person, readingsOf, ruby, sameName, splitName, toCSV, toJSON, toSQL, toStandardForms, waysToWrite, generateFullNames, generateSurnames, getStats, fakerPerson } from "../src/index.ts";
+import { checkGivenName, checkReading, edgeCases, formatName, person, readingsOf, ruby, sameName, search as searchCore, splitName, toCSV, toJSON, toSQL, toStandardForms, waysToWrite, generateFullNames, generateSurnames, getStats, fakerPerson } from "../src/index.ts";
 import { search } from "../src/full.ts";
 
 test("split a full name with no space", () => {
@@ -103,4 +103,13 @@ test("formatting keeps the caller's script, order and honorific", () => {
   assert.equal(formatName(p, { part: "family", script: "katakana", honorific: "san" }), `${p.family.katakana}サン`);
   assert.throws(() => formatName(p, { honorific: "invalid" as never }), /unknown honorific/);
   assert.match(ruby(p.family, { kana: "katakana" }), /<rt>[ァ-ヺー]+<\/rt>/);
+});
+
+test("name search finds sourced kanji meanings and respects the result limit", () => {
+  const hits = searchCore(" Cherry blossom ", { kind: "family", limit: 3 });
+  assert.equal(hits.length, 3);
+  assert.ok(hits.some(({ kanji }) => kanji === "桜"));
+  assert.ok(hits.every(({ kind, parts }) => kind === "family" && parts.some(({ meaning }) => meaning?.includes("cherry blossom"))));
+  assert.deepEqual(searchCore("forest("), []);
+  assert.deepEqual(searchCore(" "), []);
 });
