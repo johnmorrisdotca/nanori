@@ -10,7 +10,7 @@
 .seedrow .fam-label { min-width: 6.5rem; }
 .actions { grid-area: actions; }
 .results { grid-area: results; }
-fieldset.fam-seg { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
+fieldset.fam-seg { min-inline-size: 0; margin: 0; }
 .fam-tabs { margin-bottom: 14px; overflow-x: auto; }
 .fam-tabs button { white-space: nowrap; padding: 0 10px; }
 .panel { display: grid; gap: 10px; }

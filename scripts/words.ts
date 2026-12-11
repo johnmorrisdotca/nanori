@@ -5,6 +5,7 @@ export const WORDS = {
   en: {
     title: "Nanori: Japanese name generator with real names, furigana and romaji",
     nameReading: "なのり",
+    nameLink: "About the name",
     description: "A Japanese name generator for test data and fiction: real family and given names picked by how common they are, with kanji, katakana furigana, Hepburn romaji, gender, era and birth date. Look up every way to write a name, convert kana and romaji, split full names and test forms with hard real names.",
     pitch: "Real Japanese names, picked by how common they are.",
     tabGenerate: "Generate",
@@ -104,6 +105,7 @@ export const WORDS = {
   ja: {
     title: "Nanori：実在の名前でつくる日本人名ジェネレーター（ふりがな・ローマ字つき）",
     nameReading: "なのり",
+    nameLink: "名前について（英語）",
     description: "テストデータや創作に使える、日本人の名前ジェネレーターです。実在する名字と名前を、よくある名前ほど出やすく選びます。漢字・ふりがな・ローマ字・性別・生まれた時代・生年月日つき。名前の書き方を調べたり、かなとローマ字を変換したり、フルネームを名字と名前に分けたり、難しい実在の名前で入力フォームをテストしたりできます。",
     pitch: "実在する日本人の名前を、よくある名前ほど出やすく作ります。",
     tabGenerate: "名前を作る",

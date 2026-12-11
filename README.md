@@ -552,7 +552,7 @@ pnpm refresh        # by hand, never on a timer: fetch the sources into ~/Projec
 pnpm screenshots    # take this README's pictures again, on port 8427
 ```
 
-Playwright compares screenshots in the Linux image used by CI. Set `NANORI_TEST_PORT` to an unused Nanori port to run in a separate checkout. On Linux, regenerate the baselines with `pnpm test:demo --update-snapshots` in the matching image.
+Playwright compares screenshots in the Linux x64 image used by CI. Set `NANORI_TEST_PORT` to an unused Nanori port to run in a separate checkout. On Linux, regenerate the baselines with `pnpm test:demo --update-snapshots` in the matching image.
 
 ## Contributing
 
