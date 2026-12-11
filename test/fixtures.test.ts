@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { formFixtures } from "../src/fixtures.ts";
 import { checkReading, DATASET_VERSION, normalizeKana, sameName, sortByReading } from "../src/index.ts";
 

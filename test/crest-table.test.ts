@@ -1,7 +1,7 @@
 // The demo's table from a family name to its crests: small, made from the installed Kamon Crests, and matched on the kanji and the reading.
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { crestsFor } from "../demo/crests.ts";
 import { crestTable, installedVersion } from "../scripts/crest-table.ts";
 import { surnames } from "../src/full.ts";

@@ -5,7 +5,7 @@
 // unihan as a keyword, python, ruby, php, golang).
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 
 const COMPETITORS: Record<string, string[]> = {
   "nihon-name-generator": ["japanese", "names", "generator", "kanji", "romaji", "hiragana", "japanese-names", "name-generator", "japanese-culture", "anime", "manga", "random-names"],

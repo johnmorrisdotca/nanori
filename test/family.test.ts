@@ -3,7 +3,7 @@
 // FAMILY_GROUPS, FAMILY_NOT_ON_NPM and the two pitch tables: until the family sweep adopts it everywhere, the hash below is of this copy.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 
 interface Template {
   FAMILY: { id: string; name: string; kana: string }[];

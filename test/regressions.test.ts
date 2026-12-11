@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { checkReading, compareReadings, createRandom, DATASET_VERSION, ERAS, fakerPerson, family, formatName, people, person, personStream, ruby, splitName, surname, toHiragana, toKatakana, toRomaji, waysToWrite } from "../src/index.ts";
 import * as full from "../src/full.ts";
 

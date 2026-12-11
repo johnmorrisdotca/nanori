@@ -1,7 +1,7 @@
 // How each name's reading is shared out among its kanji, checked against splits a Japanese dictionary or a teacher would give.
 // "/" marks a name read as a whole (jukujikun and other irregular readings): it must carry no per-kanji split at all.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import givenCore from "../src/data/given-core.ts";
 import givenMore from "../src/data/given-more.ts";
 import surnamesCore from "../src/data/surnames-core.ts";
@@ -32,7 +32,10 @@ const GIVEN = `
 日向 /ひゅうが
 `;
 
-const cases = (text: string) => text.trim().split(/\s+/).reduce<Array<[string, string]>>((out, word, i, all) => (i % 2 ? out : [...out, [word, all[i + 1]!]]), []);
+const cases = (text: string) => text.trim().split(/\s+/).reduce<Array<[string, string]>>((out, word, i, all) => {
+  if (i % 2 === 0) out.push([word, all[i + 1]!]);
+  return out;
+}, []);
 
 for (const [label, rows, list] of [["family", surnames, FAMILY], ["given", given, GIVEN]] as const) {
   test(`${label} names split as a reader would split them`, () => {

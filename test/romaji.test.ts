@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { fromRomaji, romajiKey, toRomaji, type RomajiStyle } from "../src/romaji.ts";
 import { people } from "../src/full.ts";
 import given from "../src/data/given-core.ts";

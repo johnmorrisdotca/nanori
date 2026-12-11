@@ -1,6 +1,6 @@
 // The data: real names only, no repeats, valid kana, kanji on the lists or marked, and the counts behaving like a population.
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import givenCore from "../src/data/given-core.ts";
 import givenMore from "../src/data/given-more.ts";
 import surnamesCore from "../src/data/surnames-core.ts";

@@ -45,10 +45,22 @@ export function startEmbedPanel(): void {
     $("embed-gender-label").textContent = w.gender;
     $("embed-seed-label").textContent = w.seed;
     const names = { people: w.kindPeople, family: w.kindFamily, given: w.kindGiven };
-    buttons("embed-kind", KINDS.map((one) => [one, names[one]]), choice.kind, (value) => ((choice.kind = value as Choice["kind"]), changed()));
-    buttons("embed-count", COUNTS.map((one) => [String(one), String(one)]), String(choice.count), (value) => ((choice.count = Number(value)), changed()));
-    buttons("embed-era", ERAS.map((one) => [one, word(`era${one === "any" ? "Any" : one[0]!.toUpperCase() + one.slice(1)}`)]), choice.era, (value) => ((choice.era = value as Choice["era"]), changed()));
-    buttons("embed-gender", GENDERS.map((one) => [one, word(`gender${one[0]!.toUpperCase()}${one.slice(1)}`)]), choice.gender, (value) => ((choice.gender = value as Choice["gender"]), changed()));
+    buttons("embed-kind", KINDS.map((one) => [one, names[one]]), choice.kind, (value) => {
+      choice.kind = value as Choice["kind"];
+      changed();
+    });
+    buttons("embed-count", COUNTS.map((one) => [String(one), String(one)]), String(choice.count), (value) => {
+      choice.count = Number(value);
+      changed();
+    });
+    buttons("embed-era", ERAS.map((one) => [one, word(`era${one === "any" ? "Any" : one[0]!.toUpperCase() + one.slice(1)}`)]), choice.era, (value) => {
+      choice.era = value as Choice["era"];
+      changed();
+    });
+    buttons("embed-gender", GENDERS.map((one) => [one, word(`gender${one[0]!.toUpperCase()}${one.slice(1)}`)]), choice.gender, (value) => {
+      choice.gender = value as Choice["gender"];
+      changed();
+    });
     for (const row of document.querySelectorAll<HTMLElement>("[data-embed-person]")) row.hidden = choice.kind === "family";
   };
   function links() {

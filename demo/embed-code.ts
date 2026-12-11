@@ -32,6 +32,7 @@ const call = (choice: Choice): { name: string; use: string; fields: string; key:
     : choice.kind === "given"
       ? { name: "givenNames", use: `givenNames(${options(choice)})`, fields: "{one.kanji} {one.romaji}", key: "one.kanji + one.hiragana" }
       : { name: "people", use: `people(${options(choice)})`, fields: "{one.name.kanji} {one.name.romaji}", key: "one.name.kanji + one.name.hiragana" };
+// biome-ignore lint/suspicious/noTemplateCurlyInString: This inserts a literal placeholder into the exported example.
 const dollar = (fields: string): string => fields.replace(/\{([^}]+)\}/g, "${$1}");
 const indent = (text: string, by: string): string => text.split("\n").map((line) => `${by}${line}`).join("\n");
 

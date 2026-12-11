@@ -51,13 +51,15 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLEl
 const segDraws = new Map<string, Array<() => void>>();
 function seg(id: string, key: string, items: Array<[string, string]>, changed: () => void = generate) {
   const host = $(id);
-  const draw = () => host.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.value === state[key])));
+  const draw = () => {
+    for (const b of host.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.value === state[key]));
+  };
   segDraws.set(key, [...(segDraws.get(key) ?? []), draw]);
   host.replaceChildren(...items.map(([value, label]) => {
     const b = el("button", { type: "button", textContent: label, dataset: { value } });
     b.addEventListener("click", () => {
       state[key] = value;
-      segDraws.get(key)!.forEach((d) => d());
+      for (const draw of segDraws.get(key) ?? []) draw();
       changed();
     });
     return b;
@@ -146,7 +148,10 @@ const SPEAKER = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" str
 function crestLink(id: string, name: string) {
   const link = el("a", { className: "crest", href: crestAddress(id), target: "_blank", rel: "noopener", title: say.crestOf.replace("{name}", name) });
   link.setAttribute("aria-label", link.title);
-  void crestSvg(__CRESTS__, id).then((svg) => (svg === null ? link.remove() : (link.innerHTML = svg)));
+  void crestSvg(__CRESTS__, id).then((svg) => {
+    if (svg === null) link.remove();
+    else link.innerHTML = svg;
+  });
   return link;
 }
 function crestsOf(e: Entry): HTMLElement | null {
@@ -300,7 +305,10 @@ function check() {
   const name = ($("check-name") as HTMLInputElement).value.trim();
   const kana = ($("check-kana") as HTMLInputElement).value.trim();
   const out = $("check-out");
-  if (!name || !kana) return void (out.textContent = "");
+  if (!name || !kana) {
+    out.textContent = "";
+    return;
+  }
   const r = checkReading(name, kana);
   out.textContent = say[r.verdict];
   if (r.verdict === "known") {
@@ -317,8 +325,8 @@ function check() {
 let embedStarted = false;
 function showTab(tab: string) {
   state.tab = tab;
-  document.querySelectorAll<HTMLButtonElement>("#tabs button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === tab)));
-  document.querySelectorAll<HTMLElement>(".panel").forEach((p) => (p.hidden = p.dataset.panel !== tab));
+  for (const b of document.querySelectorAll<HTMLButtonElement>("#tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+  for (const p of document.querySelectorAll<HTMLElement>(".panel")) p.hidden = p.dataset.panel !== tab;
   keep();
   if (tab === "embed" && !embedStarted) {
     embedStarted = true;
@@ -326,7 +334,9 @@ function showTab(tab: string) {
   }
   if (tab === "hard" && !$("hard-out").childElementCount) $("hard-out").replaceChildren(...edgeCases().map((c) => { const one = card(partEntry(c.name)); one.prepend(el("span", { className: "case" }, c.case)); return one; }));
 }
-document.querySelectorAll<HTMLButtonElement>("#tabs button").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab!)));
+for (const b of document.querySelectorAll<HTMLButtonElement>("#tabs button")) {
+  b.addEventListener("click", () => showTab(b.dataset.tab!));
+}
 seg("seg-kind", "kind", [["people", say.kindPeople], ["household", say.kindHousehold], ["family", say.kindFamily], ["given", say.kindGiven]]);
 seg("seg-gender", "gender", [["any", say.genderAny], ["female", say.genderFemale], ["male", say.genderMale], ["unisex", say.genderUnisex]]);
 seg("seg-era", "era", [["any", say.eraAny], ["meiji", say.eraMeiji], ["taisho", say.eraTaisho], ["showa", say.eraShowa], ["heisei", say.eraHeisei], ["reiwa", say.eraReiwa]]);

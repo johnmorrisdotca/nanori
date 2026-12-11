@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{lang}}"><head><!--family:head--></head>
+<html lang="en"><head><!--family:head--></head>
 <body><main><!--family:header-->
 <!--frame:header-->
 <div class="fam-tabs" role="tablist" id="tabs">
@@ -13,20 +13,20 @@
 
 <section class="panel" data-panel="generate" data-testid="generate">
   <div class="controls">
-    <div class="fam-row"><span class="fam-label" data-say="kind"></span><span class="fam-seg" id="seg-kind" role="group" aria-label="{{kind}}"></span></div>
-    <div class="fam-row"><span class="fam-label" data-say="gender"></span><span class="fam-seg" id="seg-gender" role="group" aria-label="{{gender}}"></span></div>
-    <div class="fam-row"><span class="fam-label" data-say="era"></span><span class="fam-seg" id="seg-era" role="group" aria-label="{{era}}"></span></div>
-    <div class="fam-row"><span class="fam-label" data-say="rarity"></span><span class="fam-seg" id="seg-rarity" role="group" aria-label="{{rarity}}"></span></div>
-    <div class="fam-row"><span class="fam-label" data-say="count"></span><span class="fam-seg" id="seg-count" role="group" aria-label="{{count}}"></span></div>
+    <div class="fam-row"><span class="fam-label" data-say="kind"></span><fieldset class="fam-seg" id="seg-kind" aria-label="{{kind}}"></fieldset></div>
+    <div class="fam-row"><span class="fam-label" data-say="gender"></span><fieldset class="fam-seg" id="seg-gender" aria-label="{{gender}}"></fieldset></div>
+    <div class="fam-row"><span class="fam-label" data-say="era"></span><fieldset class="fam-seg" id="seg-era" aria-label="{{era}}"></fieldset></div>
+    <div class="fam-row"><span class="fam-label" data-say="rarity"></span><fieldset class="fam-seg" id="seg-rarity" aria-label="{{rarity}}"></fieldset></div>
+    <div class="fam-row"><span class="fam-label" data-say="count"></span><fieldset class="fam-seg" id="seg-count" aria-label="{{count}}"></fieldset></div>
   </div>
-  <div class="fam-row seedrow"><label class="fam-label" for="seed" data-say="seed"></label><input id="seed" class="fam-field" data-mono="true" autocomplete="off" spellcheck="false" title="{{seedTip}}" data-testid="seed"><button type="button" id="again" class="fam-button" data-primary="true" data-say="again" data-testid="again"></button></div>
-  <div class="actions"><span class="fam-label" data-say="textFormat"></span><span class="fam-seg" id="seg-format" role="group" aria-label="{{textFormat}}" title="{{formatTip}}" data-testid="seg-format"></span><button type="button" id="copy-all" class="fam-button" data-say="copyAll"></button><button type="button" id="txt" class="fam-button" data-say="txt" data-testid="txt"></button><button type="button" id="csv" class="fam-button" data-say="csv"></button><button type="button" id="json" class="fam-button" data-say="json"></button><span id="copied" class="note" aria-live="polite"></span></div>
+  <div class="fam-row seedrow"><label class="fam-label" for="seed" data-say="seed">{{seed}}</label><input id="seed" class="fam-field" data-mono="true" autocomplete="off" spellcheck="false" title="{{seedTip}}" data-testid="seed"><button type="button" id="again" class="fam-button" data-primary="true" data-say="again" data-testid="again"></button></div>
+  <div class="actions"><span class="fam-label" data-say="textFormat"></span><fieldset class="fam-seg" id="seg-format" aria-label="{{textFormat}}" title="{{formatTip}}" data-testid="seg-format"></fieldset><button type="button" id="copy-all" class="fam-button" data-say="copyAll"></button><button type="button" id="txt" class="fam-button" data-say="txt" data-testid="txt"></button><button type="button" id="csv" class="fam-button" data-say="csv"></button><button type="button" id="json" class="fam-button" data-say="json"></button><span id="copied" class="note" aria-live="polite"></span></div>
   <div id="results" class="results" data-testid="results" aria-live="polite"></div>
 </section>
 
 <section class="panel" data-panel="kept" hidden data-testid="kept">
   <p data-say="keptIntro"></p>
-  <div class="actions"><span class="fam-label" data-say="textFormat"></span><span class="fam-seg" id="kept-seg-format" role="group" aria-label="{{textFormat}}" title="{{formatTip}}"></span><button type="button" id="kept-copy-all" class="fam-button" data-say="copyAll"></button><button type="button" id="kept-txt" class="fam-button" data-say="txt" data-testid="kept-txt"></button><button type="button" id="kept-csv" class="fam-button" data-say="csv"></button><button type="button" id="kept-json" class="fam-button" data-say="json"></button><button type="button" id="kept-clear" class="fam-button" data-danger="true" data-say="keptClear" data-testid="kept-clear"></button><span id="kept-copied" class="note" aria-live="polite"></span></div>
+  <div class="actions"><span class="fam-label" data-say="textFormat"></span><fieldset class="fam-seg" id="kept-seg-format" aria-label="{{textFormat}}" title="{{formatTip}}"></fieldset><button type="button" id="kept-copy-all" class="fam-button" data-say="copyAll"></button><button type="button" id="kept-txt" class="fam-button" data-say="txt" data-testid="kept-txt"></button><button type="button" id="kept-csv" class="fam-button" data-say="csv"></button><button type="button" id="kept-json" class="fam-button" data-say="json"></button><button type="button" id="kept-clear" class="fam-button" data-danger="true" data-say="keptClear" data-testid="kept-clear"></button><span id="kept-copied" class="note" aria-live="polite"></span></div>
   <div id="kept-out" class="results" data-testid="kept-out"></div>
 </section>
 
@@ -43,10 +43,10 @@
   <p data-say="convertIntro"></p>
   <input id="convert" class="fam-field wide" autocomplete="off" spellcheck="false" placeholder="{{convertPlaceholder}}" aria-label="{{tabConvert}}" data-testid="convert">
   <dl id="convert-out" class="pairs"></dl>
-  <h2 data-say="split"></h2>
+  <h2 data-say="split">{{split}}</h2>
   <input id="split" class="fam-field wide" autocomplete="off" spellcheck="false" placeholder="{{splitPlaceholder}}" aria-label="{{split}}">
   <dl id="split-out" class="pairs" aria-live="polite"></dl>
-  <h2 data-say="check"></h2>
+  <h2 data-say="check">{{check}}</h2>
   <div class="fam-row"><input id="check-name" class="fam-field" placeholder="翔太" aria-label="{{checkName}}"><input id="check-kana" class="fam-field" placeholder="しょうた" aria-label="{{checkKana}}"></div>
   <p id="check-out" class="verdict" aria-live="polite"></p>
 </section>
@@ -59,11 +59,11 @@
   <p data-say="embedIntro"></p>
   <kazoku-embed-panel id="embed-panel" sizes="280 360 480" size="360" aspect="1.1667" data-testid="embed-panel">
     <div slot="options" class="embed-options">
-      <div class="fam-row"><span class="fam-label" id="embed-kind-label"></span><div class="fam-seg" id="embed-kind" role="group" aria-labelledby="embed-kind-label" data-testid="embed-kind"></div></div>
-      <div class="fam-row" data-embed-person><span class="fam-label" id="embed-gender-label"></span><div class="fam-seg" id="embed-gender" role="group" aria-labelledby="embed-gender-label"></div></div>
-      <div class="fam-row" data-embed-person><span class="fam-label" id="embed-era-label"></span><div class="fam-seg" id="embed-era" role="group" aria-labelledby="embed-era-label"></div></div>
-      <div class="fam-row"><span class="fam-label" id="embed-count-label"></span><div class="fam-seg" id="embed-count" role="group" aria-labelledby="embed-count-label"></div></div>
-      <div class="fam-row"><label class="fam-label" for="embed-seed" id="embed-seed-label"></label><input id="embed-seed" class="fam-field" data-mono="true" autocomplete="off" spellcheck="false"></div>
+      <div class="fam-row"><span class="fam-label" id="embed-kind-label"></span><fieldset class="fam-seg" id="embed-kind" aria-labelledby="embed-kind-label" data-testid="embed-kind"></fieldset></div>
+      <div class="fam-row" data-embed-person><span class="fam-label" id="embed-gender-label"></span><fieldset class="fam-seg" id="embed-gender" aria-labelledby="embed-gender-label"></fieldset></div>
+      <div class="fam-row" data-embed-person><span class="fam-label" id="embed-era-label"></span><fieldset class="fam-seg" id="embed-era" aria-labelledby="embed-era-label"></fieldset></div>
+      <div class="fam-row"><span class="fam-label" id="embed-count-label"></span><fieldset class="fam-seg" id="embed-count" aria-labelledby="embed-count-label"></fieldset></div>
+      <div class="fam-row"><label class="fam-label" for="embed-seed" id="embed-seed-label">{{seed}}</label><input id="embed-seed" class="fam-field" data-mono="true" autocomplete="off" spellcheck="false"></div>
     </div>
   </kazoku-embed-panel>
 </section>

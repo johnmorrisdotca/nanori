@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { checkReading, search, toRomaji, waysToWrite } from "../src/index.ts";
 import { dictionaryWaysToWrite, isDictionaryName } from "../src/jmnedict.ts";
 import { compareReadings, isHiragana, isKatakana, normalizeKana, normalizeWidth, sortByReading, toHalfWidthKatakana, toHiragana, toKatakana } from "../src/kana.ts";

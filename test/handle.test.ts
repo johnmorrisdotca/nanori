@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
-import { checkGivenName, checkReading, edgeCases, formatName, person, readingsOf, ruby, sameName, splitName, toCSV, toSQL, toStandardForms, waysToWrite, generateFullNames, generateSurnames, getStats, fakerPerson } from "../src/index.ts";
+import { test } from "vitest";
+import { checkGivenName, checkReading, edgeCases, formatName, person, readingsOf, ruby, sameName, splitName, toCSV, toJSON, toSQL, toStandardForms, waysToWrite, generateFullNames, generateSurnames, getStats, fakerPerson } from "../src/index.ts";
 import { search } from "../src/full.ts";
 
 test("split a full name with no space", () => {
@@ -80,4 +80,27 @@ test("a faker-style person", () => {
   const f = fakerPerson({ seed: 1, script: "romaji" });
   assert.match(f.fullName(), /^[A-Z][^ ]+ [A-Z]/);
   assert.match(fakerPerson({ seed: 1 }).lastName(), /^[\p{Script=Han}々ヶノ]+$/u);
+});
+
+test("exporters keep column order, quote punctuation and handle empty input", () => {
+  const original = person({ seed: "fixture", today: "2026-12-07" });
+  const fixture = { ...original, family: { ...original.family, romaji: 'A,"B"\nC' } };
+  assert.equal(toCSV([fixture], { columns: ["age", "family_romaji"] }), `age,family_romaji\r\n${fixture.age},"A,""B""\nC"\r\n`);
+  assert.equal(toCSV([], { columns: ["age"] }), "age\r\n");
+  assert.equal(toCSV([]), toCSV([fixture]).split("\r\n")[0] + "\r\n");
+  assert.equal(toJSON([], { indent: 0 }), "[]");
+  assert.deepEqual(JSON.parse(toJSON([fixture], { full: true, indent: 0 })), [fixture]);
+  assert.equal(toSQL([], { table: "fixtures.people" }), "");
+  assert.equal(toSQL([fixture], { table: "fixtures.people", columns: ["age"] }), `INSERT INTO fixtures.people (age) VALUES\n  (${fixture.age});\n`);
+});
+
+test("formatting keeps the caller's script, order and honorific", () => {
+  const p = person({ seed: "fixture", today: "2026-12-07" });
+  assert.equal(formatName(p, { order: "western", separator: "・", honorific: "sama" }), `${p.given.kanji}・${p.family.kanji}様`);
+  assert.equal(formatName(p, { order: "japanese", script: "romaji", honorific: "kun" }), `${p.family.romaji} ${p.given.romaji}-kun`);
+  assert.equal(formatName(p, { part: "given", script: "passport", honorific: "chan" }), `${p.given.passport}-CHAN`);
+  assert.equal(formatName(p, { part: "given", script: "hiragana", honorific: "sensei" }), `${p.given.hiragana}せんせい`);
+  assert.equal(formatName(p, { part: "family", script: "katakana", honorific: "san" }), `${p.family.katakana}サン`);
+  assert.throws(() => formatName(p, { honorific: "invalid" as never }), /unknown honorific/);
+  assert.match(ruby(p.family, { kana: "katakana" }), /<rt>[ァ-ヺー]+<\/rt>/);
 });

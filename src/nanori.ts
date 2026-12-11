@@ -114,7 +114,8 @@ function unpackHashes(packed: readonly string[], into: Set<number>): Set<number>
       const d = LETTERS.indexOf(ch);
       gap = gap * 32 + (d & 31);
       if (d < 32) {
-        into.add((last += gap));
+        last += gap;
+        into.add(last);
         gap = 0;
       }
     }
@@ -222,7 +223,10 @@ export function createNanori(load: () => DataSources) {
   const madeGiven = new WeakMap<Entry, GivenName>();
   function givenName(entry: Entry): GivenName {
     let g = madeGiven.get(entry);
-    if (!g) madeGiven.set(entry, (g = freeze({ ...makePart(entry), kind: "given", gender: genderOf(entry), maleShare: Math.round(maleShare(entry) * 1000) / 1000 })));
+    if (!g) {
+      g = freeze({ ...makePart(entry), kind: "given", gender: genderOf(entry), maleShare: Math.round(maleShare(entry) * 1000) / 1000 });
+      madeGiven.set(entry, g);
+    }
     return g;
   }
 
@@ -340,7 +344,7 @@ export function createNanori(load: () => DataSources) {
     const wanted = o.themes?.length ? o.themes.reduce((bits, t) => bits | (1 << THEME_KEYS.indexOf(t)), 0) : 0;
     return entries.filter((e) => (o.length === undefined || (o.legacy ? [...e.kanji].filter(isKanjiChar).length : [...e.kanji].length) === o.length) && (!wanted || e.themes & wanted));
   }
-  function rarityWeights(entries: Entry[], weights: number[], rarity: PickOptions["rarity"] = "common"): number[] {
+  function rarityWeights(weights: number[], rarity: PickOptions["rarity"] = "common"): number[] {
     if (rarity === "common") return weights;
     if (rarity === "mixed") return weights.map(Math.sqrt);
     if (rarity === "rare") {
@@ -364,12 +368,15 @@ export function createNanori(load: () => DataSources) {
     const entries = source();
     let w = entries.map(weightOf);
     const kept = entries.filter((_, i) => w[i]! > 0);
-    w = rarityWeights(kept, w.filter((x) => x > 0), rarity);
+    w = rarityWeights(w.filter((x) => x > 0), rarity);
     const final = kept.filter((_, i) => w[i]! > 0);
     const weights = w.filter((x) => x > 0);
     const cumulative = new Float64Array(weights.length);
     let run = 0;
-    weights.forEach((x, i) => (cumulative[i] = run += x));
+    for (const [i, x] of weights.entries()) {
+      run += x;
+      cumulative[i] = run;
+    }
     p = { entries: final, cumulative };
     pools.set(key, p);
     return p;
@@ -448,10 +455,17 @@ export function createNanori(load: () => DataSources) {
   // A name equal to a famous living person's, or one the caller excludes, is drawn again: the written name is compared, so another reading
   // of the same characters does not slip through.
   const keys = new WeakMap<Entry, string>();
-  const keyOf = (e: Entry) => keys.get(e) ?? (keys.set(e, writtenKey(e.kanji)), keys.get(e)!);
+  const keyOf = (e: Entry) => {
+    let key = keys.get(e);
+    if (key === undefined) {
+      key = writtenKey(e.kanji);
+      keys.set(e, key);
+    }
+    return key;
+  };
   function blocked(o: PersonOptions, family: Entry, given: Entry, excluded: Set<string> | null): boolean {
     const key = keyOf(family) + keyOf(given);
-    return (o.avoidFamous !== false && data().famous.has(nameHash(key))) || (excluded !== null && excluded.has(key));
+    return (o.avoidFamous !== false && data().famous.has(nameHash(key))) || (excluded?.has(key) ?? false);
   }
   const excludedOf = (o: PersonOptions) => (o.exclude?.length ? new Set(o.exclude.map(writtenKey)) : null);
   /** The day ages count to and the span of birth dates, worked out once for a batch. */
@@ -606,7 +620,12 @@ export function createNanori(load: () => DataSources) {
     if (p.entries.length < count) fail(`only ${p.entries.length} different names fit these options`);
     const out = new Set<Entry>();
     for (let tries = 0; out.size < count && tries < count * 20 + 50; tries++) out.add(pick(p, random));
-    if (out.size < count) for (const e of [...p.entries].sort((a, b) => b.count - a.count)) if (out.size < count) out.add(e);
+    if (out.size < count) {
+      for (const e of [...p.entries].sort((a, b) => b.count - a.count)) {
+        out.add(e);
+        if (out.size === count) break;
+      }
+    }
     return [...out];
   }
 
@@ -759,8 +778,7 @@ export function createNanori(load: () => DataSources) {
     const { candidates, abstention } = splitNameCandidates(full, reading);
     const first = candidates[0];
     if (first) {
-      const result: SplitResult & Partial<Pick<SplitCandidate, "evidence">> = { ...first };
-      delete result.evidence;
+      const { evidence: _evidence, ...result } = first;
       return result;
     }
     if (abstention === "invalid-input" || abstention === "too-short") return null;

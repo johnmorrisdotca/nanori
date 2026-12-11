@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { family, givenName, givenNames, people, person, personStream, surname, surnames } from "../src/index.ts";
 import * as full from "../src/full.ts";
 

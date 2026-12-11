@@ -39,7 +39,14 @@ function unihan() {
   mkdirSync(dir, { recursive: true });
   execFileSync("unzip", ["-o", "-q", join(SRC, "Unihan.zip"), "-d", dir]);
   const info = new Map();
-  const get = (ch) => info.get(ch) ?? (info.set(ch, {}), info.get(ch));
+  const get = (ch) => {
+    let one = info.get(ch);
+    if (!one) {
+      one = {};
+      info.set(ch, one);
+    }
+    return one;
+  };
   for (const file of ["Unihan_Readings.txt", "Unihan_OtherMappings.txt", "Unihan_IRGSources.txt", "Unihan_Variants.txt"]) {
     for (const line of readFileSync(join(dir, file), "utf8").split("\n")) {
       const m = /^U\+([0-9A-F]+)\t(kDefinition|kJapanese|kJoyoKanji|kJinmeiyoKanji|kTotalStrokes|kSemanticVariant|kZVariant|kJapaneseNewVariant|kJapaneseOldVariant)\t(.*)$/.exec(line);
@@ -55,7 +62,10 @@ function unihan() {
       else if (m[2] === "kJoyoKanji") one.joyo = true;
       else if (m[2] === "kJinmeiyoKanji") one.jinmeiyo = true;
       else if (m[2] === "kTotalStrokes") one.strokes = Number(value.split(" ")[0]);
-      else (one.variants ??= []).push(...value.split(" ").map((v) => String.fromCodePoint(parseInt(v.slice(2).split("<")[0], 16))));
+      else {
+        one.variants ??= [];
+        one.variants.push(...value.split(" ").map((v) => String.fromCodePoint(parseInt(v.slice(2).split("<")[0], 16))));
+      }
     }
   }
   return info;
@@ -285,7 +295,10 @@ const WHOLE = `明日 あす 今日 きょう 五月 さつき 弥生 やよい 
 東風 こち 東雲 しののめ 和泉 いずみ 出雲 いずも 春日 かすが 我孫子 あびこ 御手洗 みたらい 十河 そごう 九十九 つくも 月見里 やまなし 四月一日 わたぬき
 八月一日 ほずみ 刑部 おさかべ 主計 かずえ 土師 はじ 吹雪 ふぶき 向日葵 ひまわり 日向 ひゅうが 木綿 ゆう 狩野 かのう 胡桃 くるみ 雲雀 ひばり 紫陽花 あじさい 柳生 やぎゅう 右衛門 えもん`
   .split(/\s+/)
-  .reduce((out, w, i, all) => (i % 2 ? out : [...out, [w, all[i + 1]]]), []);
+  .reduce((out, w, i, all) => {
+    if (i % 2 === 0) out.push([w, all[i + 1]]);
+    return out;
+  }, []);
 const voiced = (r) => (VOICE[r[0]] ? VOICE[r[0]] + r.slice(1) : r);
 const readAsWhole = (kanji, kana) => WHOLE.some(([run, r]) => kanji.includes(run) && (kana.includes(r) || kana.includes(voiced(r))));
 // A piece never starts with a small kana, ん or ー (日向 ひ.ゅうが is no split), and never ends inside a syllable (柳生 やぎゅ.う).
@@ -351,7 +364,14 @@ function candidates(ch) {
   return out;
 }
 const candCache = new Map();
-const cands = (ch) => candCache.get(ch) ?? (candCache.set(ch, candidates(ch)), candCache.get(ch));
+const cands = (ch) => {
+  let one = candCache.get(ch);
+  if (!one) {
+    one = candidates(ch);
+    candCache.set(ch, one);
+  }
+  return one;
+};
 /**
  * The best split of `kana` among the characters of `kanji`, or null. With `wild`, one kanji may take any 1 to 4 kana (it is then learnt),
  * but only when every other kanji takes a full reading: a guess beside a mere front part (蔵人 く.ろうど) is not a split.
@@ -612,7 +632,7 @@ for (let i = 0; i < [...ITAIJI].length; i += 2) {
 }
 const nameKanji = new Set(ALL.flatMap((e) => [...e.kanji]));
 const decadePeopleAll = new Array(DECADES).fill(0);
-for (const e of given.values()) e.decades.forEach((n, i) => (decadePeopleAll[i] += n));
+for (const e of given.values()) for (const [i, n] of e.decades.entries()) decadePeopleAll[i] += n;
 writeFileSync(
   join(OUT, "lists.ts"),
   `${HEADER(UNIHAN)}// Data: Unicode License v3. The lists themselves are the Ministry of Justice's (人名用漢字) and the Agency for Cultural Affairs' (常用漢字表).\n` +
@@ -682,7 +702,7 @@ const coverage = (list, n) => (total(list.slice(0, n)) / Math.max(1, total(list)
 const sources = {};
 if (existsSync(join(SRC, "sha256.json"))) Object.assign(sources, JSON.parse(readFileSync(join(SRC, "sha256.json"), "utf8")));
 const decadePeople = new Array(DECADES).fill(0);
-for (const e of GIVEN) e.decades.forEach((n, i) => (decadePeople[i] += n));
+for (const e of GIVEN) for (const [i, n] of e.decades.entries()) decadePeople[i] += n;
 const stats = {
   built: day,
   datasetVersion,

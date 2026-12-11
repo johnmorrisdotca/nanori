@@ -9,3 +9,6 @@ playwright-report/
 .usage/
 .readme-examples/
 .docs-examples/
+coverage/
+.env*
+!.env.example

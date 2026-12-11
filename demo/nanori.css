@@ -10,7 +10,7 @@
 .seedrow .fam-label { min-width: 6.5rem; }
 .actions { grid-area: actions; }
 .results { grid-area: results; }
-[data-panel="kept"] .actions, [data-panel="kept"] .results { grid-area: auto; }
+fieldset.fam-seg { min-inline-size: 0; margin: 0; padding: 0; border: 0; }
 .fam-tabs { margin-bottom: 14px; overflow-x: auto; }
 .fam-tabs button { white-space: nowrap; padding: 0 10px; }
 .panel { display: grid; gap: 10px; }
@@ -25,6 +25,7 @@
 .note { color: var(--muted); font-size: .85rem; }
 .results { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
 .results.small { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+[data-panel="kept"] .actions, [data-panel="kept"] .results { grid-area: auto; }
 .card { border: 1px solid var(--rule); border-radius: 12px; background: var(--surface); padding: 12px; display: grid; gap: 3px; align-content: start; }
 .card .kanji { font-size: 1.7rem; line-height: 1.9; font-weight: 600; }
 .card.small .kanji { font-size: 1.4rem; line-height: 1.4; }

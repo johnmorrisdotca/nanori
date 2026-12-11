@@ -10,7 +10,10 @@ export function crestTable(version: string, records: Records = MANIFEST): CrestT
   const crests: CrestTable["crests"] = {};
   for (const { id, families } of records) {
     for (const { ja, reading } of families) {
-      const ids = ((crests[ja] ??= {})[reading ?? ""] ??= []);
+      crests[ja] ??= {};
+      const key = reading ?? "";
+      crests[ja][key] ??= [];
+      const ids = crests[ja][key];
       if (!ids.includes(id)) ids.push(id);
     }
   }

@@ -46,7 +46,7 @@ This repo is one of the family of John Morris's npm packages. The rules every pa
 | Board | `modules` |
 | Title prefix and `--area` | `nanori` |
 | Ports | 8425 to 8449 only: 8425 the demo and dev server, 8426 the browser tests, 8427 the README pictures, 8428 and up anything else and worktrees. Every server and browser test names its port: `node scripts/dev.ts 8425` accepts no other block |
-| Checks before a push | `pnpm check` (lint, types, tests, build, the packed package, the size budgets), `pnpm test:demo` and `pnpm test:usage`; CI (`.github/workflows/ci.yml`) runs all three |
+| Checks before a push | `pnpm check` runs Biome, strict TypeScript, Vitest with its V8 coverage floor, the build, packed-package checks and size budgets. `pnpm test:demo` runs Playwright with screenshots and axe. CI (`.github/workflows/ci.yml`) runs both and `pnpm test:usage`. |
 | Release | `.github/workflows/release.yml`, run by pushing a `v*` tag: it checks the tag against `package.json` and the CHANGELOG, runs `pnpm check`, publishes to npm by trusted publishing (no token; the trusted publisher on npmjs.com names `release.yml`) and makes the GitHub release from CHANGELOG.md. Not until John says yes to the name and the first publish |
 | Hand-off project | `nanori` |
 
@@ -54,6 +54,7 @@ This repo is one of the family of John Morris's npm packages. The rules every pa
 
 Realistic Japanese people for test data, from real names weighted by how common they are, and the helpers apps need for Japanese names. `docs/design.md` says how it is built and why; `docs/coverage.md` what the data holds.
 
+- **Coverage thresholds only rise.** Use `pnpm lint` for Biome, `pnpm test` for Vitest and `pnpm test:coverage` for the V8 report. Raise each coverage threshold to the measured whole percentage when adding coverage. Use `pnpm test:demo` for Playwright behavior, Linux screenshots and axe.
 - **Every name comes from a named real-name source; never glue kanji together.** A family name or given name is in the data only because real people carry it (Wikidata, at least two people) or a dictionary of names lists it (JMnedict, the opt-in `/jmnedict` entry). No name is made by joining kanji or readings, and no list from a site whose terms forbid copying (the baby-name rankings of insurers and magazines) is used. Every source, its licence and what was taken is in `NOTICE.md` and `docs/provenance.md`.
 - **The data is generated.** `src/data/` and `data/stats.json` are written by `pnpm data` (`scripts/build-data.mjs`) from the raw files `pnpm sources` downloads to a folder outside the repo (`NANORI_SOURCES`). `pnpm refresh` does the whole update by hand (fetch, rebuild, checks, diff); nothing runs it on a timer. Never edit them by hand; never put a raw download in the repo. `docs/coverage.md` is written from `data/stats.json` by `node scripts/coverage.mjs`.
 - **The default import stays small.** The main entry holds the core names; the rest is behind `/full` and `/jmnedict`. `scripts/check-bytes.ts` holds each to a budget.

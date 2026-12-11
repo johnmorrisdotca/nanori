@@ -1,7 +1,7 @@
 // The generated docs are up to date with what they are made from, and every demo string has both languages.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { test } from "node:test";
+import { test } from "vitest";
 import { WORDS } from "../scripts/words.ts";
 
 test("every demo string is in English and Japanese, and listed in docs/strings-ja.md", () => {

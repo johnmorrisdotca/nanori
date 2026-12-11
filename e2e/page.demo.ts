@@ -74,7 +74,7 @@ test("Download TXT and Copy all write one name per line in the chosen format, fo
     await page.goto(`?seed=sakura&count=6&kind=${kind}`);
     const cards = page.getByTestId("results").getByTestId("card");
     const count = await cards.count();
-    const kanji = await cards.locator(".kanji").evaluateAll((nodes) => nodes.map((n) => { const one = n.cloneNode(true) as HTMLElement; one.querySelectorAll("rt, rp").forEach((x) => x.remove()); return one.textContent ?? ""; }));
+    const kanji = await cards.locator(".kanji").evaluateAll((nodes) => nodes.map((n) => { const one = n.cloneNode(true) as HTMLElement; for (const x of one.querySelectorAll("rt, rp")) x.remove(); return one.textContent ?? ""; }));
     const romaji = await cards.locator(".romaji").allTextContents();
     for (const [format, expected] of [
       ["kanji", (i: number) => kanji[i]!],
@@ -86,7 +86,7 @@ test("Download TXT and Copy all write one name per line in the chosen format, fo
       expect(download.suggestedFilename()).toBe("nanori-sakura.txt");
       const lines = (await readDownload(download)).trimEnd().split("\n");
       expect(lines).toHaveLength(count);
-      lines.forEach((line, i) => expect(line.replace(/\s+/g, " ")).toBe(expected(i).replace(/\s+/g, " ")));
+      for (const [i, line] of lines.entries()) expect(line.replace(/\s+/g, " ")).toBe(expected(i).replace(/\s+/g, " "));
       if (kind === "people" && browserName === "chromium") {
         await page.locator("#copy-all").click();
         await expect(page.locator("#copied")).not.toBeEmpty();

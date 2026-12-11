@@ -1,0 +1,47 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "extends": [
+    "@johnmorrisdotca/kazoku-ui/biome.json"
+  ],
+  "files": {
+    "includes": [
+      "**",
+      "!!src/data",
+      "!!data/stats.json",
+      "!!scripts/check-standard.mjs",
+      "!!LICENSES"
+    ]
+  },
+  "linter": {
+    "rules": {
+      "performance": {
+        "noDelete": "error"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "examples/**/*.tsx"
+      ],
+      "linter": {
+        "domains": {
+          "react": "recommended"
+        }
+      }
+    },
+    {
+      "includes": [
+        "examples/svelte/PeopleList.svelte",
+        "examples/vue/PeopleList.vue"
+      ],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedVariables": "off"
+          }
+        }
+      }
+    }
+  ]
+}
