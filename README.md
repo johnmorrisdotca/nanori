@@ -541,12 +541,12 @@ Nanori is one of forty-three packages, each made for the same site, each at
 ```sh
 pnpm install
 pnpm check          # lint, types, tests, build, the packed package, size budgets
-pnpm dev            # the demo on http://127.0.0.1:8950/
-pnpm test:demo      # the demo in a browser, on port 8951
+pnpm dev            # the demo on http://127.0.0.1:8425/
+pnpm test:demo      # the demo in a browser, on port 8426
 pnpm test:usage     # every example in examples/, built or opened as npm packs the package
 pnpm docs:check     # every example in the docs, type-checked and run
 pnpm refresh        # by hand, never on a timer: fetch the sources into ~/Projects/backups/nanori/<day>-sources, rebuild the data, run the quality checks, show the diff
-pnpm screenshots    # take this README's pictures again, on port 8952
+pnpm screenshots    # take this README's pictures again, on port 8427
 ```
 
 ## Contributing

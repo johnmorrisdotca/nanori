@@ -61,6 +61,6 @@ japanese, japanese-names, name-generator, japanese-name-generator, kanji, furiga
 pnpm refresh       # by hand, about monthly: fetch today's sources to ~/Projects/backups/nanori/<day>-sources and rebuild everything
 pnpm data          # rebuild from the newest sources folder: data, quality, coverage, Japanese strings
 pnpm check         # the gate; then pnpm test:demo and pnpm test:usage
-pnpm dev           # the demo on 8950
-pnpm screenshots   # README pictures, port 8952
+pnpm dev           # the demo on 8425
+pnpm screenshots   # README pictures, port 8427
 ```

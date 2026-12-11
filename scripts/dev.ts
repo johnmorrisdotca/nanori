@@ -1,11 +1,11 @@
-// A static server for ./site on this package's ports only (8950 to 8974): `node scripts/dev.ts 8950`. The port must be named.
+// A static server for ./site on this package's ports only (8425 to 8449): `node scripts/dev.ts 8425`. The port must be named.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import process from "node:process";
 
 const port = Number(process.argv[2] ?? process.env.PORT);
-if (!Number.isInteger(port) || port < 8950 || port > 8974) throw new Error("Name a port in 8950–8974: node scripts/dev.ts 8950");
+if (!Number.isInteger(port) || port < 8425 || port > 8449) throw new Error("Name a port in 8425–8449: node scripts/dev.ts 8425");
 const root = resolve("site");
 const types: Record<string, string> = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
 export const server = createServer(async (req, res) => {

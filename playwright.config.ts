@@ -1,8 +1,8 @@
-// The demo in a browser, at a phone's width and a desk's, served on this package's test port (8951).
+// The demo in a browser, at a phone's width and a desk's, served on this package's test port (8426).
 import { defineConfig, devices } from "@playwright/test";
 import { SOFTWARE_GL_ARGS } from "@johnmorrisdotca/kazoku-ui/testing";
 
-const PORT = 8951;
+const PORT = 8426;
 export default defineConfig({
   testDir: "e2e",
   testMatch: /.*\.demo\.ts/,
