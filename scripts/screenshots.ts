@@ -1,10 +1,10 @@
-// The README's pictures: the demo at a phone's width and a desk's, light and dark, served on port 8952 and written to docs/images/. `pnpm screenshots`.
+// The README's pictures: the demo at a phone's width and a desk's, light and dark, served on port 8427 and written to docs/images/. `pnpm screenshots`.
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import process from "node:process";
 import { chromium } from "@playwright/test";
 
-const PORT = 8952;
+const PORT = 8427;
 const out = "docs/images";
 mkdirSync(out, { recursive: true });
 const server = spawn(process.execPath, ["scripts/dev.ts", String(PORT)], { stdio: ["ignore", "pipe", "inherit"] });

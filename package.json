@@ -186,7 +186,7 @@
     "docs:site": "pnpm build && kazoku-docs-site build",
     "docs:check": "pnpm build && kazoku-docs-site check",
     "size": "kazoku-docs-site size",
-    "dev": "pnpm site && node scripts/dev.ts 8950",
+    "dev": "pnpm site && node scripts/dev.ts 8425",
     "test:usage": "pnpm site && node scripts/check-usage.mjs",
     "test:package": "pnpm build && node scripts/check-package.ts",
     "test:demo": "pnpm site && kazoku-docs-site build && playwright test",
