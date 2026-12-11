@@ -37,6 +37,8 @@ for (const name of ${JSON.stringify(imports)}) {
 const { people, person } = await import(${JSON.stringify(pkg.name)});
 assert.equal(people({ count: 100, seed: "pack" }).length, 100);
 assert.match(person().name.romaji, / /);
+const { toRomaji } = await import(${JSON.stringify(`${pkg.name}/romaji`)});
+assert.equal(toRomaji("とうきょう", "keyboard"), "toukyou");
 const { dictionaryWaysToWrite } = await import(${JSON.stringify(`${pkg.name}/jmnedict`)});
 assert.ok(dictionaryWaysToWrite("Haruto").length > 10);
 const { formFixtures } = await import(${JSON.stringify(`${pkg.name}/fixtures`)});

@@ -11,7 +11,7 @@ The package is ES modules with types and no dependency. Install it, import it, a
 npm install @johnmorrisdotca/nanori
 ```
 
-The package has no side effects, so a bundler drops what a page does not import. The main import is about 320 KB minified (132 KB gzipped) with the data in it; `toRomaji` alone is 4 KB. Import `@johnmorrisdotca/nanori/full` or `/jmnedict` only where a page needs every name or the dictionary: they are 1.2 MB and 4 MB, and a dynamic `import()` keeps them out of the first load.
+The package has no side effects, so a bundler drops what a page does not import. The main import is about 321 KB minified (132 KB gzipped) with the data in it. `toRomaji` alone is about 6 KB. Import `@johnmorrisdotca/nanori/full` or `/jmnedict` only where a page needs every name or the dictionary. The bundles are 1.2 MB and 4 MB respectively, and a dynamic `import()` keeps them out of the first load.
 
 ## Vite
 

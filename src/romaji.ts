@@ -1,4 +1,4 @@
-/** Kana to romaji in Hepburn (with long-vowel marks, plain ASCII, or as a Japanese passport writes it), and romaji back to kana. */
+/** Kana to romaji for names and typed searches, and romaji back to kana. */
 import { normalizeKana } from "./kana.ts";
 
 const BASE: Record<string, string> = {
@@ -21,6 +21,12 @@ const PASSPORT: Record<string, string> = {
   she: "shie", che: "chie", je: "jie", ti: "tei", di: "dei", dyu: "deyu", wi: "ui", we: "ue", wo: "uo",
   fa: "fua", fi: "fui", fe: "fue", fo: "fuo", va: "ba", vi: "bi", vu: "bu", ve: "be", vo: "bo",
 };
+const KEYBOARD_OVERRIDES: Record<string, string> = {
+  ゐ: "wi", ゑ: "we", を: "wo", ゎ: "ゎ",
+  "　": " ", "。": ".", "、": ",", "・": "/", "〜": "~",
+  "！": "!", "？": "?", "：": ":", "（": "(", "）": ")", "［": "[", "］": "]", "｛": "{", "｝": "}",
+  "「": "‘", "」": "’", "『": "“", "』": "”",
+};
 
 /**
  * How romaji is written. "hepburn" is modified Hepburn (as in Kenkyūsha's dictionary and the Library of Congress table): long vowels with a
@@ -31,7 +37,11 @@ const PASSPORT: Record<string, string> = {
  * "modified-hepburn" and "hepburn-passport" are the explicit names for "hepburn" and "passport". "kunrei" and "nihon-shiki" use
  * circumflexes for long vowels. Nihon-shiki distinguishes the kana that Kunrei merges (for example ぢ is di, not zi).
  *
- * A long vowel is joined only inside one piece of a reading: give the reading split by kanji when you have it, since まつうら as one
+ * "keyboard" keeps written vowels for typed searches (とうきょう is toukyou). After a katakana vowel sound, ー repeats the vowel.
+ * In hiragana, ー gives a hyphen.
+ * ん gives n, with an apostrophe before a full-size vowel or y kana (じゅんいち is jun'ichi, はんのう is hannou).
+ *
+ * In the other styles, a long vowel is joined only inside one piece of a reading: give the reading split by kanji when you have it, since まつうら as one
  * string is MATSURA, while ["まつ", "うら"] (松浦) is MATSUURA.
  *
  * @example
@@ -42,7 +52,53 @@ const PASSPORT: Record<string, string> = {
  * console.log(toRomaji("さとう", style));
  * ```
  */
-export type RomajiStyle = "hepburn" | "ascii" | "passport" | "modified-hepburn" | "hepburn-passport" | "kunrei" | "nihon-shiki";
+export type RomajiStyle = "hepburn" | "ascii" | "passport" | "modified-hepburn" | "hepburn-passport" | "kunrei" | "nihon-shiki" | "keyboard";
+
+function keyboardRomaji(text: string): string {
+  // Expand ー before folding katakana so a vowel written in hiragana stays distinct from a katakana prolongation.
+  let kana = "";
+  let prolongation = "-";
+  for (const ch of text) {
+    if (ch === "ー") {
+      kana += prolongation;
+    } else if (/[ァ-ヴヷ-ヺ]/u.test(ch)) {
+      const hiragana = String.fromCharCode(ch.charCodeAt(0) - 0x60);
+      const ending = (KEYBOARD_OVERRIDES[hiragana] ?? BASE[hiragana] ?? hiragana).slice(-1);
+      prolongation = "あいうえお"[VOWELS.indexOf(ending)] ?? "";
+      kana += hiragana;
+    } else {
+      kana += ch;
+      if (!/[・ヵヶ]/u.test(ch)) prolongation = "-";
+    }
+  }
+
+  let out = "";
+  let double = false;
+  const chars = [...kana];
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i]!;
+    const next = chars[i + 1] ?? "";
+    if (ch === "っ") {
+      double = true;
+      continue;
+    }
+    let roma = KEYBOARD_OVERRIDES[ch] ?? BASE[ch] ?? ch;
+    const small = SMALL_Y[next] ?? (next === "ぃ" || next === "ぇ" ? SMALL_V[next] : undefined);
+    if (small && /[きぎくしじちぢにひびぴふみりゔ]/u.test(ch)) {
+      const head = Y_SOUNDS[ch];
+      roma = head && next !== "ぃ" ? head + small : (head ?? roma.slice(0, -1)) + "y" + small;
+      i++;
+    } else if (!double && ch === "ん" && /[あいうえおやゆよ]/u.test(next)) {
+      roma += "'";
+    }
+    if (double && BASE[ch] && /^[bcdfghjkmprstvwz]/.test(roma)) {
+      out += roma.startsWith("ch") ? "t" : roma[0];
+    }
+    out += roma;
+    double = false;
+  }
+  return out;
+}
 
 /** The syllables of the reading, each with the piece (kanji or morpheme) it belongs to. */
 function syllables(pieces: readonly string[], passport: boolean, kunrei: boolean, nihon: boolean): Array<[string, number]> {
@@ -99,7 +155,8 @@ function syllables(pieces: readonly string[], passport: boolean, kunrei: boolean
  * Kana to romaji. `kana` may be the reading split into the kana of each kanji: long vowels are joined only inside one piece, so 井上 (い, のうえ) is Inoue, not Inōe.
  *
  * @param kana The reading in kana, or an array of the reading of each piece.
- * @param style `"modified-hepburn"` (default), `"hepburn-passport"`, `"kunrei"`, `"nihon-shiki"` or `"ascii"`. `"hepburn"` and `"passport"` are aliases.
+ * @param style `"modified-hepburn"` (default), `"hepburn-passport"`, `"kunrei"`, `"nihon-shiki"`, `"ascii"` or `"keyboard"` for typed searches.
+ * `"hepburn"` and `"passport"` are aliases.
  * @returns The romaji, in lower case except for passport style, which is upper case.
  * @example
  * ```ts
@@ -110,6 +167,7 @@ function syllables(pieces: readonly string[], passport: boolean, kunrei: boolean
  * ```
  */
 export function toRomaji(kana: string | readonly string[], style: RomajiStyle = "hepburn"): string {
+  if (style === "keyboard") return keyboardRomaji(typeof kana === "string" ? kana : kana.join(""));
   const passport = style === "passport" || style === "hepburn-passport";
   const nihon = style === "nihon-shiki";
   const kunrei = nihon || style === "kunrei";

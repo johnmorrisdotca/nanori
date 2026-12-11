@@ -92,7 +92,7 @@ Measured on 2026-12-07 (theirs from version 1.0.0's `lib/database.js`; ours from
 | Name helpers (split, convert, sort, validate) | no | yes |
 | Types | no | TypeScript |
 | Module | CommonJS | ESM (and `require` on Node 22+) |
-| Size, bundled and minified (gzip) | 280 KB (41 KB) | main import 319 KB (132 KB); `/full` 1.2 MB (403 KB); `toRomaji` alone 4 KB (2 KB) |
+| Size, bundled and minified (gzip) | 280 KB (41 KB) | main import 321 KB (132 KB); `/full` 1.2 MB (403 KB); `toRomaji` alone 6 KB (3 KB) |
 
 ## Use it in your project
 
@@ -400,7 +400,7 @@ Every function takes one options object; every option is optional.
 | `toRomaji(kana, style)`, `fromRomaji`, `romajiKey` | romaji |
 | `stats()` | counts |
 
-`toRomaji` accepts `"modified-hepburn"` (macrons), `"hepburn-passport"`, `"kunrei"`, `"nihon-shiki"` and `"ascii"`. The earlier names `"hepburn"` and `"passport"` are aliases. See [Names in forms](docs/guides/names-in-forms.md#kana-and-romaji) for the spelling rules. `normalizeKana` gives the full-width hiragana used to match readings, including expanded repeat marks.
+`toRomaji` accepts `"modified-hepburn"` (macrons), `"hepburn-passport"`, `"kunrei"`, `"nihon-shiki"`, `"ascii"` and `"keyboard"` (typed readings such as `toukyou` for とうきょう). The earlier names `"hepburn"` and `"passport"` are aliases. See [Names in forms](docs/guides/names-in-forms.md#kana-and-romaji) for the spelling rules. `normalizeKana` gives the full-width hiragana used to match readings, including expanded repeat marks.
 
 Options: `seed`, `gender` (`male`, `female`, `unisex`, `any`), `era` (`meiji`, `taisho`, `showa`, `heisei`, `reiwa`), `decade` (1950), `born` (`{ from, to }`, default 1950 to 2007), `rarity`, `region`, `length` (characters), `themes`, `widen` (default true: when the years asked for are thin in the data, take given names from the nearest decades; false to refuse), `today` (the date ages count to and no birth date passes: `"YYYY-MM-DD"`, or a `Date` read as the day it is in Japan, UTC+9, so it is the same on every machine; set it for output that never changes), `avoidFamous` (default true), `exclude` (written full names never to give). `people` adds `count`, `femaleShare` and `unique` (`true`, `"written"` or `false`). `gender` picks the given names: `"unisex"` gives names borne by both, and each person is still male or female, drawn by how the name's bearers are split; in `family()` it applies to the children.
 
@@ -421,7 +421,7 @@ The package draws nothing; the demo uses the family's stylesheet.
 - Ages count to today unless `today` is given, so output with a seed but no `today` changes age on birthdays.
 - **How common** (`rarity`) means how many notable people in Wikidata carry a name, not a census: close for family names, rougher for given names, and thinnest after 2000.
 - **`widen: false`** promises names with counted bearers in the decades the years touch, not on the exact days: the counts are by decade. Without it, Reiwa takes the 2000s' names.
-- **Romaji and boundaries.** Long vowels are joined only inside one kanji's reading. A reading given as one string cannot show where the kanji meet, so `toRomaji("まつうら", "passport")` is `MATSURA` while `toRomaji(["まつ", "うら"], "passport")` (松浦) is `MATSUURA`; names from the data carry their split and are right.
+- **Romaji and boundaries.** Name spellings join long vowels only inside one kanji's reading. A reading given as one string cannot show where the kanji meet, so `toRomaji("まつうら", "passport")` is `MATSURA` while `toRomaji(["まつ", "うら"], "passport")` (松浦) is `MATSUURA`; names from the data carry their split and are right.
 - **Famous names.** The check covers living people in the source with Wikipedia articles in 12 or more languages whose full name the data can make: 3,071 names for the main import and 2,142 more for `/full`, stored as hashes, not names. It compares written names, so another reading does not slip through. Someone less famous (articles in one or two languages) or missing from Wikidata is not covered, which keeps the main import small; `exclude` is there for those.
 - **Readings and the law.** Since 26 May 2025 the family register (戸籍 koseki) records a reading, which must be one generally accepted for the name's characters. `checkReading` says "unlikely" for a reading its data does not support; that is a prompt to ask the person, not a legal ruling.
 

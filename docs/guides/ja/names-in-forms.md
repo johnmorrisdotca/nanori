@@ -106,6 +106,17 @@ import { toRomaji } from "@johnmorrisdotca/nanori/romaji";
 console.log(toRomaji(["こ", "うら"]), toRomaji("こうら"));
 ```
 
+ローマ字で読みを検索する場合は、`RomajiStyle` に `"keyboard"` を指定します。読みの母音をそのまま書くので、「とうきょう」は `toukyou`、「じゅうどう」は `juudou` になります。小さい「っ」の後では、原則として次の子音を重ねます（「がっこう」は `gakkou`、「まっちゃ」は `matcha`）。「ん」は `n` で、次の音も n で始まる場合は `nn` になります（「はんのう」は `hannou`）。「あいうえお」や「やゆよ」の前では `n'` になります（「じゅんいち」は `jun'ichi`）。カタカナの母音の後に「ー」が続くと、その母音を重ねます（「ゲーム」は `geemu`）。ひらがなの「ー」はハイフンになります（「げーむ」は `ge-mu`）。
+
+```ts
+import { toRomaji, type RomajiStyle } from "@johnmorrisdotca/nanori/romaji";
+
+const style: RomajiStyle = "keyboard";
+console.log(toRomaji("とうきょう", style), toRomaji("じゅうどう", style));
+```
+
+`"keyboard"` は、読みを配列で渡すと、つなげてから変換します。全角の仮名と一般的な日本語の句読点は変換し、漢字、ラテン文字、半角カタカナはそのまま残します。
+
 `romajiKey` は、どの書き方の名前も一つのキーにします（`Satō`、`Satou`、`Satoh`、`SATO` はどれも `sato`）。入力された文字と保存した文字を照らし合わせるときに使います。
 
 ## 半角カタカナと文字幅
@@ -120,7 +131,7 @@ console.log(toKatakana(normalizeWidth("ﾔﾏﾀﾞ　ＴＡＲＯ")));
 console.log(splitName(normalizeWidth("山田　太郎")));
 ```
 
-照合用の読みには `normalizeKana` を使えます。全角ひらがなにそろえ、分かれて入力された濁点・半濁点を前の文字に結合し、くり返し記号を展開します。ローマ字への変換、読み順の並べ替え、読みの検索にも同じ処理が使われます。入力された表記は別に残してください。
+照合用の読みには `normalizeKana` を使えます。全角ひらがなにそろえ、分かれて入力された濁点・半濁点を前の文字に結合し、くり返し記号を展開します。人名のローマ字表記、読み順の並べ替え、読みの検索にも同じ処理が使われます。入力された表記は別に残してください。
 
 ## 読み順に並べる
 
