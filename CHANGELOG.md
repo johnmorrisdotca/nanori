@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-11
+
 ### Added
 
 - `toRomaji(kana, "keyboard")` keeps written vowels for typed reading searches, such as `toukyou` and `juudou`.
