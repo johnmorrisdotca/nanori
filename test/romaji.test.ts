@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { fromRomaji, romajiKey, toRomaji } from "../src/romaji.ts";
+import { fromRomaji, romajiKey, toRomaji, type RomajiStyle } from "../src/romaji.ts";
 import { people } from "../src/full.ts";
 import given from "../src/data/given-core.ts";
 import surnames from "../src/data/surnames-core.ts";
@@ -47,6 +47,44 @@ test("named profiles distinguish the same reading", () => {
   assert.equal(toRomaji("はっちょう", "kunrei"), "hattyô");
   assert.equal(toRomaji("ぢゃ", "nihon-shiki"), "dya");
   assert.equal(toRomaji("サリー", "modified-hepburn"), "sarī");
+});
+
+test("keyboard romaji keeps the spellings used in typed reading searches", () => {
+  const style: RomajiStyle = "keyboard";
+  const readings = [
+    ["とうきょう", "toukyou"],
+    ["じゅうどう", "juudou"],
+    ["おおさか", "oosaka"],
+    ["おねえさん", "oneesan"],
+    ["がっこう", "gakkou"],
+    ["ニッシ", "nisshi"],
+    ["まっちゃ", "matcha"],
+    ["いっちょう", "itchou"],
+    ["あっ、そう", "a,sou"],
+    ["さん", "san"],
+    ["さんぽ", "sanpo"],
+    ["ほんま", "honma"],
+    ["はんのう", "hannou"],
+    ["んん", "nn"],
+    ["じゅんいち", "jun'ichi"],
+    ["しんよう", "shin'you"],
+    ["げーむ　ゲーム", "ge-mu geemu"],
+    ["シューズ", "shuuzu"],
+    ["トーキョー", "tookyoo"],
+    ["ウィンドウ", "uindou"],
+    ["お茶を飲む", "o茶wo飲mu"],
+    ["-た.べる・ABC", "-ta.beru/ABC"],
+    ["一ヶ月", "一ヶ月"],
+    ["ゐゑ", "wiwe"],
+    ["ｹﾞｰﾑ", "ｹﾞｰﾑ"],
+    ["", ""],
+  ] as const;
+  for (const [kana, romaji] of readings) {
+    assert.equal(toRomaji(kana, style), romaji, kana);
+  }
+  assert.equal(toRomaji(["とうき", "ょう"], style), "toukyou");
+  assert.equal(toRomaji(["じゅん", "いち"], style), "jun'ichi");
+  assert.equal(toRomaji([], style), "");
 });
 
 test("romaji however typed gives one key", () => {

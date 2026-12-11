@@ -98,13 +98,24 @@ console.log(fromRomaji("Jun'ichi"), fromRomaji("Satō"));
 
 Use `"modified-hepburn"` for macrons, `"hepburn-passport"` for uppercase passport spelling, `"kunrei"` for Kunrei-shiki, and `"nihon-shiki"` for Nihon-shiki. The last two use circumflexes. For example, はっちょう gives `hatchō`, `HATCHO`, or `hattyô`, and ぢ is `zi` in Kunrei-shiki and `di` in Nihon-shiki. The older names `"hepburn"` and `"passport"` still work. Check a person's actual passport for their registered spelling. [Ministry of Foreign Affairs passport table](https://www.ezairyu.mofa.go.jp/passport/hebon.html) · [Agency for Cultural Affairs, historical 1954 tables](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/roma/honbun.html)
 
-When the reading is known for each kanji, pass the pieces: long vowels are only joined inside a piece, so 小浦 (こ, うら) is `Koura`, not `Kōra`.
+When the reading is known for each kanji, pass the pieces. Name spellings only join long vowels inside a piece, so 小浦 (こ, うら) is `Koura`.
 
 ```ts
 import { toRomaji } from "@johnmorrisdotca/nanori/romaji";
 
 console.log(toRomaji(["こ", "うら"]), toRomaji("こうら"));
 ```
+
+For typed reading searches, pass `"keyboard"` as the `RomajiStyle`. This keeps the vowels written in the reading, so とうきょう gives `toukyou` and じゅうどう gives `juudou`. Small っ doubles the following consonant where applicable (がっこう gives `gakkou`, and まっちゃ gives `matcha`). ん gives `n`, yielding `nn` before another n sound (はんのう gives `hannou`), or `n'` before a full-size vowel or y kana (じゅんいち gives `jun'ichi`). After a katakana vowel sound, ー repeats the vowel (ゲーム gives `geemu`). In hiragana, ー gives a hyphen (げーむ gives `ge-mu`).
+
+```ts
+import { toRomaji, type RomajiStyle } from "@johnmorrisdotca/nanori/romaji";
+
+const style: RomajiStyle = "keyboard";
+console.log(toRomaji("とうきょう", style), toRomaji("じゅうどう", style));
+```
+
+The keyboard style joins an array of reading pieces before converting it. It converts full-width kana and common Japanese punctuation, and passes through kanji, Latin letters and half-width katakana.
 
 `romajiKey` turns any spelling of a name into one key (`Satō`, `Satou`, `Satoh` and `SATO` all give `sato`), for matching what people type against what you stored.
 
@@ -120,7 +131,7 @@ console.log(toKatakana(normalizeWidth("ﾔﾏﾀﾞ　ＴＡＲＯ")));
 console.log(splitName(normalizeWidth("山田　太郎")));
 ```
 
-Use `normalizeKana` for a canonical reading. It uses full-width hiragana, joins separate voicing marks and expands repeat marks. Romanization, sorting and reading lookups use the same normalization. Keep the original input for display.
+Use `normalizeKana` for a canonical reading. It uses full-width hiragana, joins separate voicing marks and expands repeat marks. Name romanization, sorting and reading lookups use the same normalization. Keep the original input for display.
 
 ## Sort by reading
 
