@@ -67,7 +67,7 @@ export type Rarity = "common" | "mixed" | "rare";
 export type Region = "hokkaido" | "tohoku" | "kanto" | "chubu" | "kansai" | "chugoku" | "shikoku" | "kyushu" | "okinawa";
 
 /**
- * A theme of meaning, from the English meanings of a name's kanji: sea, water, sky, seasons, flowers, plants, light, colours, virtue, wisdom, strength, peace, beauty, joy, animals, land, treasure, arts, numbers and birth-order.
+ * A theme of meaning, decided by checked lists of the kanji that mean it in a name: sea, water, sky, seasons, flowers, plants, light, colours, virtue, wisdom, strength, peace, beauty, joy, animals, land, treasure, arts, numbers and birth-order.
  *
  * @example
  * ```ts

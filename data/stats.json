@@ -1,6 +1,6 @@
 {
   "built": "2026-12-06",
-  "datasetVersion": "645f128c2d5564c1",
+  "datasetVersion": "9600e638e1f00bee",
   "people": {
     "inWikidataFiles": 164152,
     "split": 156869,
@@ -105,10 +105,10 @@
     "readings": 102300
   },
   "bytes": {
-    "surnames-core": 52732,
-    "surnames-more": 145127,
-    "given-core": 110973,
-    "given-more": 342529,
+    "surnames-core": 52733,
+    "surnames-more": 145173,
+    "given-core": 110251,
+    "given-more": 340111,
     "famous-core": 6356,
     "famous-more": 4687,
     "kanji-core": 43582,

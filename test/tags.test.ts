@@ -58,3 +58,13 @@ test("an era tag rests on when the bearers were born", () => {
   assert.ok(findNames("大正の名前", { limit: 20 }).every((name) => name.kind === "given" && tagsOfName(name).includes("taisho")));
   assert.ok(!findNames("令和の名前").some((name) => name.kanji === "トメ"));
 });
+
+test("a theme comes from what the kanji means in a name", () => {
+  const themes = (kanji: string, kind: "family" | "given") => search(kanji, { kind }).find((name) => name.kanji === kanji)!.themes as string[];
+  assert.ok(!themes("和子", "given").includes("plants"));
+  assert.ok(themes("熊谷", "family").includes("animals"));
+  assert.ok(!themes("熊谷", "family").includes("light"));
+  assert.ok(!themes("小倉", "family").includes("sea"));
+  assert.ok(themes("小泉", "family").includes("water"));
+  assert.ok(!themes("小泉", "family").includes("seasons"));
+});

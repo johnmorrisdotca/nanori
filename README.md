@@ -81,8 +81,8 @@ For repeatable fixtures, pin the package version, import the same entry point, a
   <br>**名前の順序、敬称、ふりがな**を指定できます。名字を先にする日本式と下の名前を先にする西洋式を選べます。敬称には「さん」「様」「君」「ちゃん」「先生」が使えます。HTMLのルビでは、漢字一字ずつに読みを付け、名前全体で一つの読みになる場合は名前全体に付けます。
 - **Regions**: family names typical of Okinawa, Tōhoku and seven other regions, from where people were born.
   <br>**地域**を指定すると、沖縄や東北など9地域に多い名字を選べます。地域は人の出生地をもとにしています。
-- **Themes**: 20 themes from the kanji's meanings (sea, sky, seasons, flowers, colours, virtue, numbers, birth order and more).
-  <br>**テーマ**は、海、空、季節、花、色、美徳、数字、きょうだいの出生順など、漢字の意味に基づく20種類です。
+- **Themes**: 20 themes (sea, sky, seasons, flowers, colours, virtue, numbers, birth order and more). Each is decided by a hand-checked list of the kanji that mean it in a name; joy includes good fortune.
+  <br>**テーマ**は、海、空、季節、花、色、美徳、数字、きょうだいの出生順などの20種類です。名前の中でその意味を持つ漢字を一覧にして、一字ずつ確かめて決めています。喜びのテーマには縁起のよい漢字も入ります。
 - **Kinds of name**: `findNames("Okinawan surnames")` or `findNames("平成の名前")` from `/tags` finds names by family or given, common or rare, how they are written, region, era and theme; `tagsOfName` gives one name's tags.
   <br>**名前の種類**で探せます。`/tags` の `findNames("沖縄の名字")` や `findNames("平成の名前")` は、名字か下の名前か、よくあるか珍しいか、書き方、地域、時代、テーマから名前を探します。`tagsOfName` は、一つの名前のタグを返します。
 - **Validation**: is a kanji allowed in a given name today (jōyō and jinmeiyō, all 2,140 + 864), stroke counts, does a furigana fit a name, old kanji forms (髙 and 高).
