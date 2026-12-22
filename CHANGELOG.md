@@ -6,6 +6,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A `/tags` entry: find names by kind in English or Japanese, such as Okinawan surnames, Heisei-era names or names with uncommon kanji, and read any name's tags. `/tags` を追加しました。沖縄に多い名字、平成の名前、常用漢字でない漢字を使う名前などの種類を、英語か日本語で指定して名前を探せます。どの名前のタグも調べられます。
+
 ### Changed
 
 - The README is in English and Japanese, and the package keywords are narrowed to forty. README を英語と日本語で書き、パッケージのキーワードを40個にしました。

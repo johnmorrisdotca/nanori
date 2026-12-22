@@ -83,6 +83,8 @@ For repeatable fixtures, pin the package version, import the same entry point, a
   <br>**地域**を指定すると、沖縄や東北など9地域に多い名字を選べます。地域は人の出生地をもとにしています。
 - **Themes**: 20 themes from the kanji's meanings (sea, sky, seasons, flowers, colours, virtue, numbers, birth order and more).
   <br>**テーマ**は、海、空、季節、花、色、美徳、数字、きょうだいの出生順など、漢字の意味に基づく20種類です。
+- **Kinds of name**: `findNames("Okinawan surnames")` or `findNames("平成の名前")` from `/tags` finds names by family or given, common or rare, how they are written, region, era and theme; `tagsOfName` gives one name's tags.
+  <br>**名前の種類**で探せます。`/tags` の `findNames("沖縄の名字")` や `findNames("平成の名前")` は、名字か下の名前か、よくあるか珍しいか、書き方、地域、時代、テーマから名前を探します。`tagsOfName` は、一つの名前のタグを返します。
 - **Validation**: is a kanji allowed in a given name today (jōyō and jinmeiyō, all 2,140 + 864), stroke counts, does a furigana fit a name, old kanji forms (髙 and 高).
   <br>**名前の確認**では、下の名前に現在使える漢字か（常用漢字2,140字と人名用漢字864字のすべて）、画数、名前にふりがなが合うか、旧字体と対応する字体（髙と高）を確かめられます。
 - **Test data at scale**: `people({ count: 10000 })` in under 0.1 s, unique full names (by written name and reading, or by written name alone with `unique: "written"`), exact gender balance, CSV, JSON and SQL.
@@ -469,6 +471,7 @@ Every function takes one options object; every option is optional.
 | `search(query)` | names by kanji, kana, romaji or meaning<br>漢字、かな、ローマ字、意味で探した名前 |
 | `kanjiInfo(char)`, `kanjiList(char)` | meaning, strokes, list (`joyo`, `jinmeiyo`, `other`), name readings<br>意味、画数、漢字の区分（`joyo`、`jinmeiyo`、`other`）、名前での読み方 |
 | `splitName(full, reading?)`, `splitNameCandidates(full, reading?)`, `checkReading(written, furigana)`, `checkGivenName(text)` | name handling<br>名前を扱う機能 |
+| `findNames(query)`, `tagsOfName(name)`, `nameTagsMatching(query)`, `NANORI_TAGS` from `/tags`<br>`/tags` の `findNames(query)`、`tagsOfName(name)`、`nameTagsMatching(query)`、`NANORI_TAGS` | names by kind, one name's tags, the tags a phrase names and the tag list; loads the full set<br>種類で探した名前、一つの名前のタグ、語句が指すタグ、タグの一覧（すべての名前を読み込みます） |
 | `formFixtures()` from `/fixtures`<br>`/fixtures` の `formFixtures()` | optional bundles for rare kanji, kana widths, ambiguous readings and sort order<br>珍しい漢字、かなの全角と半角、複数の読み方、並べ替え順を試すための追加テストデータ一式 |
 | `toStandardForms`, `sameName` | old kanji forms (髙 → 高)<br>旧字体の処理（髙 → 高） |
 | `edgeCases()` | hard real names for tests<br>テスト用の、扱いが難しい実在の名前 |
