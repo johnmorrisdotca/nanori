@@ -28,7 +28,7 @@ const full = createNanori(() => ({ surnames: [surnamesCore, surnamesMore], given
  * ```
  */
 export type NameTagId =
-  "family-name" | "given-name" | "male-name" | "female-name" | "unisex-name" | "common" | "rare" | "one-kanji" | "multiple-kanji" | "hiragana" | "katakana" | "jinmeiyo-kanji" | "uncommon-kanji" | "variant-form" | "regional" | "hokkaido" | "tohoku" | "kanto" | "chubu" | "kansai" | "chugoku" | "shikoku" | "kyushu" | "okinawa" | "meiji" | "taisho" | "showa" | "heisei" | "reiwa" | "historical" | "modern" | "sea" | "water" | "sky" | "seasons" | "flowers" | "plants" | "light" | "colours" | "virtue" | "wisdom" | "strength" | "peace" | "beauty" | "joy" | "animals" | "land" | "treasure" | "arts" | "numbers" | "birth-order";
+  "family-name" | "given-name" | "male-name" | "female-name" | "unisex-name" | "common" | "rare" | "one-kanji" | "multiple-kanji" | "hiragana" | "katakana" | "jinmeiyo-kanji" | "uncommon-kanji" | "variant-form" | "regional" | "hokkaido" | "tohoku" | "kanto" | "chubu" | "kansai" | "chugoku" | "shikoku" | "kyushu" | "okinawa" | "meiji" | "taisho" | "showa" | "heisei" | "historical" | "modern" | "sea" | "water" | "sky" | "seasons" | "flowers" | "plants" | "light" | "colours" | "virtue" | "wisdom" | "strength" | "peace" | "beauty" | "joy" | "animals" | "land" | "treasure" | "arts" | "numbers" | "birth-order";
 
 /**
  * One tag: its id, its name and reading, and the words a search may use for it.
@@ -88,7 +88,6 @@ export const NANORI_TAGS: readonly NameTag[] = [
   { id: "taisho", name: { en: "Taisho era name", ja: "大正の名前" }, reading: "たいしょうのなまえ", words: { en: ["taisho", "taisho era"], ja: ["大正", "たいしょう", "大正時代", "たいしょうじだい"] } },
   { id: "showa", name: { en: "Showa era name", ja: "昭和の名前" }, reading: "しょうわのなまえ", words: { en: ["showa", "showa era"], ja: ["昭和", "しょうわ", "昭和時代", "しょうわじだい"] } },
   { id: "heisei", name: { en: "Heisei era name", ja: "平成の名前" }, reading: "へいせいのなまえ", words: { en: ["heisei", "heisei era"], ja: ["平成", "へいせい", "平成時代", "へいせいじだい"] } },
-  { id: "reiwa", name: { en: "Reiwa era name", ja: "令和の名前" }, reading: "れいわのなまえ", words: { en: ["reiwa", "reiwa era"], ja: ["令和", "れいわ", "令和時代", "れいわじだい"] } },
   { id: "historical", name: { en: "Historical", ja: "昔の名前" }, reading: "むかしのなまえ", words: { en: ["historical", "old-fashioned", "traditional"], ja: ["昔風の名前", "むかしふうのなまえ", "古風な名前", "こふうななまえ"] } },
   { id: "modern", name: { en: "Modern", ja: "現代の名前" }, reading: "げんだいのなまえ", words: { en: ["modern", "recent"], ja: ["今どきの名前", "いまどきのなまえ", "最近の名前", "さいきんのなまえ"] } },
   { id: "sea", name: { en: "Name about the sea", ja: "海にちなむ名前" }, reading: "うみにちなむなまえ", words: { en: ["sea", "ocean"], ja: ["海の名前", "うみのなまえ"] } },
@@ -150,8 +149,6 @@ function tagEntry(e: Entry): NameTagId[] {
     const total = rate.reduce((a, b) => a + b, 0);
     const share = (from: number, to: number) => (total ? rate.slice(from, to + 1).reduce((a, b) => a + b, 0) / total : 0);
     for (const [era, from, to] of ERA_DECADES) if (share(from, to) >= 0.4) tags.push(era);
-    // too few people born since 2020 are recorded to weigh: one bearer born then is the evidence
-    if (e.decades[16]) tags.push("reiwa");
     if (share(0, 6) >= 0.5) tags.push("historical");
     if (share(13, 16) >= 0.5) tags.push("modern");
   }
