@@ -1,6 +1,6 @@
 {
   "name": "@johnmorrisdotca/nanori",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Nanori 名乗り: a Japanese name generator for test data, seed data and fiction, picking real family and given names by how common they are, with kanji, hiragana, katakana furigana, Hepburn romaji, gender, era and birth date, seeded; plus helpers to split, convert, sort and validate Japanese names. No dependencies.",
   "keywords": [
     "japanese",
@@ -26,13 +26,13 @@
     "faker",
     "fixtures",
     "character-names",
-    "seeded",
     "typescript",
     "zero-dependencies",
     "japanese-era",
     "jinmeiyo-kanji",
     "wikidata",
     "cli",
+    "search-tags",
     "名前",
     "人名",
     "苗字",
@@ -92,6 +92,11 @@
       "types": "./dist/fixtures.d.ts",
       "import": "./dist/fixtures.js",
       "default": "./dist/fixtures.js"
+    },
+    "./tags": {
+      "types": "./dist/tags.d.ts",
+      "import": "./dist/tags.js",
+      "default": "./dist/tags.js"
     },
     "./package.json": "./package.json"
   },

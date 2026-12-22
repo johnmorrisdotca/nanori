@@ -1,5 +1,5 @@
 /** The generator and the lookups over one set of data (the small core, or the full set). */
-import { DECADE_PEOPLE, FIRST_DECADE, JINMEIYO, JOYO, PEOPLE, THEME_KEYS, VARIANTS } from "./data/lists.ts";
+import { DECADE_PEOPLE, FIRST_DECADE, GIVEN_ONLY_THEMES, JINMEIYO, JOYO, PEOPLE, THEME_KEYS, VARIANTS } from "./data/lists.ts";
 import { DATASET_VERSION } from "./data/version.ts";
 import { isKana, isKanjiChar, normalizeKana, normalizeWidth, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
 import { createRandom, pickWeighted, type Random } from "./random.ts";
@@ -17,7 +17,7 @@ export interface DataSources {
 
 type LegacyPick = { legacy?: boolean };
 
-interface Entry {
+export interface Entry {
   kind: "family" | "given";
   kanji: string;
   pieces: string[] | null;
@@ -34,7 +34,7 @@ interface Entry {
   fit?: number[];
 }
 
-interface KanjiRow {
+export interface KanjiRow {
   meaning: string;
   strokes: number | null;
   list: KanjiList;
@@ -386,6 +386,8 @@ export function createNanori(load: () => DataSources) {
     const key = `s|${r}|${o.rarity}|${o.length}|${o.themes?.join(",")}|${o.legacy}`;
     return pool(key, () => filterBasic(data().surnames, o), (e) => (r < 0 ? e.count : e.regions[r]!), o.rarity);
   }
+  // in a full name, a theme only a given name can have asks nothing of the family name
+  const forFamily = (o: PersonOptions & LegacyPick) => ({ ...o, themes: o.themes?.filter((t) => !GIVEN_ONLY_THEMES.includes(t)) });
   function givenPool(o: PersonOptions & LegacyPick, gender: GenderOption, years: Span) {
     const { from, to } = years;
     // widen the years until there are names: few notable people were born after 2010
@@ -476,11 +478,11 @@ export function createNanori(load: () => DataSources) {
   function makePerson(o: PersonOptions & LegacyPick, random: Random, gender: "male" | "female" | "unisex", familyEntry?: Entry, excluded = excludedOf(o), when = whenOf(o)): Person {
     const { today, years } = when;
     const gp = givenPool(o, gender, years);
-    let surname = familyEntry ?? pick(surnamePool(o), random);
+    let surname = familyEntry ?? pick(surnamePool(forFamily(o)), random);
     let entry = pick(gp, random);
     for (let tries = 1; blocked(o, surname, entry, excluded); tries++) {
       if (tries >= 100) fail("every name drawn is a famous person's or an excluded one; ask for other options, or set avoidFamous: false");
-      if (!familyEntry && tries % 4 === 0) surname = pick(surnamePool(o), random);
+      if (!familyEntry && tries % 4 === 0) surname = pick(surnamePool(forFamily(o)), random);
       entry = pick(gp, random);
     }
     const g = givenName(entry);
@@ -563,7 +565,7 @@ export function createNanori(load: () => DataSources) {
     const random = createRandom(options.seed);
     const kids = options.children ?? 2;
     if (!Number.isInteger(kids) || kids < 0 || kids > 12) fail(`children must be 0 to 12; got ${String(kids)}`);
-    const surname = pick(surnamePool(options), random);
+    const surname = pick(surnamePool(forFamily(options)), random);
     const childOptions: PersonOptions = options.era || options.decade !== undefined || options.born ? options : { ...options, born: { from: 1985, to: 2020 } };
     const childYears = span(childOptions, todayOf(options));
     const used = new Set<string>();
@@ -876,7 +878,7 @@ export function createNanori(load: () => DataSources) {
     };
   }
 
-  return { person, personStream, people, family, surname, surnames, given, givens, waysToWrite, readingsOf, search, kanjiInfo, kanjiList, splitName, splitNameCandidates, checkReading, edgeCases, stats };
+  return { person, personStream, people, family, surname, surnames, given, givens, waysToWrite, readingsOf, search, kanjiInfo, kanjiList, splitName, splitNameCandidates, checkReading, edgeCases, stats, records: () => ({ ...data(), eraFit, genderOf }), part: (e: Entry) => (e.kind === "given" ? givenName(e) : namePart(e)) };
 }
 
 export type Nanori = ReturnType<typeof createNanori>;
