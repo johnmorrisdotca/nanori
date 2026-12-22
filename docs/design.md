@@ -34,7 +34,7 @@ Looked at and not used:
 
 Each name is a line of text in a generated module (`src/data/`), split by `|`:
 
-- family name: written form, reading with a `.` between the kanji's parts (`さ.とう`), people, people by region, themes (decided from the kanji and word lists in `scripts/themes.mjs`; virtue, wisdom, strength, peace, beauty and joy are given to given names only (徳、知恵、強さ、平和、美しさ、喜びは下の名前だけに付ける)).
+- family name: written form, reading with a `.` between the kanji's parts (`さ.とう`), people, people by region, themes (decided from the kanji and word lists in `scripts/themes.mjs`). Virtue, wisdom, strength, peace, beauty and joy are given to given names only（徳、知恵、強さ、平和、美しさ、喜びは下の名前だけに付けます）.
 - given name: written form, reading with parts, men, women, people by decade from the 1860s, themes, and whom Wikidata's item for the name says it is for (m, f or u).
 - kanji: character, short meaning, strokes, list (jōyō, jinmeiyō or other), the readings names give it with counts.
 
