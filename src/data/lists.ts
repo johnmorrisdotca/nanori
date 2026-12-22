@@ -8,6 +8,8 @@ export const JINMEIYO = "丑丞乃之乎乘也云亘亙些亞亥亦亨亮仔伊�
 export const VARIANTS = "佛仏傳伝國国圓円壽寿學学實実嵜崎廣広德徳惠恵戶戸晉晋曾曽條条榮栄櫻桜淺浅澤沢濱浜濵浜瀨瀬眞真碕崎竝並與与萬万藏蔵邊辺髙高黑黒齊斉齋斎龜亀﨑崎";
 /** The theme keys, in the order the data's theme letters count them. */
 export const THEME_KEYS = ["sea","water","sky","seasons","flowers","plants","light","colours","virtue","wisdom","strength","peace","beauty","joy","animals","land","treasure","arts","numbers","birth-order"] as const;
+/** The themes only a given name can have. */
+export const GIVEN_ONLY_THEMES: readonly string[] = ["virtue","wisdom","strength","peace","beauty","joy"];
 /** The first decade the data's decade counts start at. */
 export const FIRST_DECADE = 1860;
 /** How many people of the source the counts were taken from. */

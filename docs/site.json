@@ -29,6 +29,10 @@
       "en": "Kana to romaji and back, alone",
       "ja": "かなとローマ字の変換だけ"
     },
+    "./tags": {
+      "en": "Kinds of name: find names by tag, in English or Japanese",
+      "ja": "名前の種類。日本語か英語のタグで名前を探す"
+    },
     "./fixtures": {
       "en": "Opt-in test cases for Japanese name forms",
       "ja": "日本語の名前フォーム向けのテストデータ"

@@ -81,8 +81,10 @@ For repeatable fixtures, pin the package version, import the same entry point, a
   <br>**名前の順序、敬称、ふりがな**を指定できます。名字を先にする日本式と下の名前を先にする西洋式を選べます。敬称には「さん」「様」「君」「ちゃん」「先生」が使えます。HTMLのルビでは、漢字一字ずつに読みを付け、名前全体で一つの読みになる場合は名前全体に付けます。
 - **Regions**: family names typical of Okinawa, Tōhoku and seven other regions, from where people were born.
   <br>**地域**を指定すると、沖縄や東北など9地域に多い名字を選べます。地域は人の出生地をもとにしています。
-- **Themes**: 20 themes from the kanji's meanings (sea, sky, seasons, flowers, colours, virtue, numbers, birth order and more).
-  <br>**テーマ**は、海、空、季節、花、色、美徳、数字、きょうだいの出生順など、漢字の意味に基づく20種類です。
+- **Themes**: 20 themes (sea, sky, seasons, flowers, colours, virtue, numbers, birth order and more). All but birth order are decided by a hand-checked list of the kanji that mean it in a name, with a few whole words such as 百合 (lily) decided as words; birth order comes from the form and reading of the name. Joy includes love and good fortune. Virtue, wisdom, strength, peace, beauty and joy belong to given names only: a family name never has them, and in a full name they ask only about the given name. Asking `surname` or `surnames` for only those six throws a `RangeError`, and `generateSurnames` returns an empty list (its `beauty` tag still gives flower surnames).
+  <br>**テーマ**は、海、空、季節、花、色、徳、数字、きょうだいの出生順などの20種類です。出生順以外のテーマは、名前の中でその意味を持つ漢字を一字ずつ確認した一覧で決めています。百合のように、漢字一字ずつの意味とは違う一部の言葉は、言葉ごとに決めています。出生順は名前の形と読みから判定します。喜びのテーマには、愛情や縁起のよさを表す漢字も含まれます。徳、知恵、強さ、平和、美しさ、喜びのテーマは下の名前だけのテーマで、名字には付きません。フルネームを作るときにこれらを指定すると、下の名前だけが条件になります。`surname` や `surnames` にこの6つだけを指定すると `RangeError` になり、`generateSurnames` は空の配列を返します（`generateSurnames` の `beauty` タグは花も含むため、花の名字が返ります）。
+- **Kinds of name**: `findNames("Okinawan surnames")` or `findNames("平成の名前")` from `/tags` finds names by family or given, common or rare, how they are written, region, era and theme; `tagsOfName` gives one name's tags.
+  <br>**名前の種類**で探せます。`/tags` の `findNames("沖縄の名字")` や `findNames("平成の名前")` は、名字か下の名前か、よくあるか珍しいか、書き方、地域、時代、テーマから名前を探します。`tagsOfName` は、一つの名前のタグを返します。
 - **Validation**: is a kanji allowed in a given name today (jōyō and jinmeiyō, all 2,140 + 864), stroke counts, does a furigana fit a name, old kanji forms (髙 and 高).
   <br>**名前の確認**では、下の名前に現在使える漢字か（常用漢字2,140字と人名用漢字864字のすべて）、画数、名前にふりがなが合うか、旧字体と対応する字体（髙と高）を確かめられます。
 - **Test data at scale**: `people({ count: 10000 })` in under 0.1 s, unique full names (by written name and reading, or by written name alone with `unique: "written"`), exact gender balance, CSV, JSON and SQL.
@@ -469,6 +471,7 @@ Every function takes one options object; every option is optional.
 | `search(query)` | names by kanji, kana, romaji or meaning<br>漢字、かな、ローマ字、意味で探した名前 |
 | `kanjiInfo(char)`, `kanjiList(char)` | meaning, strokes, list (`joyo`, `jinmeiyo`, `other`), name readings<br>意味、画数、漢字の区分（`joyo`、`jinmeiyo`、`other`）、名前での読み方 |
 | `splitName(full, reading?)`, `splitNameCandidates(full, reading?)`, `checkReading(written, furigana)`, `checkGivenName(text)` | name handling<br>名前を扱う機能 |
+| `findNames(query)`, `tagsOfName(name)`, `nameTagsMatching(query)`, `NANORI_TAGS` from `/tags`<br>`/tags` の `findNames(query)`、`tagsOfName(name)`、`nameTagsMatching(query)`、`NANORI_TAGS` | names by kind, one name's tags, the tags a phrase names and the tag list; loads the full set<br>種類で探した名前、一つの名前のタグ、語句が指すタグ、タグの一覧（すべての名前を読み込みます） |
 | `formFixtures()` from `/fixtures`<br>`/fixtures` の `formFixtures()` | optional bundles for rare kanji, kana widths, ambiguous readings and sort order<br>珍しい漢字、かなの全角と半角、複数の読み方、並べ替え順を試すための追加テストデータ一式 |
 | `toStandardForms`, `sameName` | old kanji forms (髙 → 高)<br>旧字体の処理（髙 → 高） |
 | `edgeCases()` | hard real names for tests<br>テスト用の、扱いが難しい実在の名前 |

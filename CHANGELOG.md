@@ -6,12 +6,17 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A `/tags` entry: find names by kind in English or Japanese, such as Okinawan surnames, Heisei-era names or names with uncommon kanji, and read any name's tags. `/tags` を追加しました。沖縄に多い名字、平成の名前、常用漢字でない漢字を使う名前などの種類を、英語か日本語で指定して名前を探せます。どの名前のタグも調べられます。
+
 ### Changed
 
 - The README is in English and Japanese, and the package keywords are narrowed to forty. README を英語と日本語で書き、パッケージのキーワードを40個にしました。
 
 ### Fixed
 
+- Theme tags are now decided from checked lists of kanji instead of words in the kanji's English meanings, and many false themes are gone (子 is no longer a plant, 倉 no longer the sea, 熊 no longer light). Virtue, wisdom, strength, peace, beauty and joy now belong to given names only, so asking `surname` or `surnames` for only those themes throws a `RangeError`, and `generateSurnames` returns an empty list for them (its `beauty` tag still gives flower surnames). Also, a given name ending in 一 read かず (or another reading that is not a number) is no longer tagged birth order. Results of the `themes` option change. テーマの決め方を変えました。漢字の英語の意味に含まれる単語で判定するのをやめ、一字ずつ確認した漢字の一覧を使います。これにより、多くの誤ったテーマがなくなりました（子が植物、倉が海、熊が光のテーマに入ることはもうありません）。徳、知恵、強さ、平和、美しさ、喜びのテーマは下の名前だけに付くようになりました。`surname` や `surnames` にこれらのテーマだけを指定すると `RangeError` になり、`generateSurnames` は空の配列を返します（`generateSurnames` の `beauty` タグは花も含むため、花の名字が返ります）。また、末尾の一を「かず」と読むなど、末尾の漢数字を数として読まない下の名前は、出生順のテーマに入らなくなりました。`themes` オプションで得られる結果は、以前とは変わります。
 - The demo names its “About the name” link in English and Japanese and uses native groups for its option buttons. デモの「名前について」リンクに日英のラベルを付け、選択肢のボタンを標準のフォームグループにまとめました。
 
 ## [0.3.0] - 2026-12-11

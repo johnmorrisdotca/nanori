@@ -9,6 +9,7 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
+import { GIVEN_ONLY_THEMES, ORDINAL_READINGS, THEME_KANJI, WORD_THEMES } from "./themes.mjs";
 
 // With no NANORI_DAY, the newest <day>-sources folder in ~/Projects/backups/nanori is the one read.
 const BACKUPS = join(homedir(), "Projects", "backups", "nanori");
@@ -454,30 +455,8 @@ for (const e of ALL) {
   });
 }
 
-// ---------- themes, from the kanji's English meanings ----------
-const THEMES = {
-  sea: /\b(sea|ocean|wave|waves|bay|shore|beach|tide|coast|harbor|inlet)\b/,
-  water: /\b(water|river|stream|lake|pond|spring water|brook|flow|clear|pure)\b/,
-  sky: /\b(sky|heaven|heavens|cloud|clouds|star|stars|moon|rain|snow|wind|rainbow|soar|fly)\b/,
-  seasons: /\b(spring season|spring|summer|autumn|fall season|winter|season)\b/,
-  flowers: /\b(flower|flowers|blossom|bloom|plum|cherry|lotus|orchid|chrysanthemum|rose|lily|peony|camellia|iris|wisteria)\b/,
-  plants: /\b(tree|trees|forest|grove|woods|pine|bamboo|leaf|leaves|grass|rice|wheat|sprout|seedling|bud|cedar|willow|oak|vine|rattan|fruit)\b/,
-  light: /\b(sun|light|bright|shine|shining|brilliant|dawn|morning|clear|radiant|glitter|sparkle|daybreak)\b/,
-  colours: /\b(red|blue|green|white|black|purple|yellow|crimson|indigo|scarlet|vermilion|azure|color|colour|violet)\b/,
-  virtue: /\b(virtue|virtuous|honest|sincere|sincerity|loyal|righteous|righteousness|benevolent|benevolence|courtesy|polite|filial|truth|true|faith|faithful|kind|good|upright|honor|honour|integrity)\b/,
-  wisdom: /\b(wise|wisdom|intelligent|knowledge|learn|learning|clever|scholar|understand|knowing|enlightened)\b/,
-  strength: /\b(strong|strength|brave|courage|courageous|firm|hero|heroic|power|powerful|vigorous|military|warrior|robust|valiant|bold)\b/,
-  peace: /\b(peace|peaceful|harmony|harmonious|calm|tranquil|gentle|quiet|serene|tranquility|mild|soft)\b/,
-  beauty: /\b(beautiful|beauty|elegant|elegance|graceful|grace|lovely|fine|fragrant|fragrance|pretty)\b/,
-  joy: /\b(love|affection|joy|joyful|happy|happiness|delight|fortune|lucky|luck|blessing|blessed|celebrate|congratulate|felicity|auspicious|hope|wish)\b/,
-  animals: /\b(dragon|tiger|crane|turtle|tortoise|horse|deer|bird|phoenix|hawk|eagle|swallow|butterfly|fish|carp|ox|bear|lion)\b/,
-  land: /\b(mountain|mountains|peak|hill|field|fields|valley|rock|stone|island|cliff|plain|ridge|cape)\b/,
-  treasure: /\b(jewel|gem|pearl|jade|gold|golden|silver|treasure|precious|crystal|lapis)\b/,
-  arts: /\b(music|sound|song|sing|poem|poetry|verse|writing|letters|literature|picture|painting|melody|tone|chord|lute|harp)\b/,
-};
-const NUMBERS = new Set([..."一二三四五六七八九十百千万"]);
+// ---------- themes, from the checked kanji lists in scripts/themes.mjs ----------
 const BIRTH_ORDER = /^(?:.*(?:太郎|一郎|次郎|二郎|三郎|四郎|五郎|六郎|七郎|八郎|九郎|十郎)|(?:長|次|三|四|五)(?:男|郎|雄|夫)|.*(?:一|二|三|四|五)$)/;
-const themesOfKanji = new Map();
 const shortMeaning = (ch) => {
   const m = KANJI_INFO.get(ch)?.meaning;
   if (!m) return "";
@@ -491,17 +470,19 @@ const shortMeaning = (ch) => {
   if (out.length > 32) out = `${out.slice(0, 31).replace(/\s+\S*$/, "")}…`;
   return out;
 };
-for (const ch of new Set(ALL.flatMap((e) => [...e.kanji]))) {
-  const meaning = ` ${shortMeaning(ch).toLowerCase()} `;
-  const tags = Object.entries(THEMES).filter(([, re]) => re.test(meaning)).map(([t]) => t);
-  if (NUMBERS.has(ch)) tags.push("numbers");
-  themesOfKanji.set(ch, tags);
-}
-const THEME_KEYS = [...Object.keys(THEMES), "numbers", "birth-order"];
+const THEME_KEYS = [...Object.keys(THEME_KANJI), "birth-order"];
 const themesOf = (e, isGiven) => {
-  const set = new Set([...e.kanji].flatMap((ch) => themesOfKanji.get(ch) ?? []));
-  if (isGiven && BIRTH_ORDER.test(e.kanji)) set.add("birth-order");
-  return THEME_KEYS.map((t, i) => (set.has(t) ? i.toString(36) : "")).join("");
+  const set = new Set();
+  let rest = e.kanji;
+  for (const [word, themes] of Object.entries(WORD_THEMES)) {
+    if (!rest.includes(word)) continue;
+    for (const theme of themes) set.add(theme);
+    rest = rest.replaceAll(word, " ");
+  }
+  if (e.kana.includes("すえ")) rest = rest.replaceAll("季", " "); // 季 read すえ is the youngest child, not a season
+  for (const [theme, kanji] of Object.entries(THEME_KANJI)) if ([...rest].some((ch) => Object.hasOwn(kanji, ch))) set.add(theme);
+  if (isGiven && BIRTH_ORDER.test(rest) && (ORDINAL_READINGS[e.kanji.at(-1)]?.test(e.kana) ?? true)) set.add("birth-order");
+  return THEME_KEYS.map((t, i) => (set.has(t) && (isGiven || !GIVEN_ONLY_THEMES.has(t)) ? i.toString(36) : "")).join("");
 };
 
 // ---------- whom a given name is given to, from Wikidata's given-name items (for names with few bearers) ----------
@@ -640,6 +621,7 @@ writeFileSync(
     `/** The 人名用漢字 (jinmeiyō kanji), kanji allowed in names beyond the jōyō, in code-point order. */\nexport const JINMEIYO = ${JSON.stringify(jinmeiyo)};\n` +
     `/** Pairs of an old or variant form and the form it stands for (髙高). */\nexport const VARIANTS = ${JSON.stringify(variants.sort().join(""))};\n` +
     `/** The theme keys, in the order the data's theme letters count them. */\nexport const THEME_KEYS = ${JSON.stringify(THEME_KEYS)} as const;\n` +
+    `/** The themes only a given name can have. */\nexport const GIVEN_ONLY_THEMES: readonly string[] = ${JSON.stringify([...GIVEN_ONLY_THEMES])};\n` +
     `/** The first decade the data's decade counts start at. */\nexport const FIRST_DECADE = ${FIRST_DECADE};\n` +
     `/** How many people of the source the counts were taken from. */\nexport const PEOPLE = ${usedPeople};\n` +
     `/** How many of them were born in each decade from FIRST_DECADE: what a given name's counts are weighed against. */\nexport const DECADE_PEOPLE: readonly number[] = ${JSON.stringify(decadePeopleAll)};\n`,
