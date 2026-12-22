@@ -17,7 +17,7 @@ export interface DataSources {
 
 type LegacyPick = { legacy?: boolean };
 
-interface Entry {
+export interface Entry {
   kind: "family" | "given";
   kanji: string;
   pieces: string[] | null;
@@ -34,7 +34,7 @@ interface Entry {
   fit?: number[];
 }
 
-interface KanjiRow {
+export interface KanjiRow {
   meaning: string;
   strokes: number | null;
   list: KanjiList;
@@ -876,7 +876,7 @@ export function createNanori(load: () => DataSources) {
     };
   }
 
-  return { person, personStream, people, family, surname, surnames, given, givens, waysToWrite, readingsOf, search, kanjiInfo, kanjiList, splitName, splitNameCandidates, checkReading, edgeCases, stats };
+  return { person, personStream, people, family, surname, surnames, given, givens, waysToWrite, readingsOf, search, kanjiInfo, kanjiList, splitName, splitNameCandidates, checkReading, edgeCases, stats, records: () => ({ ...data(), eraFit, genderOf }), part: (e: Entry) => (e.kind === "given" ? givenName(e) : namePart(e)) };
 }
 
 export type Nanori = ReturnType<typeof createNanori>;

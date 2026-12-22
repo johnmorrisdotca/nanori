@@ -32,7 +32,7 @@
     "japanese-era",
     "jinmeiyo-kanji",
     "wikidata",
-    "cli",
+    "search-tags",
     "名前",
     "人名",
     "苗字",
@@ -92,6 +92,11 @@
       "types": "./dist/fixtures.d.ts",
       "import": "./dist/fixtures.js",
       "default": "./dist/fixtures.js"
+    },
+    "./tags": {
+      "types": "./dist/tags.d.ts",
+      "import": "./dist/tags.js",
+      "default": "./dist/tags.js"
     },
     "./package.json": "./package.json"
   },

@@ -21,6 +21,7 @@ const ENTRIES: Array<{ name: string; ja: string; entry: string; code?: string; b
   { name: "/kana", ja: "/kana（かなの変換）", entry: "src/kana.ts", budget: 3200 },
   { name: "/romaji", ja: "/romaji（ローマ字）", entry: "src/romaji.ts", budget: 7000 },
   { name: "/full (every name)", ja: "/full（すべての名前）", entry: "src/full.ts", budget: 1260000 },
+  { name: "/tags (kinds of name, every name)", ja: "/tags（名前の種類。すべての名前）", entry: "src/tags.ts", budget: 1270000 },
   { name: "/jmnedict (dictionary lookups)", ja: "/jmnedict（辞書の検索）", entry: "src/jmnedict.ts", budget: 4250000 },
 ];
 
