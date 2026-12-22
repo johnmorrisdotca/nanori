@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
-import { THEME_KANJI, WORD_THEMES } from "./themes.mjs";
+import { GIVEN_ONLY_THEMES, ORDINAL_READINGS, THEME_KANJI, WORD_THEMES } from "./themes.mjs";
 
 // With no NANORI_DAY, the newest <day>-sources folder in ~/Projects/backups/nanori is the one read.
 const BACKUPS = join(homedir(), "Projects", "backups", "nanori");
@@ -479,9 +479,10 @@ const themesOf = (e, isGiven) => {
     for (const theme of themes) set.add(theme);
     rest = rest.replaceAll(word, " ");
   }
+  if (e.kana.includes("すえ")) rest = rest.replaceAll("季", " "); // 季 read すえ is the youngest child, not a season
   for (const [theme, kanji] of Object.entries(THEME_KANJI)) if ([...rest].some((ch) => Object.hasOwn(kanji, ch))) set.add(theme);
-  if (isGiven && BIRTH_ORDER.test(e.kanji)) set.add("birth-order");
-  return THEME_KEYS.map((t, i) => (set.has(t) ? i.toString(36) : "")).join("");
+  if (isGiven && BIRTH_ORDER.test(rest) && (ORDINAL_READINGS[e.kanji.at(-1)]?.test(e.kana) ?? true)) set.add("birth-order");
+  return THEME_KEYS.map((t, i) => (set.has(t) && (isGiven || !GIVEN_ONLY_THEMES.has(t)) ? i.toString(36) : "")).join("");
 };
 
 // ---------- whom a given name is given to, from Wikidata's given-name items (for names with few bearers) ----------
@@ -620,6 +621,7 @@ writeFileSync(
     `/** The 人名用漢字 (jinmeiyō kanji), kanji allowed in names beyond the jōyō, in code-point order. */\nexport const JINMEIYO = ${JSON.stringify(jinmeiyo)};\n` +
     `/** Pairs of an old or variant form and the form it stands for (髙高). */\nexport const VARIANTS = ${JSON.stringify(variants.sort().join(""))};\n` +
     `/** The theme keys, in the order the data's theme letters count them. */\nexport const THEME_KEYS = ${JSON.stringify(THEME_KEYS)} as const;\n` +
+    `/** The themes only a given name can have. */\nexport const GIVEN_ONLY_THEMES: readonly string[] = ${JSON.stringify([...GIVEN_ONLY_THEMES])};\n` +
     `/** The first decade the data's decade counts start at. */\nexport const FIRST_DECADE = ${FIRST_DECADE};\n` +
     `/** How many people of the source the counts were taken from. */\nexport const PEOPLE = ${usedPeople};\n` +
     `/** How many of them were born in each decade from FIRST_DECADE: what a given name's counts are weighed against. */\nexport const DECADE_PEOPLE: readonly number[] = ${JSON.stringify(decadePeopleAll)};\n`,

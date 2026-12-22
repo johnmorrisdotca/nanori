@@ -105,7 +105,7 @@ export const NANORI_TAGS: readonly NameTag[] = [
   { id: "beauty", name: { en: "Name about beauty", ja: "美しさにちなむ名前" }, reading: "うつくしさにちなむなまえ", words: { en: ["beauty", "beautiful"], ja: ["美しさの名前", "うつくしさのなまえ"] } },
   { id: "joy", name: { en: "Name about joy", ja: "喜びにちなむ名前" }, reading: "よろこびにちなむなまえ", words: { en: ["joy", "happiness"], ja: ["喜びの名前", "よろこびのなまえ"] } },
   { id: "animals", name: { en: "Name about animals", ja: "動物にちなむ名前" }, reading: "どうぶつにちなむなまえ", words: { en: ["animal", "animals"], ja: ["動物の名前", "どうぶつのなまえ"] } },
-  { id: "land", name: { en: "Name about the land", ja: "自然の地形にちなむ名前" }, reading: "しぜんのちけいにちなむなまえ", words: { en: ["land", "landscape"], ja: ["自然の地形の名前", "しぜんのちけいのなまえ"] } },
+  { id: "land", name: { en: "Name about the land", ja: "地形や土地にちなむ名前" }, reading: "ちけいやとちにちなむなまえ", words: { en: ["land", "landscape"], ja: ["地形や土地の名前", "ちけいやとちのなまえ"] } },
   { id: "treasure", name: { en: "Name about treasure", ja: "宝にちなむ名前" }, reading: "たからにちなむなまえ", words: { en: ["treasure", "jewel"], ja: ["宝の名前", "たからのなまえ"] } },
   { id: "arts", name: { en: "Name about the arts", ja: "芸術にちなむ名前" }, reading: "げいじゅつにちなむなまえ", words: { en: ["art", "arts"], ja: ["芸術の名前", "げいじゅつのなまえ"] } },
   { id: "numbers", name: { en: "Name about numbers", ja: "数字にちなむ名前" }, reading: "すうじにちなむなまえ", words: { en: ["number", "numbers"], ja: ["数字の名前", "すうじのなまえ"] } },

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { search } from "../src/full.ts";
+import { person, search } from "../src/full.ts";
 import { findNames, NANORI_TAGS, nameTagsMatching, tagsOfName, type NameTagId } from "../src/tags.ts";
 
 test("every tag is named in both languages and no two share a search word", () => {
@@ -67,4 +67,10 @@ test("a theme comes from what the kanji means in a name", () => {
   assert.ok(!themes("小倉", "family").includes("sea"));
   assert.ok(themes("小泉", "family").includes("water"));
   assert.ok(!themes("小泉", "family").includes("seasons"));
+  assert.ok(!themes("武田", "family").includes("strength"));
+  assert.ok(!themes("吉野", "family").includes("joy"));
+  assert.ok(!findNames("祥一", { kind: "given" }).find((name) => name.hiragana === "よしかず")!.themes.includes("birth-order"));
+  assert.ok(themes("和泉", "family").includes("water"));
+  assert.ok(!themes("和泉", "family").includes("peace"));
+  assert.ok(person({ themes: ["peace"], seed: 1 }).given.themes.includes("peace"));
 });

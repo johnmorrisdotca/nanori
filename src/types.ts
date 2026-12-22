@@ -68,6 +68,8 @@ export type Region = "hokkaido" | "tohoku" | "kanto" | "chubu" | "kansai" | "chu
 
 /**
  * A theme of meaning, decided by checked lists of the kanji that mean it in a name: sea, water, sky, seasons, flowers, plants, light, colours, virtue, wisdom, strength, peace, beauty, joy, animals, land, treasure, arts, numbers and birth-order.
+ * A family name never has virtue, wisdom, strength, peace, beauty or joy; in a full name those six ask only about the given name.
+ * 徳、知恵、強さ、平和、美しさ、喜びのテーマは下の名前だけに付きます。フルネームを作るときにこの6つを指定すると、下の名前だけに当てはまります。
  *
  * @example
  * ```ts

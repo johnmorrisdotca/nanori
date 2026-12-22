@@ -16,7 +16,7 @@ All notable changes to this project are written here. The format follows
 
 ### Fixed
 
-- Theme tags are now decided from checked lists of kanji instead of words in the kanji's English meanings, and many false themes are gone (子 is no longer a plant, 倉 no longer the sea, 熊 no longer light). Results of the `themes` option change. テーマの決め方を変えました。漢字の英語の意味に含まれる単語で判定するのをやめ、一字ずつ確認した漢字の一覧を使います。これにより、多くの誤ったテーマがなくなりました（子が植物、倉が海、熊が光のテーマに入ることはもうありません）。`themes` オプションで得られる結果は、以前とは変わります。
+- Theme tags are now decided from checked lists of kanji instead of words in the kanji's English meanings, and many false themes are gone (子 is no longer a plant, 倉 no longer the sea, 熊 no longer light). Virtue, wisdom, strength, peace, beauty and joy now belong to given names only, so `surnames` finds none for them, and a given name ending in 一 read かず (or another reading that is not a number) is no longer tagged birth order. Results of the `themes` option change. テーマの決め方を変えました。漢字の英語の意味に含まれる単語で判定するのをやめ、一字ずつ確認した漢字の一覧を使います。これにより、多くの誤ったテーマがなくなりました（子が植物、倉が海、熊が光のテーマに入ることはもうありません）。徳、知恵、強さ、平和、美しさ、喜びのテーマは下の名前だけに付くようになり、`surnames` でこれらを指定しても名字は見つかりません。最後の一を「かず」と読むなど、数として読まない下の名前は、出生順のテーマに入らなくなりました。`themes` オプションで得られる結果は、以前とは変わります。
 - The demo names its “About the name” link in English and Japanese and uses native groups for its option buttons. デモの「名前について」リンクに日英のラベルを付け、選択肢のボタンを標準のフォームグループにまとめました。
 
 ## [0.3.0] - 2026-12-11

@@ -29,6 +29,7 @@ export const THEME_KANJI = {
     鮫: "shark",
     鯨: "whale",
     岬: "cape reaching into the sea",
+    凪: "calm sea",
   },
   water: {
     水: "water",
@@ -39,7 +40,6 @@ export const THEME_KANJI = {
     沼: "marsh, lake",
     湖: "lake",
     泉: "spring of water",
-    源: "source of a river",
     滝: "waterfall",
     瀧: "waterfall",
     瀬: "shallows, rapids",
@@ -99,6 +99,7 @@ export const THEME_KANJI = {
     晴: "clear sky",
     翔: "soaring",
     飛: "flying",
+    霜: "frost",
   },
   seasons: {
     春: "spring (season)",
@@ -189,7 +190,6 @@ export const THEME_KANJI = {
     桂: "katsura tree",
     槐: "pagoda tree",
     柘: "wild mulberry",
-    桓: "a kind of tree",
     柾: "evergreen spindle",
     椰: "palm",
     葉: "leaf",
@@ -249,6 +249,7 @@ export const THEME_KANJI = {
     蓉: "hibiscus",
     莉: "jasmine",
     茉: "jasmine",
+    菱: "water chestnut",
   },
   light: {
     光: "light",
@@ -331,8 +332,6 @@ export const THEME_KANJI = {
     誠: "sincerity",
     真: "truth",
     眞: "truth (old form of \u771f)",
-    実: "sincerity",
-    實: "sincerity (old form of \u5b9f)",
     洵: "truly sincere",
     正: "what is right",
     直: "honest, upright",
@@ -364,13 +363,16 @@ export const THEME_KANJI = {
     醇: "pure of heart",
     愿: "honest",
     恂: "sincere",
-    朴: "simple honesty",
     侃: "upright",
     優: "gentle, kind",
     慈: "compassion",
     恩: "kindness",
     恕: "forgiveness",
     賢: "worthy, wise",
+    寛: "generous, tolerant",
+    諒: "sincerity",
+    節: "constancy, integrity",
+    譲: "modesty, giving way",
   },
   wisdom: {
     智: "wisdom",
@@ -524,6 +526,8 @@ export const THEME_KANJI = {
     雛: "chick",
     烏: "crow",
     麟: "qilin, a mythical beast",
+    丑: "ox of the zodiac",
+    卯: "rabbit of the zodiac",
   },
   land: {
     山: "mountain",
@@ -589,7 +593,6 @@ export const THEME_KANJI = {
     瑤: "precious jade",
     璋: "jade ornament",
     圭: "jade tablet",
-    琢: "polishing jade",
     環: "jade ring",
     玖: "black jade",
     珂: "white agate",
@@ -640,6 +643,7 @@ export const THEME_KANJI = {
     千: "thousand",
     万: "ten thousand",
     萬: "ten thousand (old form of \u4e07)",
+    伍: "five (formal form)",
   },
 };
 
@@ -662,4 +666,40 @@ export const WORD_THEMES = {
   波多: [], // Hata, a surname where 波 only spells a sound
   天井: [], // ceiling
   筑紫: [], // Tsukushi, an old name of a region
+  和泉: ["water"], // Izumi, where 和 is silent
+  卯月: ["seasons"], // the fourth month of the old calendar
+  睦月: ["seasons"], // the first month
+  如月: ["seasons"], // the second month
+  弥生: ["seasons"], // the third month
+  皐月: ["seasons"], // the fifth month
+  水無月: ["seasons"], // the sixth month
+  文月: ["seasons"], // the seventh month
+  葉月: ["seasons"], // the eighth month
+  長月: ["seasons"], // the ninth month
+  神無月: ["seasons"], // the tenth month
+  霜月: ["seasons"], // the eleventh month
+  知恵: ["wisdom"], // wisdom, where 恵 does not mean blessing
+  不二: [], // Fuji, "without a second", not a second child
+  風呂: [], // bath
+  久米: [], // Kume, where the kanji spell sounds
+  功力: [], // Kunugi, where the kanji spell sounds
+  喜屋武: [], // Kyan, an Okinawan surname spelled by sound
+  喜友名: [], // Kiyuna, an Okinawan surname spelled by sound
+  安達: [], // Adachi, where 安 only spells a sound
+  安曇: [], // Azumi, an old clan and place name
+  奈良: [], // Nara, a place
+  美濃: [], // Mino, an old province
+  信濃: [], // Shinano, an old province
+};
+
+// The themes only a given name can have: in a family name these kanji are mostly place words or sounds (吉田, 安藤, 武田).
+export const GIVEN_ONLY_THEMES = new Set(["virtue", "wisdom", "strength", "peace", "beauty", "joy"]);
+
+// A final number says where a child came in the family only when it is read as a number: not 一 read かず, or 三 read み.
+export const ORDINAL_READINGS = {
+  一: /(いち|はじめ)$/,
+  二: /(じ|に)$/,
+  三: /(ぞう|ぞ|さん)$/,
+  四: /(し|よ)$/,
+  五: /ご$/,
 };
