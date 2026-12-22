@@ -17,7 +17,7 @@ Where the package stands, for whoever picks it up next. Updated 2026-12-07 (thir
 - **Pen and stage names**: 1,348 people with a recorded birth name or pseudonym left out. **Gender**: Wikidata given-name items settle ties; names borne equally are given only to "unisex" (206 were given to men).
 - **Japanese review** of fresh people: first version 78 of 100; now 188 of 200, then 192 of 200 after the fixes. Demo words reviewed (tab 変わった名前 kawatta namae, "unusual names"; 男女兼用 danjo ken'yō, "unisex"); 12 Japanese guides reviewed and fixed.
 - **Family shape**: `scripts/check-standard.mjs` prints ok (docs site of 254 pages in English and Japanese, embed page and panel, page frame, 12 tested usages, CI, Pages and tag-triggered release workflows, README pictures, CHANGELOG 0.1.0). `pnpm refresh` runs the monthly source refresh by hand.
-- **Keywords**: 105, a superset of the honest terms of the npm, PyPI and RubyGems name packages (`test/keywords.test.ts`); brand names and missing features left out.
+- **Keywords**: at most 40, holding the core search words (`test/keywords.test.ts`); brand names and missing features left out.
 - **Checks**: `pnpm check` (61 tests, sizes), `pnpm test:demo` (10 browser tests), `pnpm test:usage` (12 ways) all pass.
 - Screenshots: `~/Projects/handoffs/nanori-2026-12-07/` (demo phone and desk, light and dark; docs home, a guide, Japanese docs on a phone).
 
