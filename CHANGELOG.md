@@ -16,7 +16,7 @@ All notable changes to this project are written here. The format follows
 
 ### Fixed
 
-- Theme tags are now decided from checked lists of kanji instead of words in the kanji's English meanings, and many false themes are gone (子 is no longer a plant, 倉 no longer the sea, 熊 no longer light). Results of the `themes` option change. テーマは、漢字の英語の意味に含まれる単語ではなく、確かめた漢字の一覧で決めるようになりました。誤ったテーマを多数取り除きました（子は植物、倉は海、熊は光ではなくなりました）。`themes` オプションの結果は変わります。
+- Theme tags are now decided from checked lists of kanji instead of words in the kanji's English meanings, and many false themes are gone (子 is no longer a plant, 倉 no longer the sea, 熊 no longer light). Results of the `themes` option change. テーマの決め方を変えました。漢字の英語の意味に含まれる単語で判定するのをやめ、一字ずつ確認した漢字の一覧を使います。これにより、多くの誤ったテーマがなくなりました（子が植物、倉が海、熊が光のテーマに入ることはもうありません）。`themes` オプションで得られる結果は、以前とは変わります。
 - The demo names its “About the name” link in English and Japanese and uses native groups for its option buttons. デモの「名前について」リンクに日英のラベルを付け、選択肢のボタンを標準のフォームグループにまとめました。
 
 ## [0.3.0] - 2026-12-11
