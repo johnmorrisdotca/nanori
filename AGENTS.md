@@ -42,13 +42,13 @@ Template: kazoku-ui templates/AGENTS.md. When adopting it, copy it to the repo r
 
 | | |
 |---|---|
-| Package | `@johnmorrisdotca/nanori` (not on npm yet; the name, the first publish and the GitHub repository wait for John's yes) |
+| Package | `@johnmorrisdotca/nanori` (not on npm yet; the name, the first publish and the GitHub repository wait for the owner's yes) |
 | Repo | `johnmorrisdotca/nanori` (not created yet; local only) |
 | Board | `modules` |
 | Title prefix and `--area` | `nanori` |
 | Ports | 8425 to 8449 only: 8425 the demo and dev server, 8426 the browser tests, 8427 the README pictures, 8428 and up anything else and worktrees. Every server and browser test names its port: `node scripts/dev.ts 8425` accepts no other block |
 | Checks before a push | `pnpm check` runs Biome, strict TypeScript, Vitest with its V8 coverage floor, the build, packed-package checks and size budgets. `pnpm test:demo` runs Playwright with screenshots and axe. CI (`.github/workflows/ci.yml`) runs both and `pnpm test:usage`. |
-| Release | `.github/workflows/release.yml`, run by pushing a `v*` tag: it checks the tag against `package.json` and the CHANGELOG, runs `pnpm check`, publishes to npm by trusted publishing (no token; the trusted publisher on npmjs.com names `release.yml`) and makes the GitHub release from CHANGELOG.md. Not until John says yes to the name and the first publish |
+| Release | `.github/workflows/release.yml`, run by pushing a `v*` tag: it checks the tag against `package.json` and the CHANGELOG, runs `pnpm check`, publishes to npm by trusted publishing (no token; the trusted publisher on npmjs.com names `release.yml`) and makes the GitHub release from CHANGELOG.md. Not until the owner says yes to the name and the first publish |
 | Hand-off project | `nanori` |
 
 ## This repo
