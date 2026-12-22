@@ -502,13 +502,13 @@ The package draws nothing; the demo uses the family's stylesheet.
 ## Limits / 制限
 
 - The counts are of notable people in Wikidata, not the whole population: there are more men than women and more people born 1920 to 1990. Family names follow the population well. **Given names after 2010 are thin, and no free-to-reuse source of recent names exists** (the yearly rankings forbid copying), so `era: "reiwa"` takes names from the 2000s, the nearest decades with enough people (the birth dates stay in the years asked for); `widen: false` refuses instead. [docs/coverage.md](docs/coverage.md) has the measurements.
-  <br>数えているのは Wikidata にいる著名な人たちです。男性が女性より多く、1920年から1990年に生まれた人が前後の時期より多くなっています。名字の割合は実際の人口の分布によく合います。**2010年以降の下の名前のデータは少なく、最近の名前を自由に再利用できる出どころはありません**（年ごとのランキングはコピーを禁じています）。そのため、`era: "reiwa"` では、十分な人数がいる最も近い年代である2000年代から名前を選びます（生年月日は指定された年の範囲に入ります）。`widen: false` を指定すると、この場合は生成を断ります。測定結果は [docs/coverage.md](docs/coverage.md) にあります。
+  <br>集計対象は Wikidata にいる著名な人たちに限られます。男性が女性より多く、1920年から1990年に生まれた人が前後の時期より多くなっています。名字の割合は実際の人口の分布によく合います。**2010年以降の下の名前のデータは少なく、最近の名前を自由に再利用できる出どころはありません**（年ごとのランキングはコピーを禁じています）。そのため、`era: "reiwa"` では、十分な人数がいる最も近い年代である2000年代から名前を選びます（生年月日は指定された年の範囲に入ります）。`widen: false` を指定すると、この場合は生成を断ります。測定結果は [docs/coverage.md](docs/coverage.md) にあります。
 - Pen and stage names are left out where Wikidata records the person's birth name or pseudonym; some remain where it does not.
   <br>Wikidata に生まれたときの名前や別名が記録されている場合は、筆名や芸名を除いています。記録がない場合は、一部が残っています。
 - A name read as a whole (熟字訓 jukujikun: 明日香 Asuka, 長谷川 Hasegawa) has no per-kanji split; `parts[i].reading` is null and its furigana spans the whole name.
   <br>熟字訓のように名前全体で一つの読みになる場合（明日香 Asuka、長谷川 Hasegawa）、読みは漢字一字ずつには分かれません。`parts[i].reading` は null になり、ふりがなは名前全体に付きます。
 - Meanings are Unihan's short English glosses, in both languages.
-  <br>デモのどちらの言語でも、漢字の意味は Unihan にある短い英語の説明で表示します。
+  <br>どちらの言語でも、漢字の意味は Unihan にある短い英語の説明で表示します。
 - Ages count to today unless `today` is given, so output with a seed but no `today` changes age on birthdays.
   <br>`today` を省くと、年齢は今日の日付で計算します。シード値を指定しても、`today` がなければ誕生日が来るたびに年齢が変わります。
 - **How common** (`rarity`) means how many notable people in Wikidata carry a name, not a census: close for family names, rougher for given names, and thinnest after 2000.
@@ -526,29 +526,42 @@ The package draws nothing; the demo uses the family's stylesheet.
 
 The demo's choices are buttons in rows with pressed states, its tabs are tabs, and results update in a live region. Ruby furigana are real `<ruby>` elements.
 
+デモでは、選択肢は押された状態を持つボタンとして横に並び、タブにはタブの役割が設定されています。結果はライブリージョンで更新されます。ルビのふりがなには実際の `<ruby>` 要素を使っています。
+
 ## Browser and runtime support / 対応ブラウザと実行環境
 
 Node 22 and later (ESM and `require`), and every browser that runs ES2022.
+
+Node 22以降（ESMと `require`）と、ES2022を実行できるすべてのブラウザで使えます。
 
 ## Languages / 対応言語
 
 The demo is in English and Japanese; every Japanese string is listed beside its English in [docs/strings-ja.md](docs/strings-ja.md). Names are Japanese with romaji.
 
+デモは英語と日本語に対応しています。[docs/strings-ja.md](docs/strings-ja.md) には日本語の文言がすべて、対応する英語と並べて載っています。名前は日本語で、ローマ字も付きます。
+
 ## Roadmap / 今後の予定
 
 - Given names after 2010, if the owners of a yearly ranking give permission.
+  <br>年ごとのランキングの権利者から許可が得られれば、2010年以降の下の名前を追加します。
 
 ## Architecture / 仕組み
 
 `scripts/fetch-sources.mjs` downloads the raw sources outside the repository; `scripts/build-data.mjs` turns them into text tables in `src/data/`; `src/nanori.ts` reads a table on first use and picks by weight with a seeded generator. [docs/design.md](docs/design.md) says why.
 
+`scripts/fetch-sources.mjs` は元のデータをリポジトリの外にダウンロードします。`scripts/build-data.mjs` は、そのデータを `src/data/` に置くテキストの表に変換します。`src/nanori.ts` は初めて使うときに表を読み、シード値を使う生成器で、出やすさの重みに応じて名前を選びます。この仕組みにした理由は [docs/design.md](docs/design.md) にあります。
+
 ## The name / 名前について
 
 名乗り (nanori) is "giving one's name", and nanori are the kanji readings used only in names, which is what this package is full of.
 
+「名乗り」（nanori）は自分の名前を告げることです。また、人の名前だけに使われる漢字の読みも「名乗り」といい、このパッケージにはそうした読みがたくさん入っています。
+
 ## Where it comes from, and where it is used / 出どころと使われている場所
 
 Names from Wikidata (CC0); kanji meanings, strokes and lists from Unihan; the opt-in dictionary from JMnedict. Every source and what was taken is in [NOTICE.md](NOTICE.md) and [docs/provenance.md](docs/provenance.md).
+
+名前は Wikidata（CC0）、漢字の意味、画数、一覧は Unihan、必要なときだけ読み込む辞書は JMnedict のデータを使っています。すべての出どころと、そこから取ったデータは [NOTICE.md](NOTICE.md) と [docs/provenance.md](docs/provenance.md) に載っています。
 
 ### The family / 関連パッケージ
 
@@ -651,14 +664,22 @@ pnpm screenshots    # take this README's pictures again, on port 8427
 
 Playwright compares screenshots in the Linux x64 image used by CI. Set `NANORI_TEST_PORT` to an unused Nanori port to run in a separate checkout. On Linux, regenerate the baselines with `pnpm test:demo --update-snapshots` in the matching image.
 
+スクリーンショットは、CIで使っている Linux x64 イメージで Playwright が比較します。別のチェックアウトで実行する場合は、`NANORI_TEST_PORT` に Nanori 用の未使用ポートを指定してください。Linux で比較の基準画像を作り直すには、同じイメージで `pnpm test:demo --update-snapshots` を実行します。
+
 ## Contributing / 開発への参加
 
 Every name must come from a named real-name source; never join kanji to make one. See [AGENTS.md](AGENTS.md).
+
+どの名前も、出どころを明示できる実在の名前のデータから取る必要があります。漢字をつなぎ合わせて名前を作らないでください。[AGENTS.md](AGENTS.md) をご覧ください。
 
 ## Changes / 変更履歴
 
 See [CHANGELOG.md](CHANGELOG.md).
 
+[CHANGELOG.md](CHANGELOG.md) をご覧ください。
+
 ## Licence / ライセンス
 
 The code is MIT ([LICENSE](LICENSE)). The data keeps its sources' licences: names CC0 1.0 (Wikidata); kanji meanings and lists Unicode License v3 (Unihan); the `/jmnedict` entry CC BY-SA 4.0, JMnedict being the property of the Electronic Dictionary Research and Development Group, used under the Group's licence (https://www.edrdg.org/edrdg/licence.html). Show `JMNEDICT_CREDIT` wherever you show names from `/jmnedict`. As the Group's licence asks, the package carries copies of its licence and the JMnedict documentation in [LICENSES/EDRDG/](LICENSES/EDRDG). Details in [NOTICE.md](NOTICE.md).
+
+コードは MIT です（[LICENSE](LICENSE)）。データには出どころごとのライセンスが適用されます。名前は CC0 1.0（Wikidata）、漢字の意味と一覧は Unicode License v3（Unihan）、`/jmnedict` エントリは CC BY-SA 4.0 です。JMnedict は電子辞書研究開発グループの所有物で、同グループのライセンス（https://www.edrdg.org/edrdg/licence.html）に従って使っています。`/jmnedict` の名前を表示する箇所には、必ず `JMNEDICT_CREDIT` を表示してください。同グループのライセンスに従い、そのライセンスと JMnedict のドキュメントの写しをパッケージの [LICENSES/EDRDG/](LICENSES/EDRDG) に同梱しています。詳しくは [NOTICE.md](NOTICE.md) をご覧ください。
