@@ -50,7 +50,7 @@ toCSV(rows);
 
 For repeatable fixtures, pin the package version, import the same entry point, and save the generator options with a fixed `seed`, `today` and `datasetVersion`. Save the value of `DATASET_VERSION` as a literal so a data change raises an error during replay. See the [fixture recipe](docs/guides/typescript-and-node.md#test-data-for-a-test-runner).
 
-毎回同じテストデータを作るには、パッケージのバージョンを固定し、同じエントリポイントをインポートして、固定した `seed`、`today`、`datasetVersion` を含む生成オプションを保存します。データが変わると再現時にエラーが出るように、`DATASET_VERSION` の値はリテラルとして保存してください。[テストデータの用意のしかた](docs/guides/typescript-and-node.md#test-data-for-a-test-runner)をご覧ください。
+毎回同じテストデータを作るには、パッケージのバージョンを固定し、同じエントリポイントをインポートして、固定した `seed`、`today`、`datasetVersion` を含む生成オプションを保存します。データが変わると再現時にエラーが出るように、`DATASET_VERSION` の値はリテラルとして保存してください。[テストデータの用意のしかた](docs/guides/ja/typescript-and-node.md#テスト用のデータ)をご覧ください。
 
 ## Who it is for / こんな方に
 
@@ -184,7 +184,7 @@ document.querySelector("#people")!.replaceChildren(...items);
 
 webpack takes the same import (see [docs/guides/bundlers.md](docs/guides/bundlers.md) for its config).
 
-webpack でも同じようにインポートできます。設定は [docs/guides/bundlers.md](docs/guides/bundlers.md) をご覧ください。
+webpack でも同じようにインポートできます。設定は [docs/guides/ja/bundlers.md](docs/guides/ja/bundlers.md) をご覧ください。
 
 ### React, Vue, Svelte and Angular / React、Vue、Svelte、Angular
 
@@ -284,7 +284,7 @@ export class PeopleListComponent implements OnChanges {
 
 All four are in [docs/guides/frameworks.md](docs/guides/frameworks.md), with server rendering for React.
 
-4つの例はすべて [docs/guides/frameworks.md](docs/guides/frameworks.md) にあります。React のサーバー側でのレンダリングも載っています。
+4つの例はすべて [docs/guides/ja/frameworks.md](docs/guides/ja/frameworks.md) にあります。React のサーバー側でのレンダリングも載っています。
 
 ### In an iframe / iframeに埋め込む
 
@@ -479,11 +479,11 @@ Every function takes one options object; every option is optional.
 
 `toRomaji` accepts `"modified-hepburn"` (macrons), `"hepburn-passport"`, `"kunrei"`, `"nihon-shiki"`, `"ascii"` and `"keyboard"` (typed readings such as `toukyou` for とうきょう). The earlier names `"hepburn"` and `"passport"` are aliases. See [Names in forms](docs/guides/names-in-forms.md#kana-and-romaji) for the spelling rules. `normalizeKana` gives the full-width hiragana used to match readings, including expanded repeat marks.
 
-`toRomaji` は `"modified-hepburn"`（長音記号付き）、`"hepburn-passport"`、`"kunrei"`、`"nihon-shiki"`、`"ascii"`、`"keyboard"`（「とうきょう」を `toukyou` と打つような入力用の表記）を受け付けます。以前の名前 `"hepburn"` と `"passport"` も別名として使えます。表記の決まりは [フォームの名前](docs/guides/names-in-forms.md#kana-and-romaji) をご覧ください。`normalizeKana` は、読みの照合に使う全角ひらがなを返します。繰り返し記号は、繰り返される文字に置き換えます。
+`toRomaji` は `"modified-hepburn"`（長音記号付き）、`"hepburn-passport"`、`"kunrei"`、`"nihon-shiki"`、`"ascii"`、`"keyboard"`（「とうきょう」を `toukyou` と打つような入力用の表記）を受け付けます。以前の名前 `"hepburn"` と `"passport"` も別名として使えます。表記の決まりは [フォームの名前](docs/guides/ja/names-in-forms.md#かなとローマ字) をご覧ください。`normalizeKana` は、読みの照合に使う全角ひらがなを返します。繰り返し記号は、繰り返される文字に置き換えます。
 
 Options: `seed`, `gender` (`male`, `female`, `unisex`, `any`), `era` (`meiji`, `taisho`, `showa`, `heisei`, `reiwa`), `decade` (1950), `born` (`{ from, to }`, default 1950 to 2007), `rarity`, `region`, `length` (characters), `themes`, `widen` (default true: when the years asked for are thin in the data, take given names from the nearest decades; false to refuse), `today` (the date ages count to and no birth date passes: `"YYYY-MM-DD"`, or a `Date` read as the day it is in Japan, UTC+9, so it is the same on every machine; set it for output that never changes), `avoidFamous` (default true), `exclude` (written full names never to give). `people` adds `count`, `femaleShare` and `unique` (`true`, `"written"` or `false`). `gender` picks the given names: `"unisex"` gives names borne by both, and each person is still male or female, drawn by how the name's bearers are split; in `family()` it applies to the children.
 
-オプションは `seed`、`gender`（`male`、`female`、`unisex`、`any`）、`era`（`meiji`、`taisho`、`showa`、`heisei`、`reiwa`）、`decade`（1950）、`born`（`{ from, to }`、既定では1950年から2007年）、`rarity`、`region`、`length`（文字数）、`themes`、`widen`（既定の `true` は、指定した年にデータが少ないと近い年代から下の名前を選びます。`false` にすると生成を断ります）、`today`（年齢を数える基準日で、この日より後の生年月日は出ません。`"YYYY-MM-DD"` か `Date` を渡せます。`Date` はどのマシンでも同じ結果になるよう日本時間のUTC+9で日付を読み取ります。結果を変えたくない場合は指定してください）、`avoidFamous`（既定は `true`）、`exclude`（出力から除くフルネームの表記）です。`people` ではさらに `count`、`femaleShare`、`unique`（`true`、`"written"`、`false`）を指定できます。`gender` は下の名前を選ぶ条件です。`"unisex"` では男女ともに持つ名前が選ばれ、一人ひとりの性別は、その名前を持つ人の男女比に応じて決まります。`family()` では子どもに適用されます。
+オプションは `seed`、`gender`（`male`、`female`、`unisex`、`any`）、`era`（`meiji`、`taisho`、`showa`、`heisei`、`reiwa`）、`decade`（1950）、`born`（`{ from, to }`、既定では1950年から2007年）、`rarity`、`region`、`length`（文字数）、`themes`、`widen`（既定の `true` は、指定した年にデータが少ないと近い年代から下の名前を選びます。`false` にすると近い年代は使わず、エラーになります）、`today`（年齢を数える基準日で、この日より後の生年月日は出ません。`"YYYY-MM-DD"` か `Date` を渡せます。`Date` はどのマシンでも同じ結果になるよう日本時間のUTC+9で日付を読み取ります。結果を変えたくない場合は指定してください）、`avoidFamous`（既定は `true`）、`exclude`（出力から除くフルネームの表記）です。`people` ではさらに `count`、`femaleShare`、`unique`（`true`、`"written"`、`false`）を指定できます。`gender` は下の名前を選ぶ条件です。`"unisex"` では男女ともに持つ名前が選ばれ、一人ひとりの性別は、その名前を持つ人の男女比に応じて決まります。`family()` では子どもに適用されます。
 
 Eras are exact (`ERAS`): Meiji 1868-10-23 to 1912-07-30, Taishō 1912-07-30 to 1926-12-25, Shōwa to 1989-01-07, Heisei 1989-01-08 to 2019-04-30, Reiwa from 2019-05-01 through `today`; a birth date always falls inside the era, decade or years asked for.
 
@@ -502,7 +502,7 @@ The package draws nothing; the demo uses the family's stylesheet.
 ## Limits / 制限
 
 - The counts are of notable people in Wikidata, not the whole population: there are more men than women and more people born 1920 to 1990. Family names follow the population well. **Given names after 2010 are thin, and no free-to-reuse source of recent names exists** (the yearly rankings forbid copying), so `era: "reiwa"` takes names from the 2000s, the nearest decades with enough people (the birth dates stay in the years asked for); `widen: false` refuses instead. [docs/coverage.md](docs/coverage.md) has the measurements.
-  <br>集計対象は Wikidata に載っている著名な人に限られます。男性が女性より多く、1920年から1990年に生まれた人が前後の時期より多くなっています。名字の割合は実際の人口の分布によく合います。**2010年以降の下の名前のデータは少なく、最近の名前を自由に再利用できる出どころはありません**（年ごとのランキングはコピーを禁じています）。そのため、`era: "reiwa"` では、十分な人数がいる最も近い年代である2000年代から名前を選びます（生年月日は指定された年の範囲に入ります）。`widen: false` を指定すると、この場合は生成を断ります。測定結果は [docs/coverage.md](docs/coverage.md) にあります。
+  <br>集計対象は Wikidata に載っている著名な人に限られます。男性が女性より多く、1920年から1990年に生まれた人が前後の時期より多くなっています。名字の割合は実際の人口の分布によく合います。**2010年以降の下の名前のデータは少なく、最近の名前を自由に再利用できる出どころはありません**（年ごとのランキングはコピーを禁じています）。そのため、`era: "reiwa"` では、十分な人数がいる最も近い年代である2000年代から名前を選びます（生年月日は指定された年の範囲に入ります）。`widen: false` を指定すると、この場合はエラーになります。測定結果は [docs/coverage.md](docs/coverage.md) にあります。
 - Pen and stage names are left out where Wikidata records the person's birth name or pseudonym; some remain where it does not.
   <br>Wikidata に生まれたときの名前や別名が記録されている場合は、筆名や芸名を除いています。記録がない場合は、一部が残っています。
 - A name read as a whole (熟字訓 jukujikun: 明日香 Asuka, 長谷川 Hasegawa) has no per-kanji split; `parts[i].reading` is null and its furigana spans the whole name.
