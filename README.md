@@ -2,7 +2,7 @@
 
 **Nanori** is a Japanese name generator for test data, seed data and fiction: it makes realistic Japanese people from real family and given names, picked as often as real people carry them, with kanji, hiragana, katakana furigana, Hepburn romaji, gender, era and birth date, and it gives apps the helpers they need for real Japanese names (split a full name, convert kana and romaji, sort by reading, check furigana and name kanji). The name has two meanings: 名乗り (nanori) is "giving one's name", and nanori are also the kanji readings used only in names.
 
-**Nanori** は、テストデータ、シードデータ、創作に使える日本人名ジェネレーターです。実在する名字と下の名前を、実際の人が持つ割合に合わせて選び、実在しそうな日本人のデータを作ります。漢字、ひらがな、カタカナのふりがな、ヘボン式ローマ字、性別、生まれた時代、生年月日が付きます。アプリで実在の日本人の名前を扱うために、フルネームを分ける、かなとローマ字を変換する、読み順に並べ替える、ふりがなや名前に使う漢字を確かめるといった機能もあります。名乗り（nanori）には、自分の名前を告げることと、人の名前だけに使われる漢字の読みという二つの意味があります。
+**Nanori** は、テストデータ、シードデータ、創作に使える日本人名ジェネレーターです。実在する名字と下の名前を、その名前の人が多いほど出やすいように選び、実在しそうな日本人のデータを作ります。漢字、ひらがな、カタカナのふりがな、ヘボン式ローマ字、性別、生まれた時代、生年月日が付きます。アプリで実在の日本人の名前を扱うために、フルネームを分ける、かなとローマ字を変換する、読み順に並べ替える、ふりがなや名前に使う漢字を確かめるといった機能もあります。名乗り（nanori）には、自分の名前を告げることと、人の名前だけに使われる漢字の読みという二つの意味があります。
 
 Try it in the browser: [johnmorrisdotca.github.io/nanori](https://johnmorrisdotca.github.io/nanori/).
 
@@ -74,13 +74,13 @@ For repeatable fixtures, pin the package version, import the same entry point, a
 - **Every way to write a name**: kanji, hiragana, katakana, half-width katakana, Hepburn with long-vowel marks (Satō), plain ASCII (Sato) and passport style (SATO, HOMMA), and each kanji with the reading it takes and its meaning.
   <br>**名前のあらゆる表記**がそろっています。漢字、ひらがな、カタカナ、半角カタカナ、長音記号付きのヘボン式（Satō）、記号なしのASCII（Sato）、パスポート式（SATO、HOMMA）に加え、名前の中での漢字一字ごとの読みと意味も分かります。
 - **Eras that the data supports**: given names by the decade their bearers were born in, from the 1870s; `era: "showa"` or `decade: 1950` gives names that people born then carry (恵子, 美智子, 雅之), a birth date in those years and an age.
-  <br>**データがある時代**は、1870年代からです。下の名前は、その名前を持つ人が生まれた年代ごとに選べます。`era: "showa"` や `decade: 1950` を指定すると、その時期に生まれた人が持つ下の名前（恵子、美智子、雅之）と、その期間内の生年月日、年齢が得られます。
+  <br>**データがある時代**に合わせて名前を選べます。下の名前は、その名前を持つ人の生まれた年代ごとに、1870年代から分かれています。`era: "showa"` や `decade: 1950` を指定すると、その時期に生まれた人が持つ下の名前（恵子、美智子、雅之）と、その期間内の生年月日、年齢が得られます。
 - **Many readings, many spellings**: `waysToWrite("Hiroshi")` (20 spellings from the main import, 76 from `/full`) and `readingsOf("林")`, from real people's names; newer names such as Haruto are in `/full` (7) and `/jmnedict` (27), which adds JMnedict's name entries.
   <br>**さまざまな読み方と書き方**を実在の名前から調べられます。`waysToWrite("Hiroshi")` はメインのエントリで20通り、`/full` で76通りの書き方が見つかり、`readingsOf("林")` は読み方を返します。Haruto のような比較的新しい名前は `/full`（7通り）と、JMnedict の人名項目を加えた `/jmnedict`（27通り）に入っています。
 - **Order, honorifics and furigana**: Japanese or Western order, さん, 様, 君, ちゃん, 先生, and ruby HTML with each kanji over its own reading (and a whole-word reading over the whole name).
   <br>**名前の順序、敬称、ふりがな**を指定できます。名字を先にする日本式と下の名前を先にする西洋式を選べます。敬称には「さん」「様」「君」「ちゃん」「先生」が使えます。HTMLのルビでは、漢字一字ずつに読みを付け、名前全体で一つの読みになる場合は名前全体に付けます。
 - **Regions**: family names typical of Okinawa, Tōhoku and seven other regions, from where people were born.
-  <br>**地域**ごとに、沖縄、東北、ほか7地域に多い名字を、人の出生地をもとに選べます。
+  <br>**地域**を指定すると、沖縄や東北など9地域に多い名字を選べます。地域は人の出生地をもとにしています。
 - **Themes**: 20 themes from the kanji's meanings (sea, sky, seasons, flowers, colours, virtue, numbers, birth order and more).
   <br>**テーマ**は、海、空、季節、花、色、美徳、数字、きょうだいの出生順など、漢字の意味に基づく20種類です。
 - **Validation**: is a kanji allowed in a given name today (jōyō and jinmeiyō, all 2,140 + 864), stroke counts, does a furigana fit a name, old kanji forms (髙 and 高).
@@ -88,7 +88,7 @@ For repeatable fixtures, pin the package version, import the same entry point, a
 - **Test data at scale**: `people({ count: 10000 })` in under 0.1 s, unique full names (by written name and reading, or by written name alone with `unique: "written"`), exact gender balance, CSV, JSON and SQL.
   <br>**大量のテストデータ**を作れます。`people({ count: 10000 })` は0.1秒未満で実行できます。フルネームの重複は表記と読みの組み合わせで判定し、`unique: "written"` では表記だけで判定します。指定どおりの男女比で生成でき、CSV、JSON、SQLで出力できます。
 - **Safe for screenshots**: a full name written like a famous living person's (木村 拓哉 Kimura Takuya) is drawn again, and `exclude` takes your own list.
-  <br>**スクリーンショットにも使えます。** 上の例のように、存命の著名人とフルネームの表記が同じ場合は選び直します。`exclude` には、自分で指定した除外リストを渡せます。
+  <br>**スクリーンショットに載せても安心です。** フルネームの表記が存命の著名人（木村 拓哉 Kimura Takuya など）と同じになった場合は、選び直します。`exclude` には、自分で指定した除外リストを渡せます。
 - **Families**: `family()` gives two parents and children sharing one family name, with birth years that fit.
   <br>**家族**は `family()` で作れます。親2人と子どもが同じ名字を持ち、親子の年齢に合う出生年が付きます。
 - **A command line** that prints a table or writes CSV, JSON or SQL.
@@ -121,7 +121,7 @@ Measured on 2026-12-07 (theirs from version 1.0.0's `lib/database.js`; ours from
 | Name helpers (split, convert, sort, validate)<br>名前を扱う機能（分割、変換、並べ替え、確認） | no<br>なし | yes<br>あり |
 | Types<br>型 | no<br>なし | TypeScript |
 | Module<br>モジュール | CommonJS | ESM (and `require` on Node 22+)<br>ESM（Node 22以降では `require` も可） |
-| Size, bundled and minified (gzip)<br>バンドルと圧縮後のサイズ（かっこ内はgzip） | 280 KB (41 KB) | main import 321 KB (132 KB); `/full` 1.2 MB (403 KB); `toRomaji` alone 6 KB (3 KB)<br>メインのエントリは321 KB（132 KB）、`/full` は1.2 MB（403 KB）、`toRomaji` のみは6 KB（3 KB） |
+| Size, bundled and minified (gzip)<br>バンドルしてミニファイしたサイズ（かっこ内はgzip圧縮後） | 280 KB (41 KB) | main import 321 KB (132 KB); `/full` 1.2 MB (403 KB); `toRomaji` alone 6 KB (3 KB)<br>メインのエントリは321 KB（132 KB）、`/full` は1.2 MB（403 KB）、`toRomaji` のみは6 KB（3 KB） |
 
 ## Use it in your project / プロジェクトで使う
 
@@ -386,7 +386,7 @@ fake.fullName({ sex: "male" });   // "上田 哲也"
 
 Supply a `random` function in place of `seed` to share a caller-owned random sequence. `fakerPerson` and `personStream` expect each draw to be in `[0, 1)`.
 
-呼び出し元が管理する乱数列を共有するには、`seed` の代わりに `random` 関数を渡します。`fakerPerson` と `personStream` は、乱数が毎回 `[0, 1)` の範囲に入ることを前提としています。
+自分のコードで管理している乱数列を使うには、`seed` の代わりに `random` 関数を渡します。`fakerPerson` と `personStream` は、乱数が毎回 `[0, 1)` の範囲に入ることを前提としています。
 
 Every way to write a name, and its readings:
 
@@ -465,10 +465,10 @@ Every function takes one options object; every option is optional.
 | `personStream(options?)` | a function giving the next person on each call<br>呼び出すたびに次の人物データを返す関数 |
 | `family(options?)` | `{ family, parents, children }` sharing one family name<br>同じ名字を共有する `{ family, parents, children }` |
 | `surname`, `surnames`, `givenName`, `givenNames` | names alone<br>名前だけ |
-| `waysToWrite(reading)`, `readingsOf(written)` | spellings, most common first<br>表記をよくある順に |
+| `waysToWrite(reading)`, `readingsOf(written)` | spellings, most common first<br>よくある順に並べた表記 |
 | `search(query)` | names by kanji, kana, romaji or meaning<br>漢字、かな、ローマ字、意味で探した名前 |
 | `kanjiInfo(char)`, `kanjiList(char)` | meaning, strokes, list (`joyo`, `jinmeiyo`, `other`), name readings<br>意味、画数、漢字の区分（`joyo`、`jinmeiyo`、`other`）、名前での読み方 |
-| `splitName(full, reading?)`, `splitNameCandidates(full, reading?)`, `checkReading(written, furigana)`, `checkGivenName(text)` | name handling<br>名前の処理結果 |
+| `splitName(full, reading?)`, `splitNameCandidates(full, reading?)`, `checkReading(written, furigana)`, `checkGivenName(text)` | name handling<br>名前を扱う機能 |
 | `formFixtures()` from `/fixtures`<br>`/fixtures` の `formFixtures()` | optional bundles for rare kanji, kana widths, ambiguous readings and sort order<br>珍しい漢字、かなの全角と半角、複数の読み方、並べ替え順を試すための追加テストデータ一式 |
 | `toStandardForms`, `sameName` | old kanji forms (髙 → 高)<br>旧字体の処理（髙 → 高） |
 | `edgeCases()` | hard real names for tests<br>テスト用の、扱いが難しい実在の名前 |
@@ -483,11 +483,11 @@ Every function takes one options object; every option is optional.
 
 Options: `seed`, `gender` (`male`, `female`, `unisex`, `any`), `era` (`meiji`, `taisho`, `showa`, `heisei`, `reiwa`), `decade` (1950), `born` (`{ from, to }`, default 1950 to 2007), `rarity`, `region`, `length` (characters), `themes`, `widen` (default true: when the years asked for are thin in the data, take given names from the nearest decades; false to refuse), `today` (the date ages count to and no birth date passes: `"YYYY-MM-DD"`, or a `Date` read as the day it is in Japan, UTC+9, so it is the same on every machine; set it for output that never changes), `avoidFamous` (default true), `exclude` (written full names never to give). `people` adds `count`, `femaleShare` and `unique` (`true`, `"written"` or `false`). `gender` picks the given names: `"unisex"` gives names borne by both, and each person is still male or female, drawn by how the name's bearers are split; in `family()` it applies to the children.
 
-オプションは `seed`、`gender`（`male`、`female`、`unisex`、`any`）、`era`（`meiji`、`taisho`、`showa`、`heisei`、`reiwa`）、`decade`（1950）、`born`（`{ from, to }`、既定では1950年から2007年）、`rarity`、`region`、`length`（文字数）、`themes`、`widen`（既定の `true` は、指定した年にデータが少ないと近い年代から下の名前を選びます。`false` にすると生成を断ります）、`today`（年齢を数える基準日で、生年月日はこの日を越えません。`"YYYY-MM-DD"` か `Date` を渡せます。`Date` はどのマシンでも同じ結果になるよう日本時間のUTC+9で日付を読み取ります。結果を変えたくない場合は指定してください）、`avoidFamous`（既定は `true`）、`exclude`（出力から除くフルネームの表記）です。`people` ではさらに `count`、`femaleShare`、`unique`（`true`、`"written"`、`false`）を指定できます。`gender` は下の名前を選ぶ条件です。`"unisex"` では男女ともに持つ名前が選ばれ、一人ひとりの性別は、その名前を持つ人の男女比に応じて決まります。`family()` では子どもに適用されます。
+オプションは `seed`、`gender`（`male`、`female`、`unisex`、`any`）、`era`（`meiji`、`taisho`、`showa`、`heisei`、`reiwa`）、`decade`（1950）、`born`（`{ from, to }`、既定では1950年から2007年）、`rarity`、`region`、`length`（文字数）、`themes`、`widen`（既定の `true` は、指定した年にデータが少ないと近い年代から下の名前を選びます。`false` にすると生成を断ります）、`today`（年齢を数える基準日で、この日より後の生年月日は出ません。`"YYYY-MM-DD"` か `Date` を渡せます。`Date` はどのマシンでも同じ結果になるよう日本時間のUTC+9で日付を読み取ります。結果を変えたくない場合は指定してください）、`avoidFamous`（既定は `true`）、`exclude`（出力から除くフルネームの表記）です。`people` ではさらに `count`、`femaleShare`、`unique`（`true`、`"written"`、`false`）を指定できます。`gender` は下の名前を選ぶ条件です。`"unisex"` では男女ともに持つ名前が選ばれ、一人ひとりの性別は、その名前を持つ人の男女比に応じて決まります。`family()` では子どもに適用されます。
 
 Eras are exact (`ERAS`): Meiji 1868-10-23 to 1912-07-30, Taishō 1912-07-30 to 1926-12-25, Shōwa to 1989-01-07, Heisei 1989-01-08 to 2019-04-30, Reiwa from 2019-05-01 through `today`; a birth date always falls inside the era, decade or years asked for.
 
-元号の日付は正確です（`ERAS`）。明治は1868-10-23から1912-07-30、大正は1912-07-30から1926-12-25、昭和は1989-01-07まで、平成は1989-01-08から2019-04-30、令和は2019-05-01から `today` までです。生年月日は必ず、指定した元号、年代、または年の範囲に入ります。
+元号の期間は正確な日付で区切っています（`ERAS`）。明治は1868-10-23から1912-07-30、大正は1912-07-30から1926-12-25、昭和は1989-01-07まで、平成は1989-01-08から2019-04-30、令和は2019-05-01から `today` までです。生年月日は必ず、指定した元号、年代、または年の範囲に入ります。
 
 Name objects are shared and frozen: copy one before changing it. Errors are `RangeError`s that say what was wrong and what is allowed.
 
@@ -502,7 +502,7 @@ The package draws nothing; the demo uses the family's stylesheet.
 ## Limits / 制限
 
 - The counts are of notable people in Wikidata, not the whole population: there are more men than women and more people born 1920 to 1990. Family names follow the population well. **Given names after 2010 are thin, and no free-to-reuse source of recent names exists** (the yearly rankings forbid copying), so `era: "reiwa"` takes names from the 2000s, the nearest decades with enough people (the birth dates stay in the years asked for); `widen: false` refuses instead. [docs/coverage.md](docs/coverage.md) has the measurements.
-  <br>集計対象は Wikidata にいる著名な人たちに限られます。男性が女性より多く、1920年から1990年に生まれた人が前後の時期より多くなっています。名字の割合は実際の人口の分布によく合います。**2010年以降の下の名前のデータは少なく、最近の名前を自由に再利用できる出どころはありません**（年ごとのランキングはコピーを禁じています）。そのため、`era: "reiwa"` では、十分な人数がいる最も近い年代である2000年代から名前を選びます（生年月日は指定された年の範囲に入ります）。`widen: false` を指定すると、この場合は生成を断ります。測定結果は [docs/coverage.md](docs/coverage.md) にあります。
+  <br>集計対象は Wikidata に載っている著名な人に限られます。男性が女性より多く、1920年から1990年に生まれた人が前後の時期より多くなっています。名字の割合は実際の人口の分布によく合います。**2010年以降の下の名前のデータは少なく、最近の名前を自由に再利用できる出どころはありません**（年ごとのランキングはコピーを禁じています）。そのため、`era: "reiwa"` では、十分な人数がいる最も近い年代である2000年代から名前を選びます（生年月日は指定された年の範囲に入ります）。`widen: false` を指定すると、この場合は生成を断ります。測定結果は [docs/coverage.md](docs/coverage.md) にあります。
 - Pen and stage names are left out where Wikidata records the person's birth name or pseudonym; some remain where it does not.
   <br>Wikidata に生まれたときの名前や別名が記録されている場合は、筆名や芸名を除いています。記録がない場合は、一部が残っています。
 - A name read as a whole (熟字訓 jukujikun: 明日香 Asuka, 長谷川 Hasegawa) has no per-kanji split; `parts[i].reading` is null and its furigana spans the whole name.
@@ -512,13 +512,13 @@ The package draws nothing; the demo uses the family's stylesheet.
 - Ages count to today unless `today` is given, so output with a seed but no `today` changes age on birthdays.
   <br>`today` を省くと、年齢は今日の日付で計算します。シード値を指定しても、`today` がなければ誕生日が来るたびに年齢が変わります。
 - **How common** (`rarity`) means how many notable people in Wikidata carry a name, not a census: close for family names, rougher for given names, and thinnest after 2000.
-  <br>**珍しさ**（`rarity`）は、Wikidata にいる著名な人のうち何人がその名前を持つかで決まり、国勢調査の数は使いません。名字は実際の割合に近く、下の名前はおおよその目安です。2000年以降はデータが最も少なくなります。
+  <br>**珍しさ**（`rarity`）は、Wikidata に載っている著名な人のうち何人がその名前を持つかで決まり、国勢調査の数は使いません。名字は実際の割合に近く、下の名前はおおよその目安です。2000年以降はデータが最も少なくなります。
 - **`widen: false`** promises names with counted bearers in the decades the years touch, not on the exact days: the counts are by decade. Without it, Reiwa takes the 2000s' names.
-  <br>**`widen: false`** で保証されるのは、指定した年がかかる年代に、その名前を持つ人が数えられていることです。集計は年代別なので、日付単位では保証されません。これを指定しないと、令和では2000年代の名前を使います。
+  <br>**`widen: false`** で保証されるのは、指定した年を含む年代に、その名前を持つ人がいることです。集計は年代別なので、日付単位では保証されません。これを指定しないと、令和では2000年代の名前を使います。
 - **Romaji and boundaries.** Name spellings join long vowels only inside one kanji's reading. A reading given as one string cannot show where the kanji meet, so `toRomaji("まつうら", "passport")` is `MATSURA` while `toRomaji(["まつ", "うら"], "passport")` (松浦) is `MATSUURA`; names from the data carry their split and are right.
   <br>**ローマ字と漢字の区切り。** 名前をローマ字で書くときは、同じ漢字の読みの中にある母音だけをつなげて長音として扱います。読みを一つの文字列で渡すと漢字の区切りが分からないので、`toRomaji("まつうら", "passport")` は `MATSURA`、`toRomaji(["まつ", "うら"], "passport")`（松浦）は `MATSUURA` になります。データに含まれる名前には区切りが記録されていて、正しく変換されます。
 - **Famous names.** The check covers living people in the source with Wikipedia articles in 12 or more languages whose full name the data can make: 3,071 names for the main import and 2,142 more for `/full`, stored as hashes, not names. It compares written names, so another reading does not slip through. Someone less famous (articles in one or two languages) or missing from Wikidata is not covered, which keeps the main import small; `exclude` is there for those.
-  <br>**著名人の名前。** 元データにいる存命の人のうち、Wikipedia に12言語以上の記事があり、フルネームを生成できる人の名前を確認します。メインのエントリでは3,071件、`/full` ではさらに2,142件を、名前の代わりにハッシュ値で保存しています。表記を比べるので、読みが違っても除外されます。記事が1、2言語にしかないような知名度の低い人や Wikidata にいない人は対象外にして、メインのエントリのサイズを抑えています。そのような名前は `exclude` で除外できます。
+  <br>**著名人の名前。** 元データにいる存命の人のうち、Wikipedia に12言語以上の記事があり、フルネームを生成できる人の名前を確認します。メインのエントリでは3,071件、`/full` ではさらに2,142件を、名前の代わりにハッシュ値で保存しています。表記を比べるので、読みが違っても除外されます。記事が1、2言語にしかないような知名度の低い人や Wikidata に載っていない人は対象外にして、メインのエントリのサイズを抑えています。そのような名前は `exclude` で除外できます。
 - **Readings and the law.** Since 26 May 2025 the family register (戸籍 koseki) records a reading, which must be one generally accepted for the name's characters. `checkReading` says "unlikely" for a reading its data does not support; that is a prompt to ask the person, not a legal ruling.
   <br>**読み方と法律。** 2025年5月26日から、戸籍には名前の読み方が記載されます。読み方は、名前の文字の読み方として一般に認められているものである必要があります。`checkReading` は、手元のデータで裏付けられない読みを `"unlikely"` と判定します。本人に確かめる目安として使ってください。法的な判断にはなりません。
 
@@ -526,7 +526,7 @@ The package draws nothing; the demo uses the family's stylesheet.
 
 The demo's choices are buttons in rows with pressed states, its tabs are tabs, and results update in a live region. Ruby furigana are real `<ruby>` elements.
 
-デモでは、選択肢は押された状態を持つボタンとして横に並び、タブにはタブの役割が設定されています。結果はライブリージョンで更新されます。ルビのふりがなには実際の `<ruby>` 要素を使っています。
+デモの選択肢は横に並んだボタンで、選んでいるものは押された状態になります。タブはタブとして認識されます。結果はライブリージョンで更新されます。ルビのふりがなには実際の `<ruby>` 要素を使っています。
 
 ## Browser and runtime support / 対応ブラウザと実行環境
 
@@ -682,4 +682,4 @@ See [CHANGELOG.md](CHANGELOG.md).
 
 The code is MIT ([LICENSE](LICENSE)). The data keeps its sources' licences: names CC0 1.0 (Wikidata); kanji meanings and lists Unicode License v3 (Unihan); the `/jmnedict` entry CC BY-SA 4.0, JMnedict being the property of the Electronic Dictionary Research and Development Group, used under the Group's licence (https://www.edrdg.org/edrdg/licence.html). Show `JMNEDICT_CREDIT` wherever you show names from `/jmnedict`. As the Group's licence asks, the package carries copies of its licence and the JMnedict documentation in [LICENSES/EDRDG/](LICENSES/EDRDG). Details in [NOTICE.md](NOTICE.md).
 
-コードは MIT です（[LICENSE](LICENSE)）。データには出どころごとのライセンスが適用されます。名前は CC0 1.0（Wikidata）、漢字の意味と一覧は Unicode License v3（Unihan）、`/jmnedict` エントリは CC BY-SA 4.0 です。JMnedict は電子辞書研究開発グループの所有物で、同グループのライセンス（https://www.edrdg.org/edrdg/licence.html）に従って使っています。`/jmnedict` の名前を表示する箇所には、必ず `JMNEDICT_CREDIT` を表示してください。同グループのライセンスに従い、そのライセンスと JMnedict のドキュメントの写しをパッケージの [LICENSES/EDRDG/](LICENSES/EDRDG) に同梱しています。詳しくは [NOTICE.md](NOTICE.md) をご覧ください。
+コードは MIT です（[LICENSE](LICENSE)）。データには出どころごとのライセンスが適用されます。名前は CC0 1.0（Wikidata）、漢字の意味と一覧は Unicode License v3（Unihan）、`/jmnedict` エントリは CC BY-SA 4.0 です。JMnedict の権利は電子辞書研究開発グループ（Electronic Dictionary Research and Development Group）にあり、同グループのライセンス（https://www.edrdg.org/edrdg/licence.html）に従って使っています。`/jmnedict` の名前を表示する箇所には、必ず `JMNEDICT_CREDIT` を表示してください。同グループのライセンスに従い、そのライセンスと JMnedict のドキュメントの写しをパッケージの [LICENSES/EDRDG/](LICENSES/EDRDG) に同梱しています。詳しくは [NOTICE.md](NOTICE.md) をご覧ください。
