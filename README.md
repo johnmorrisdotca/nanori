@@ -23,7 +23,7 @@ Try it in the browser: [johnmorrisdotca.github.io/nanori](https://johnmorrisdotc
 </tr>
 </table>
 
-## In 30 seconds
+## In 30 seconds / 30秒で試す
 
 ```sh
 npx @johnmorrisdotca/nanori --count 5 --seed demo --today 2026-12-07
@@ -44,15 +44,15 @@ toCSV(rows);
 
 For repeatable fixtures, pin the package version, import the same entry point, and save the generator options with a fixed `seed`, `today` and `datasetVersion`. Save the value of `DATASET_VERSION` as a literal so a data change raises an error during replay. See the [fixture recipe](docs/guides/typescript-and-node.md#test-data-for-a-test-runner).
 
-## Who it is for
+## Who it is for / こんな方に
 
 - Developers and designers who need realistic Japanese people for test data, seed data, demos and screenshots, in place of faker's small ja locale.
 - Developers handling real Japanese names in forms: splitting a full name, converting kana and romaji, checking a furigana field, sorting by reading, and testing with the names that break systems.
 - Writers and game makers naming characters by era, gender and theme.
 
-## Features
+## Features / 特徴
 
-### What's in it
+### What's in it / できること
 
 - **Real names, weighted by how common they are.** 9,234 family names and 14,553 given names, each carried by at least two real people (Wikidata, CC0). 佐藤 comes up as often as it does in a class list; nothing is made by joining kanji.
 - **`rarity`**: `common` (true to life, the default), `mixed`, or `rare`.
@@ -71,7 +71,7 @@ For repeatable fixtures, pin the package version, import the same entry point, a
 - **The `nihon-name-generator` API** (`generateSurnames`, `generateGivenNames`, `generateFullNames`, `searchNames`, `getAvailableTags`, `getStats`) and a faker-style `fakerPerson()`, so it can stand in for either.
 - TypeScript, ESM, no runtime dependencies, Node 22+ and every modern browser.
 
-### Compared with nihon-name-generator
+### Compared with nihon-name-generator / nihon-name-generator との比較
 
 Measured on 2026-12-07 (theirs from version 1.0.0's `lib/database.js`; ours from `data/stats.json`).
 
@@ -94,9 +94,9 @@ Measured on 2026-12-07 (theirs from version 1.0.0's `lib/database.js`; ours from
 | Module | CommonJS | ESM (and `require` on Node 22+) |
 | Size, bundled and minified (gzip) | 280 KB (41 KB) | main import 321 KB (132 KB); `/full` 1.2 MB (403 KB); `toRomaji` alone 6 KB (3 KB) |
 
-## Use it in your project
+## Use it in your project / プロジェクトで使う
 
-### Install
+### Install / インストール
 
 ```sh
 npm install @johnmorrisdotca/nanori
@@ -104,7 +104,7 @@ npm install @johnmorrisdotca/nanori
 
 The main import holds the most common names and stays small; import `@johnmorrisdotca/nanori/full` for every name, and `@johnmorrisdotca/nanori/jmnedict` for dictionary look-ups. `/kana` and `/romaji` hold the converters alone.
 
-### In a page, from a CDN
+### In a page, from a CDN / CDNからページで使う
 
 A plain page needs no build step: import the module from jsDelivr (or unpkg) and write the names.
 
@@ -132,7 +132,7 @@ A plain page needs no build step: import the module from jsDelivr (or unpkg) and
 
 `/kana` and `/romaji` are small files of their own, so a page that only converts kana loads a few kilobytes: `https://unpkg.com/@johnmorrisdotca/nanori/dist/kana.js` and `.../romaji.js`.
 
-### With a bundler: Vite and webpack
+### With a bundler: Vite and webpack / バンドラーを使う場合（Viteとwebpack）
 
 Import it like any package; the bundler keeps only what the page uses. With Vite:
 
@@ -147,7 +147,7 @@ document.querySelector("#people")!.replaceChildren(...items);
 
 webpack takes the same import (see [docs/guides/bundlers.md](docs/guides/bundlers.md) for its config).
 
-### React, Vue, Svelte and Angular
+### React, Vue, Svelte and Angular / React、Vue、Svelte、Angular
 
 The names come back at once, with no `await`, so a component computes them in one line. React:
 
@@ -237,7 +237,7 @@ export class PeopleListComponent implements OnChanges {
 
 All four are in [docs/guides/frameworks.md](docs/guides/frameworks.md), with server rendering for React.
 
-### In an iframe
+### In an iframe / iframeに埋め込む
 
 A site that cannot run script puts the embed page in an `<iframe>`; its address says which people to draw (`count`, `era`, `gender`, `kind`, `seed`, `lang`, `theme`).
 
@@ -264,7 +264,7 @@ A site that cannot run script puts the embed page in an `<iframe>`; its address 
 
 The demo's "Put it in your page" tab writes this, and the code for every way above, for the names you choose.
 
-### TypeScript and Node
+### TypeScript and Node / TypeScriptとNode
 
 The types ship with the package (`Person`, `PersonOptions`, `Era` and the rest), and a wrong option is a compile error:
 
@@ -290,7 +290,7 @@ import { people } from "@johnmorrisdotca/nanori";
 for (const one of people({ count: 3, seed: "demo", today: "2026-12-07" })) console.log(one.name.kanji, one.name.romaji);
 ```
 
-## Examples
+## Examples / 使用例
 
 People for a test database:
 
@@ -377,7 +377,7 @@ npx @johnmorrisdotca/nanori ways Haruto --full
 npx @johnmorrisdotca/nanori split 佐藤健太
 ```
 
-## API
+## API / APIリファレンス
 
 Every function takes one options object; every option is optional.
 
@@ -408,11 +408,11 @@ Eras are exact (`ERAS`): Meiji 1868-10-23 to 1912-07-30, Taishō 1912-07-30 to 1
 
 Name objects are shared and frozen: copy one before changing it. Errors are `RangeError`s that say what was wrong and what is allowed.
 
-## Theming
+## Theming / テーマ設定
 
 The package draws nothing; the demo uses the family's stylesheet.
 
-## Limits
+## Limits / 制限
 
 - The counts are of notable people in Wikidata, not the whole population: there are more men than women and more people born 1920 to 1990. Family names follow the population well. **Given names after 2010 are thin, and no free-to-reuse source of recent names exists** (the yearly rankings forbid copying), so `era: "reiwa"` takes names from the 2000s, the nearest decades with enough people (the birth dates stay in the years asked for); `widen: false` refuses instead. [docs/coverage.md](docs/coverage.md) has the measurements.
 - Pen and stage names are left out where Wikidata records the person's birth name or pseudonym; some remain where it does not.
@@ -425,35 +425,35 @@ The package draws nothing; the demo uses the family's stylesheet.
 - **Famous names.** The check covers living people in the source with Wikipedia articles in 12 or more languages whose full name the data can make: 3,071 names for the main import and 2,142 more for `/full`, stored as hashes, not names. It compares written names, so another reading does not slip through. Someone less famous (articles in one or two languages) or missing from Wikidata is not covered, which keeps the main import small; `exclude` is there for those.
 - **Readings and the law.** Since 26 May 2025 the family register (戸籍 koseki) records a reading, which must be one generally accepted for the name's characters. `checkReading` says "unlikely" for a reading its data does not support; that is a prompt to ask the person, not a legal ruling.
 
-## Accessibility
+## Accessibility / アクセシビリティ
 
 The demo's choices are buttons in rows with pressed states, its tabs are tabs, and results update in a live region. Ruby furigana are real `<ruby>` elements.
 
-## Browser and runtime support
+## Browser and runtime support / 対応ブラウザと実行環境
 
 Node 22 and later (ESM and `require`), and every browser that runs ES2022.
 
-## Languages
+## Languages / 対応言語
 
 The demo is in English and Japanese; every Japanese string is listed beside its English in [docs/strings-ja.md](docs/strings-ja.md). Names are Japanese with romaji.
 
-## Roadmap
+## Roadmap / 今後の予定
 
 - Given names after 2010, if the owners of a yearly ranking give permission.
 
-## Architecture
+## Architecture / 仕組み
 
 `scripts/fetch-sources.mjs` downloads the raw sources outside the repository; `scripts/build-data.mjs` turns them into text tables in `src/data/`; `src/nanori.ts` reads a table on first use and picks by weight with a seeded generator. [docs/design.md](docs/design.md) says why.
 
-## The name
+## The name / 名前について
 
 名乗り (nanori) is "giving one's name", and nanori are the kanji readings used only in names, which is what this package is full of.
 
-## Where it comes from, and where it is used
+## Where it comes from, and where it is used / 出どころと使われている場所
 
 Names from Wikidata (CC0); kanji meanings, strokes and lists from Unihan; the opt-in dictionary from JMnedict. Every source and what was taken is in [NOTICE.md](NOTICE.md) and [docs/provenance.md](docs/provenance.md).
 
-### The family
+### The family / 関連パッケージ
 
 <!-- family:start (made by kazoku-family-readme from @johnmorrisdotca/kazoku-ui/family-template; change that, not this) -->
 Nanori is one of forty-three packages, each made for the same site, each at
@@ -536,7 +536,7 @@ Nanori is one of forty-three packages, each made for the same site, each at
 **This package is Nanori.** The demos of all forty-three share one header and footer, so each links the rest.
 <!-- family:end -->
 
-## Development
+## Development / 開発
 
 ```sh
 pnpm install
@@ -554,14 +554,14 @@ pnpm screenshots    # take this README's pictures again, on port 8427
 
 Playwright compares screenshots in the Linux x64 image used by CI. Set `NANORI_TEST_PORT` to an unused Nanori port to run in a separate checkout. On Linux, regenerate the baselines with `pnpm test:demo --update-snapshots` in the matching image.
 
-## Contributing
+## Contributing / 開発への参加
 
 Every name must come from a named real-name source; never join kanji to make one. See [AGENTS.md](AGENTS.md).
 
-## Changes
+## Changes / 変更履歴
 
 See [CHANGELOG.md](CHANGELOG.md).
 
-## Licence
+## Licence / ライセンス
 
 The code is MIT ([LICENSE](LICENSE)). The data keeps its sources' licences: names CC0 1.0 (Wikidata); kanji meanings and lists Unicode License v3 (Unihan); the `/jmnedict` entry CC BY-SA 4.0, JMnedict being the property of the Electronic Dictionary Research and Development Group, used under the Group's licence (https://www.edrdg.org/edrdg/licence.html). Show `JMNEDICT_CREDIT` wherever you show names from `/jmnedict`. As the Group's licence asks, the package carries copies of its licence and the JMnedict documentation in [LICENSES/EDRDG/](LICENSES/EDRDG). Details in [NOTICE.md](NOTICE.md).
