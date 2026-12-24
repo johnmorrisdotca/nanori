@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
 import { fromRomaji, romajiKey, toRomaji, type RomajiStyle } from "../src/romaji.ts";
-import { people } from "../src/full.ts";
+import { people, waysToWrite } from "../src/full.ts";
 import given from "../src/data/given-core.ts";
 import surnames from "../src/data/surnames-core.ts";
 
@@ -111,4 +111,20 @@ test("every reading in the data round-trips: its romaji reads back to the same k
 
 test("whole people's names romanise without stray kana", () => {
   for (const p of people({ count: 500, seed: "romaji", today: "2026-12-06" })) assert.match(p.name.ascii, /^[A-Z][a-z']+ [A-Z][a-z']+$/, p.name.kanji);
+});
+
+test("kunrei and Nihon-shiki keep the sounds of fa and tsa", () => {
+  for (const style of ["kunrei", "nihon-shiki"] as const) assert.deepEqual(["ふぁ", "つぁ", "ふ", "つ", "しゃ", "ち", "じょ"].map((k) => toRomaji(k, style)), ["fa", "tsa", "hu", "tu", "sya", "ti", "zyo"], style);
+});
+
+test("a curly apostrophe and a mark stored apart are read", () => {
+  assert.equal(fromRomaji("Jun’ichi"), "じゅんいち");
+  assert.equal(fromRomaji("O\u0304no"), "おうの");
+  assert.deepEqual(waysToWrite("Jun’ichi"), waysToWrite("Jun'ichi"));
+});
+
+test("a long reading is written in time that grows with its length", () => {
+  const started = performance.now();
+  assert.equal(toRomaji("か".repeat(300000)).length, 600000);
+  assert.ok(performance.now() - started < 3000);
 });

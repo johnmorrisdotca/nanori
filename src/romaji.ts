@@ -136,7 +136,8 @@ function syllables(pieces: readonly string[], passport: boolean, kunrei: boolean
     } else syl = BASE[ch] ?? ch;
     if (passport) syl = PASSPORT[syl] ?? syl;
     if (kunrei) {
-      syl = syl.replace(/^(sh|ch|ts|f|j)([aiueo])$/, (_, head: string, vowel: string) =>
+      // of ts and f only tsu and fu are spelled otherwise; tsa and fa stay as they are
+      syl = syl.replace(/^(sh(?=.$)|ch(?=.$)|j(?=.$)|ts(?=u$)|f(?=u$))([aiueo])$/, (_, head: string, vowel: string) =>
         KUNREI[head] + (vowel !== "i" && /^(sh|ch|j)$/.test(head) ? "y" : "") + vowel);
       if (nihon) {
         if (ch === "ぢ" || ch === "づ") syl = "d" + syl.slice(1);
@@ -173,16 +174,17 @@ export function toRomaji(kana: string | readonly string[], style: RomajiStyle = 
   const kunrei = nihon || style === "kunrei";
   const vowels = kunrei ? "âîûêô" : passport || style === "ascii" ? "" : "āīūēō";
   const parts = syllables(typeof kana === "string" ? [kana] : kana, passport, kunrei, nihon);
-  let out = "";
+  // one character an entry: reading the end of a growing string copies it each time
+  const out: string[] = [];
   for (let i = 0; i < parts.length; i++) {
     const [syl, seg] = parts[i]!;
     const [prevSyl, prevSeg] = parts[i - 1] ?? ["", -1];
-    const prev = out.slice(-1);
+    const prev = out.at(-1) ?? "";
     // the long-sound mark always lengthens the vowel before it (サリー is Sarī); a written vowel only within one piece, and never after
     // の (せのお is Senoo: の is a particle, not part of a long vowel), nor い after i (にいがた is Niigata)
     const vowel = vowels[VOWELS.indexOf(prev)];
     if (syl === "ー") {
-      if (vowel) out = out.slice(0, -1) + vowel;
+      if (vowel) out[out.length - 1] = vowel;
       continue;
     }
     const lastO = passport && (!parts[i + 1] || /^[\s・]/.test(parts[i + 1]![0]));
@@ -190,16 +192,17 @@ export function toRomaji(kana: string | readonly string[], style: RomajiStyle = 
       && !(syl === "o" && (lastO || prevSyl === "no")) && (!passport || syl === "o" || syl === "u");
     const ou = syl === "u" && prev === "o" && prevSyl !== "n" && parts[i + 1]?.[0] !== "e";
     if ((sameVowel || ou) && seg === prevSeg && prevSyl.length > 0) {
-      if (vowel) out = out.slice(0, -1) + vowel;
+      if (vowel) out[out.length - 1] = vowel;
       continue;
     }
     if (prevSyl === "n" && syl.length > 0) {
-      if (/^[aiueoy]/.test(syl) && !passport) out += "'";
-      if (passport && /^[bmp]/.test(syl)) out = out.slice(0, -1) + "m";
+      if (/^[aiueoy]/.test(syl) && !passport) out.push("'");
+      if (passport && /^[bmp]/.test(syl)) out[out.length - 1] = "m";
     }
-    out += syl;
+    out.push(...syl);
   }
-  return passport ? out.toUpperCase() : out;
+  const romaji = out.join("");
+  return passport ? romaji.toUpperCase() : romaji;
 }
 
 /**
@@ -237,7 +240,8 @@ const UNMACRON: Record<string, string> = { ā: "aa", ī: "ii", ū: "uu", ē: "ee
  * ```
  */
 export function fromRomaji(romaji: string): string | null {
-  let text = romaji.toLowerCase().replace(/[āīūēōâîûêô]/g, (ch) => UNMACRON[ch]!).replace(/[\s\-']/g, (ch) => (ch === "'" ? "'" : ""));
+  // a phone types ’ for the apostrophe, and a mark may be stored apart from its letter
+  let text = romaji.normalize("NFC").toLowerCase().replace(/[āīūēōâîûêô]/g, (ch) => UNMACRON[ch]!).replace(/’/g, "'").replace(/[\s-]/g, "");
   let out = "";
   while (text.length) {
     if (text[0] === "'") {
