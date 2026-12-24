@@ -2,8 +2,15 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "vitest";
-import { checkReading, compareReadings, createRandom, DATASET_VERSION, ERAS, fakerPerson, family, formatName, people, person, personStream, ruby, splitName, surname, toHiragana, toKatakana, toRomaji, waysToWrite } from "../src/index.ts";
+import { checkReading, compareReadings, createRandom, sameName, DATASET_VERSION, ERAS, fakerPerson, family, formatName, people, person, personStream, ruby, splitName, surname, toHiragana, toKatakana, toRomaji, waysToWrite } from "../src/index.ts";
 import * as full from "../src/full.ts";
+import { nameHash, unpackHashes, writtenKey } from "../src/nanori.ts";
+import famousCore from "../src/data/famous-core.ts";
+import famousMore from "../src/data/famous-more.ts";
+import givenCore from "../src/data/given-core.ts";
+import givenMore from "../src/data/given-more.ts";
+import surnamesCore from "../src/data/surnames-core.ts";
+import surnamesMore from "../src/data/surnames-more.ts";
 
 const today = "2026-12-07";
 
@@ -157,4 +164,15 @@ test("what a seed gives does not depend on the calls made before it", () => {
   const first = full.givenNames(options).map((g) => g.kanji);
   const code = `import("${new URL("../src/full.ts", import.meta.url).pathname}").then((m) => { m.givenNames({ born: { from: 1869, to: 1869 }, seed: 1, today: "${today}" }); console.log(m.givenNames(${JSON.stringify(options)}).map((g) => g.kanji).join()); })`;
   assert.equal(execFileSync(process.execPath, ["-e", code]).toString().trim(), first.join());
+});
+
+test("famous names are kept from being drawn whichever old form or stage label they were recorded with", () => {
+  const hashes = unpackHashes([famousCore, famousMore], new Set());
+  for (const name of ["松嶋菜々子", "中嶋悟", "渡邉晋", "佐々木健介", "武藤敬司", "清水愛"]) assert.ok(hashes.has(nameHash(writtenKey(name))), name);
+});
+
+test("an old form is split as the standard form is", () => {
+  const data = [surnamesCore, surnamesMore, givenCore, givenMore].join("\n");
+  for (const line of ["渡邊|わた.なべ|", "田邊|た.なべ|", "眞樹|まさ.き|", "真樹|まさ.き|", "真崎|ま.さき|"]) assert.ok(data.includes(`\n${line}`), line);
+  assert.ok(sameName("冨田", "富田"));
 });

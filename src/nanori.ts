@@ -111,7 +111,7 @@ export const nameHash = (key: string): number => {
 };
 const LETTERS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
 /** The sorted hashes back from their gaps: each letter gives 5 bits, and one of the second 32 letters says more follow. */
-function unpackHashes(packed: readonly string[], into: Set<number>): Set<number> {
+export function unpackHashes(packed: readonly string[], into: Set<number>): Set<number> {
   for (const text of packed) {
     let last = 0;
     let gap = 0;

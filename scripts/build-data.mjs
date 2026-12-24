@@ -62,7 +62,12 @@ function unihan() {
         one.kun = value.split(" ").filter(isHira);
       }
       else if (m[2] === "kJoyoKanji") one.joyo = true;
-      else if (m[2] === "kJinmeiyoKanji") one.jinmeiyo = true;
+      else if (m[2] === "kJinmeiyoKanji") {
+        one.jinmeiyo = true;
+        // "2010:U+5CF6": a jinmeiyō kanji listed as another form of the one after the colon
+        const form = /:U\+([0-9A-F]+)/.exec(value)?.[1];
+        if (form) one.formOf = String.fromCodePoint(parseInt(form, 16));
+      }
       else if (m[2] === "kTotalStrokes") one.strokes = Number(value.split(" ")[0]);
       else {
         one.variants ??= [];
@@ -121,6 +126,8 @@ if (existsSync(join(SRC, "wikidata-birth-names.tsv"))) {
   }
 }
 const people = new Map();
+// every person's written name, stage and ring names too: the famous full names are looked up here
+const labels = new Map();
 const files = readdirSync(SRC).filter((f) => /^wikidata-people-\d+-\d+\.tsv$/.test(f)).sort();
 for (const file of files) {
   for (const line of readFileSync(join(SRC, file), "utf8").split("\n").slice(1)) {
@@ -128,9 +135,12 @@ for (const file of files) {
     if (cells.length < 5) continue;
     const id = qid(cells[0]);
     const year = Number(strip(cells[4]).slice(0, 4));
-    if (!Number.isInteger(year) || year < 1868 || year > 2026 || stageNames.has(id)) continue;
+    if (!Number.isInteger(year) || year < 1868 || year > 2026) continue;
+    const label = strip(cells[1]).replace(/\s*[（(].*[)）]\s*$/, "").trim();
+    labels.set(id, label);
+    if (stageNames.has(id)) continue;
     const prev = people.get(id);
-    const row = prev ?? { id, label: strip(cells[1]).replace(/\s*[（(].*[)）]\s*$/, "").trim(), kana: strip(cells[2]).trim(), sex: null, year, pref: null, fam: null };
+    const row = prev ?? { id, label, kana: strip(cells[2]).trim(), sex: null, year, pref: null, fam: null };
     const sex = qid(cells[3]);
     if (sex === "Q6581097") row.sex ??= "m";
     if (sex === "Q6581072") row.sex ??= "f";
@@ -321,6 +331,8 @@ const stemsOf = (r) => {
 };
 // the old and new forms of a kanji share their readings (冨 and 富, 邊 and 辺)
 const ITAIJI = "髙高﨑崎嵜崎碕崎邊辺邉辺齋斎齊斉澤沢濱浜濵浜廣広櫻桜國国德徳惠恵眞真學学實実壽寿榮栄圓円藏蔵淺浅嶋島嶌島冨富瀨瀬曾曽桒桑黑黒驒騨萬万與与條条傳伝佛仏龜亀戶戸槇槙晉晋竝並";
+// the two forms of a pair above also share what names teach (渡邊 is split as 渡辺 is, 真樹 as 眞樹 is)
+const twins = new Map();
 const kin = new Map();
 const link = (a, b) => {
   if (!kin.has(a)) kin.set(a, new Set());
@@ -330,6 +342,8 @@ for (let i = 0; i < [...ITAIJI].length; i += 2) {
   const [a, b] = [[...ITAIJI][i], [...ITAIJI][i + 1]];
   link(a, b);
   link(b, a);
+  twins.set(a, [...(twins.get(a) ?? []), b]);
+  twins.set(b, [...(twins.get(b) ?? []), a]);
 }
 for (const [ch, v] of KANJI_INFO) for (const other of v.variants ?? []) {
   link(ch, other);
@@ -364,7 +378,7 @@ function candidates(ch) {
   };
   own(ch, 1);
   if (!out.size || [...out.values()].every((s) => s < FULL)) for (const other of kin.get(ch) ?? []) own(other, 0.8);
-  for (const [r, n] of learned.get(ch) ?? []) add(r, 1 + Math.log(1 + n));
+  for (const c of [ch, ...(twins.get(ch) ?? [])]) for (const [r, n] of learned.get(c) ?? []) add(r, 1 + Math.log(1 + n));
   return out;
 }
 const candCache = new Map();
@@ -447,9 +461,12 @@ for (let pass = 0; pass < 3; pass++) {
   for (const [key, n] of front) if (n >= 3) learn(...key.split("\t"), 0);
 }
 candCache.clear();
+// where two splits fit the kanji's readings and the scores pick the wrong one (まさ.き for 真崎, which is ま + さき)
+const SPLIT = new Map([["真崎 まさき", ["ま", "さき"]]]);
 const nameReadings = new Map();
 for (const e of ALL) {
-  const a = [...e.kanji].length === 1 ? { parts: [e.kana] } : readAsWhole(e.kanji, e.kana) ? null : align(e.kanji, e.kana, true);
+  const known = SPLIT.get(`${e.kanji} ${e.kana}`);
+  const a = known ? { parts: known } : [...e.kanji].length === 1 ? { parts: [e.kana] } : readAsWhole(e.kanji, e.kana) ? null : align(e.kanji, e.kana, true);
   e.parts = a && KANJI.test(e.kanji) ? a.parts : null;
   if (a) [...e.kanji].forEach((ch, i) => {
     if (!KANJI.test(ch) || ch === "々") return;
@@ -534,15 +551,43 @@ const GIVEN_CORE = GIVEN.filter((e) => coreSet.has(e));
 sizes["given-core"] = writeData("given-core", GIVEN_CORE.map(givenLine), WIKIDATA, "Data: CC0 1.0.");
 sizes["given-more"] = writeData("given-more", GIVEN.filter((e) => !coreSet.has(e)).map(givenLine), WIKIDATA, "Data: CC0 1.0.");
 
+// kanji: meaning|strokes|list (j jōyō, n jinmeiyō, blank other)|name readings with counts
+const listOf = (ch) => (KANJI_INFO.get(ch)?.joyo ? "j" : KANJI_INFO.get(ch)?.jinmeiyo ? "n" : "");
+const kanjiLine = (ch) => {
+  const info = KANJI_INFO.get(ch) ?? {};
+  const reads = [...(nameReadings.get(ch) ?? new Map())].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([r, n]) => `${r}:${n.toString(36)}`).join(" ");
+  return [ch, shortMeaning(ch), info.strokes ?? "", listOf(ch), reads, (info.readings ?? []).join(" ")].join("|");
+};
+const coreKanji = new Set([...SURNAMES.slice(0, CORE_SURNAMES), ...GIVEN_CORE].flatMap((e) => [...e.kanji]).filter((ch) => KANJI.test(ch) && ch !== "々"));
+const allKanji = new Set([...ALL.flatMap((e) => [...e.kanji]), ...[...KANJI_INFO].filter(([, v]) => v.joyo || v.jinmeiyo).map(([k]) => k)].filter((ch) => KANJI.test(ch) && ch !== "々"));
+const UNIHAN = "the Unicode Character Database's Unihan (kDefinition, kJapanese, kTotalStrokes, kJoyoKanji, kJinmeiyoKanji; Unicode License v3) and the readings real names in Wikidata use (CC0 1.0)";
+const coreKanjiLine = (ch) => kanjiLine(ch).split("|").slice(0, 5).join("|");
+sizes["kanji-core"] = writeData("kanji-core", [...coreKanji].sort().map(coreKanjiLine), UNIHAN, "Data: Unicode License v3 and CC0 1.0.");
+sizes["kanji-all"] = writeData("kanji-all", [...allKanji].sort().map(kanjiLine), UNIHAN, "Data: Unicode License v3 and CC0 1.0.");
+// the official lists, as two strings, for isNameKanji without the tables
+const joyo = [...KANJI_INFO].filter(([, v]) => v.joyo).map(([k]) => k).sort().join("");
+const jinmeiyo = [...KANJI_INFO].filter(([, v]) => v.jinmeiyo).map(([k]) => k).sort().join("");
+// old and variant forms of kanji (異体字) that families keep in their names, each with the standard form: well-known pairs, kept only where Unihan
+// also links the two (kJapaneseNewVariant, kJapaneseOldVariant, kSemanticVariant, kZVariant or kJinmeiyoKanji), so each pair has a source
+const variants = [];
+for (let i = 0; i < [...ITAIJI].length; i += 2) {
+  const [from, to] = [[...ITAIJI][i], [...ITAIJI][i + 1]];
+  const others = (v) => [...(v?.variants ?? []), ...(v?.formOf ? [v.formOf] : [])];
+  const near = (ch) => new Set([...others(KANJI_INFO.get(ch)), ...[...KANJI_INFO].filter(([, v]) => others(v).includes(ch)).map(([k]) => k)]);
+  // linked directly, or through one form between (邉 → 邊 → 辺)
+  const linked = near(from).has(to) || [...near(from)].some((mid) => near(mid).has(to));
+  if (linked) variants.push(from + to);
+  else console.warn(`not linked in Unihan, left out: ${from} ${to}`);
+}
 // ---------- full names of famous living people, which generation avoids ----------
 // The written full names of the people of the source who are alive and famous (Wikipedia sitelinks at or above FAMOUS_LINKS), kept only
 // when the data can make them (a family name and a given name of the entry put together), and stored as 20-bit hashes, sorted, as the
 // gaps between them in a varint of 64 letters (a letter from the second 32 means more follows): the package holds no list of real
 // people's names, and a name that only shares a hash is drawn again for nothing, at a rate that depends on the table size.
 const FAMOUS_LINKS = 12;
-const VARIANT_OF = new Map();
-for (let i = 0, chars = [...ITAIJI]; i + 1 < chars.length; i += 2) VARIANT_OF.set(chars[i], chars[i + 1]);
-const writtenKey = (name) => [...name.normalize("NFC").replace(/[\s\u3000・･.]/g, "")].map((ch) => VARIANT_OF.get(ch) ?? ch).join("");
+// compared as src/nanori.ts compares them: the linked pairs only, without variation selectors
+const VARIANT_OF = new Map(variants.map((pair) => [...pair]));
+const writtenKey = (name) => [...name.normalize("NFC").replace(/[\ufe00-\ufe0f\u{e0100}-\u{e01ef}\s\u3000・･.]/gu, "")].map((ch) => VARIANT_OF.get(ch) ?? ch).join("");
 const nameHash = (key) => {
   let h = 0x811c9dc5;
   for (let i = 0; i < key.length; i++) h = Math.imul(h ^ key.charCodeAt(i), 0x01000193);
@@ -572,10 +617,10 @@ if (existsSync(join(SRC, "wikidata-living-notable.tsv"))) {
   const [coreFam, coreGiv, allFam, allGiv] = [keys(SURNAMES.slice(0, CORE_SURNAMES)), keys(GIVEN_CORE), keys(SURNAMES), keys(GIVEN)];
   for (const line of readFileSync(join(SRC, "wikidata-living-notable.tsv"), "utf8").split("\n").slice(1)) {
     const [id, links] = line.split("\t");
-    const person = people.get(qid(id));
-    if (!person || Number(strip(links)) < FAMOUS_LINKS) continue;
+    const label = labels.get(qid(id));
+    if (!label || Number(strip(links)) < FAMOUS_LINKS) continue;
     livingNotable++;
-    const key = writtenKey(person.label);
+    const key = writtenKey(label.replace(/[=＝]/g, ""));
     const chars = [...key];
     const can = (fam, giv) => chars.some((_, k) => k > 0 && fam.has(chars.slice(0, k).join("")) && giv.has(chars.slice(k).join("")));
     if (can(coreFam, coreGiv)) famousCore.add(nameHash(key));
@@ -587,33 +632,6 @@ const LIVING = `Wikidata (CC0 1.0): the people of the source who are alive and h
 sizes["famous-core"] = writeData("famous-core", [packHashes(famousCore)], LIVING, "Data: CC0 1.0.");
 sizes["famous-more"] = writeData("famous-more", [packHashes(famousMore)], LIVING, "Data: CC0 1.0.");
 
-// kanji: meaning|strokes|list (j jōyō, n jinmeiyō, blank other)|name readings with counts
-const listOf = (ch) => (KANJI_INFO.get(ch)?.joyo ? "j" : KANJI_INFO.get(ch)?.jinmeiyo ? "n" : "");
-const kanjiLine = (ch) => {
-  const info = KANJI_INFO.get(ch) ?? {};
-  const reads = [...(nameReadings.get(ch) ?? new Map())].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([r, n]) => `${r}:${n.toString(36)}`).join(" ");
-  return [ch, shortMeaning(ch), info.strokes ?? "", listOf(ch), reads, (info.readings ?? []).join(" ")].join("|");
-};
-const coreKanji = new Set([...SURNAMES.slice(0, CORE_SURNAMES), ...GIVEN_CORE].flatMap((e) => [...e.kanji]).filter((ch) => KANJI.test(ch) && ch !== "々"));
-const allKanji = new Set([...ALL.flatMap((e) => [...e.kanji]), ...[...KANJI_INFO].filter(([, v]) => v.joyo || v.jinmeiyo).map(([k]) => k)].filter((ch) => KANJI.test(ch) && ch !== "々"));
-const UNIHAN = "the Unicode Character Database's Unihan (kDefinition, kJapanese, kTotalStrokes, kJoyoKanji, kJinmeiyoKanji; Unicode License v3) and the readings real names in Wikidata use (CC0 1.0)";
-const coreKanjiLine = (ch) => kanjiLine(ch).split("|").slice(0, 5).join("|");
-sizes["kanji-core"] = writeData("kanji-core", [...coreKanji].sort().map(coreKanjiLine), UNIHAN, "Data: Unicode License v3 and CC0 1.0.");
-sizes["kanji-all"] = writeData("kanji-all", [...allKanji].sort().map(kanjiLine), UNIHAN, "Data: Unicode License v3 and CC0 1.0.");
-// the official lists, as two strings, for isNameKanji without the tables
-const joyo = [...KANJI_INFO].filter(([, v]) => v.joyo).map(([k]) => k).sort().join("");
-const jinmeiyo = [...KANJI_INFO].filter(([, v]) => v.jinmeiyo).map(([k]) => k).sort().join("");
-// old and variant forms of kanji (異体字) that families keep in their names, each with the standard form: well-known pairs, kept only where Unihan
-// also links the two (kJapaneseNewVariant, kJapaneseOldVariant, kSemanticVariant or kZVariant), so each pair has a source
-const variants = [];
-for (let i = 0; i < [...ITAIJI].length; i += 2) {
-  const [from, to] = [[...ITAIJI][i], [...ITAIJI][i + 1]];
-  const near = (ch) => new Set([...(KANJI_INFO.get(ch)?.variants ?? []), ...[...KANJI_INFO].filter(([, v]) => (v.variants ?? []).includes(ch)).map(([k]) => k)]);
-  // linked directly, or through one form between (邉 → 邊 → 辺)
-  const linked = near(from).has(to) || [...near(from)].some((mid) => near(mid).has(to));
-  if (linked) variants.push(from + to);
-  else console.warn(`not linked in Unihan, left out: ${from} ${to}`);
-}
 const nameKanji = new Set(ALL.flatMap((e) => [...e.kanji]));
 const decadePeopleAll = new Array(DECADES).fill(0);
 for (const e of given.values()) for (const [i, n] of e.decades.entries()) decadePeopleAll[i] += n;
@@ -663,7 +681,8 @@ if (existsSync(join(SRC, "JMnedict.xml.gz"))) {
     if (!rebs.length) continue;
     entries++;
     for (const r of rebs) {
-      if (!isHira(r)) continue;
+      // すゞ and みすゞ are written with the repeat marks ゝ and ゞ
+      if (!/^[ぁ-ゖゝゞー]+$/.test(r)) continue;
       if (!byReading.has(r)) byReading.set(r, { s: new Set(), m: new Set(), f: new Set(), g: new Set() });
       for (const kind of kinds) for (const k of kebs.length ? kebs : [r]) byReading.get(r)[kind].add(k);
     }

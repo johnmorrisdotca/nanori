@@ -26,3 +26,7 @@ test("a written name is found whatever its width or selector", () => {
   assert.deepEqual(dictionaryReadings("みす\u3099き"), dictionaryReadings("みずき"));
   assert.ok(dictionaryReadings("みずき").length);
 });
+
+test("readings written with the repeat marks are kept", () => {
+  assert.ok(dictionaryReadings("すゞゑ").length > 0);
+});
