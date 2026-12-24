@@ -73,6 +73,10 @@ export const ERAS: Readonly<Record<Era, { readonly from: string; readonly to: st
   reiwa: Object.freeze({ from: "2019-05-01", to: null }),
 });
 const DEFAULT_BORN = { from: 1950, to: 2007 };
+// No name comes near this many characters: past it a reading is not shared out kanji by kanji, and a split is looked for only near the ends.
+const LONGEST_NAME = 64;
+// The most kana one character is read with in a name, rounded well up: a longer reading fits no split.
+const LONGEST_READING = 12;
 const DECADE_COUNT = 17;
 const LAST_YEAR = FIRST_DECADE + DECADE_COUNT * 10 - 1;
 
@@ -728,7 +732,8 @@ export function createNanori(load: () => DataSources) {
       }
       result.reading = "mismatch";
       let rank = 0;
-      for (let cut = 1; cut < kana.length; cut++) {
+      const fits = kana.length <= chars.length * LONGEST_READING;
+      for (let cut = 1; fits && cut < kana.length; cut++) {
         const fr = kana.slice(0, cut);
         const fv = checkReading(family, fr, "family").verdict;
         if (fv !== "known" && fv !== "plausible") continue;
@@ -752,6 +757,8 @@ export function createNanori(load: () => DataSources) {
       ranked.push(inspect(text.slice(0, cut), text.slice(cut + 1).replace(/ /g, "")));
     } else {
       for (let cut = 1; cut < chars.length; cut++) {
+        // a family or given name in the data has at most five characters
+        if (chars.length > LONGEST_NAME && cut > 5 && chars.length - cut > 5) continue;
         const option = inspect(chars.slice(0, cut).join(""), chars.slice(cut).join(""));
         if (option.weight || option.rank) ranked.push(option);
       }
@@ -821,16 +828,21 @@ export function createNanori(load: () => DataSources) {
       }
       return [...out];
     };
+    // the places that lead nowhere are remembered: without that, a kanji read both X and XX is tried every way there is
+    const dead = new Set<string>();
     const walk = (i: number, p: number): string[] | null => {
       if (i === chars.length) return p === kana.length ? [] : null;
+      const at = `${i},${p}`;
+      if (dead.has(at)) return null;
       for (const r of readings(chars[i]!, chars[i - 1]).sort((a, b) => b.length - a.length)) {
         if (!kana.startsWith(r, p)) continue;
         const rest = walk(i + 1, p + r.length);
         if (rest) return [r, ...rest];
       }
+      dead.add(at);
       return null;
     };
-    const found = walk(0, 0);
+    const found = chars.length > LONGEST_NAME ? null : walk(0, 0);
     return found ? { verdict: "plausible", parts: chars.map((char, i) => ({ char, reading: found[i]! })) } : { verdict: "unlikely", parts: null };
   }
 

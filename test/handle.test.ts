@@ -113,3 +113,13 @@ test("name search finds sourced kanji meanings and respects the result limit", (
   assert.deepEqual(searchCore("forest("), []);
   assert.deepEqual(searchCore(" "), []);
 });
+
+test("long input is answered in time that grows with its length", () => {
+  const started = performance.now();
+  assert.equal(checkReading("七".repeat(40), `${"な".repeat(60)}ぬ`).verdict, "unlikely");
+  assert.equal(checkReading("山".repeat(20000), "やま".repeat(20000)).verdict, "unlikely");
+  assert.ok(splitName("山".repeat(20000)));
+  assert.ok(splitName("山田太郎", "か".repeat(100000)));
+  assert.ok(splitName("山".repeat(2000), "やま".repeat(2000)));
+  assert.ok(performance.now() - started < 4000);
+});
