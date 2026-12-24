@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-25
+
 ### Changed
 
 - `DATASET_VERSION` changes. With the same seed, a person can differ where the name is now kept out as a famous person's. / `DATASET_VERSION` が変わります。著名人の名前として新しく除外される場合は、同じシード値でも別の人になります。
