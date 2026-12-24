@@ -395,7 +395,7 @@ export function createNanori(load: () => DataSources) {
       const last = widen + 10 > (o.widen === false ? 0 : 60);
       const lo = Math.max(FIRST_DECADE, from - widen);
       const hi = Math.min(LAST_YEAR, to + widen);
-      const key = `g|${gender}|${lo}|${hi}|${o.rarity}|${o.length}|${o.themes?.join(",")}|${o.legacy}`;
+      const key = `g|${gender}|${lo}|${hi}|${widen > 0}|${o.rarity}|${o.length}|${o.themes?.join(",")}|${o.legacy}`;
       const p = pool(key, () => filterBasic(data().given, o), (e) => {
         const base = widen ? eraWeight(e, lo, hi) * typicality(e, lo, hi) : eraWeight(e, lo, hi);
         const share = maleShare(e);

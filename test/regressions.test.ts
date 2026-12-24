@@ -151,3 +151,10 @@ test("faker and streams consume an injected seeded random sequence", () => {
     assert.throws(() => fakerPerson({ random: () => value, today }).person(), /must return/);
   }
 });
+
+test("what a seed gives does not depend on the calls made before it", () => {
+  const options = { born: { from: 1860, to: 1879 }, widen: false, seed: 5, count: 20, today } as const;
+  const first = full.givenNames(options).map((g) => g.kanji);
+  const code = `import("${new URL("../src/full.ts", import.meta.url).pathname}").then((m) => { m.givenNames({ born: { from: 1869, to: 1869 }, seed: 1, today: "${today}" }); console.log(m.givenNames(${JSON.stringify(options)}).map((g) => g.kanji).join()); })`;
+  assert.equal(execFileSync(process.execPath, ["-e", code]).toString().trim(), first.join());
+});
