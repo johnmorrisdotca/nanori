@@ -31,15 +31,20 @@ Options for people:
   --help               this text
 `;
 
+const SWITCHES = ["full", "help", "unique-written", "allow-famous"];
+const VALUED = ["count", "gender", "era", "decade", "rarity", "region", "seed", "today", "format"];
+
 function args(argv: string[]) {
   const flags: Record<string, string | true> = {};
   const rest: string[] = [];
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]!;
     if (a.startsWith("--")) {
-      const [key, value] = a.slice(2).split("=", 2) as [string, string | undefined];
+      const eq = a.indexOf("=");
+      const [key, value] = eq < 0 ? [a.slice(2), undefined] : [a.slice(2, eq), a.slice(eq + 1)];
       if (value !== undefined) flags[key] = value;
-      else if (argv[i + 1] !== undefined && !argv[i + 1]!.startsWith("--") && !["full", "help", "unique-written", "allow-famous"].includes(key)) flags[key] = argv[++i]!;
+      else if (argv[i + 1] !== undefined && !argv[i + 1]!.startsWith("--") && !SWITCHES.includes(key)) flags[key] = argv[++i]!;
+      else if (VALUED.includes(key)) throw new Error(`--${key} needs a value; try --help`);
       else flags[key] = true;
     } else rest.push(a);
   }
@@ -88,6 +93,12 @@ async function main() {
   if (format !== "table") throw new Error(`format must be table, csv, json or sql; got "${String(format)}"`);
   out(table([["name", "furigana", "romaji", "gender", "born", "age"], ...people.map((p) => [p.name.kanji, p.name.katakana, p.name.romaji, p.gender, p.birthDate, String(p.age)])]));
 }
+
+// `nanori --count 5000 | head` closes the pipe early: that is the reader's choice, not a failure
+process.stdout.on("error", (error: NodeJS.ErrnoException) => {
+  if (error.code !== "EPIPE" && error.code !== "ENOTCONN") throw error;
+  process.exit(0);
+});
 
 main().catch((error: unknown) => {
   process.stderr.write(`${error instanceof Error ? error.message : String(error)}\n`);

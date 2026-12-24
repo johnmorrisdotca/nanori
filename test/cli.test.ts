@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
 import { test, vi } from "vitest";
 import { people, toRows } from "../src/index.ts";
 
@@ -10,7 +11,7 @@ async function runCli(...args: string[]) {
   vi.doMock("node:process", () => ({
     default: {
       argv: ["node", "nanori", ...args],
-      stdout: { write: stdout },
+      stdout: { write: stdout, on: vi.fn() },
       stderr: { write: stderr },
       exit,
     },
@@ -74,9 +75,26 @@ test.each([
   [["unknown"], /unknown command "unknown"/],
   [["--format=yaml"], /format must be table, csv, json or sql/],
   [["--count=-1"], /count must be a whole number/],
+  [["--count"], /--count needs a value/],
+  [["--seed", "--full"], /--seed needs a value/],
 ] as const)("CLI command %j exits unsuccessfully and explains the error", async (args, pattern) => {
   const { out, error, status } = await runCli(...args);
   assert.equal(status, 1);
   assert.equal(out, "");
   assert.match(error, pattern);
+});
+
+test("a seed with = in it is kept whole", async () => {
+  const { out } = await runCli("--count=3", "--seed=a=b", "--today=2026-12-07", "--format=json");
+  assert.deepEqual(JSON.parse(out), toRows(people({ count: 3, seed: "a=b", today: "2026-12-07" })));
+});
+
+test("a reader that stops early ends the command quietly", async () => {
+  const child = spawn(process.execPath, ["src/cli.ts", "--count", "5000"], { stdio: ["ignore", "pipe", "pipe"] });
+  let error = "";
+  child.stderr.on("data", (chunk: Buffer) => (error += String(chunk)));
+  child.stdout.once("data", () => child.stdout.destroy());
+  const status = await new Promise((done) => child.on("close", done));
+  assert.equal(error, "");
+  assert.equal(status, 0);
 });
