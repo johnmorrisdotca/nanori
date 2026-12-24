@@ -1,5 +1,5 @@
 /** The functions every entry exports, over the data set it is given. */
-import { VARIANTS } from "./data/lists.ts";
+import { VARIANT_OF } from "./entries.ts";
 import { isKana, isKanjiChar, normalizeWidth } from "./kana.ts";
 import type { Nanori } from "./nanori.ts";
 import { characters, withoutSelectors } from "./selectors.ts";
@@ -18,11 +18,7 @@ import type { GenderOption, GivenName, NamePart, Person, PersonOptions, Theme } 
  * ```
  */
 export function toStandardForms(text: string): string {
-  const map = new Map<string, string>();
-  const pairs = [...VARIANTS];
-  for (let i = 0; i + 1 < pairs.length; i += 2) map.set(pairs[i]!, pairs[i + 1]!);
-  // a selector goes with the form it was chosen for, so it is dropped where the kanji changes
-  return characters(text).map((ch) => map.get(withoutSelectors(ch)) ?? ch).join("");
+  return characters(text).map((ch) => VARIANT_OF.get(withoutSelectors(ch)) ?? ch).join("");
 }
 
 /**

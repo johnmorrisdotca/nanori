@@ -1,6 +1,6 @@
 /** Looking names up in one data set: every spelling and reading, search, splitting a full name, checking furigana and the hard cases. */
-import { PEOPLE, THEME_KEYS, VARIANTS } from "./data/lists.ts";
-import { fail, type Data, type Entry } from "./entries.ts";
+import { PEOPLE, THEME_KEYS } from "./data/lists.ts";
+import { fail, VARIANT_OF, type Data, type Entry } from "./entries.ts";
 import { isKana, isKanjiChar, normalizeKana, normalizeWidth, toHiragana } from "./kana.ts";
 import { capitalize, fromRomaji, romajiKey, toRomaji } from "./romaji.ts";
 import { characters, withoutSelectors } from "./selectors.ts";
@@ -27,6 +27,16 @@ export function makeLookups({ data, genderOf, givenName, namePart, kanjiList }: 
     if (/^[a-zA-ZÀ-ſ'’ -]+$/.test(t.normalize("NFC"))) return fromRomaji(t);
     return null;
   }
+  // a name's plain romaji is worked out once: a search box asks again at every letter
+  const keys = new WeakMap<Entry, string>();
+  const keyOf = (e: Entry) => {
+    let key = keys.get(e);
+    if (key === undefined) {
+      key = romajiKey(toRomaji(e.pieces ?? [e.kana], "ascii"));
+      keys.set(e, key);
+    }
+    return key;
+  };
   const spelling = (e: Entry): Spelling => ({ kanji: e.kanji, hiragana: e.kana, romaji: capitalize(toRomaji(e.pieces ?? [e.kana])), kind: e.kind, ...(e.kind === "given" ? { gender: genderOf(e) } : {}), count: e.count });
   /**
    * Every way of writing a name, found by its reading in kana or romaji ("Haruto", "はると", "Satou" and "Satoh" all work), most common first.
@@ -37,7 +47,7 @@ export function makeLookups({ data, genderOf, givenName, namePart, kanjiList }: 
     const key = /[a-z]/i.test(normalizeWidth(reading)) ? romajiKey(normalizeWidth(reading)) : null;
     const { surnames: s, given: g } = data();
     const all = options.kind === "family" ? s : options.kind === "given" ? g : [...s, ...g];
-    return all.filter((e) => (kana !== null && e.kana === kana) || (key !== null && romajiKey(toRomaji(e.pieces ?? [e.kana], "ascii")) === key)).sort((a, b) => b.count - a.count).map(spelling);
+    return all.filter((e) => (kana !== null && e.kana === kana) || (key !== null && keyOf(e) === key)).sort((a, b) => b.count - a.count).map(spelling);
   }
   let byWritten: Map<string, Entry[]> | undefined;
   function named(text: string, kind?: Entry["kind"]): Entry[] {
@@ -74,7 +84,7 @@ export function makeLookups({ data, genderOf, givenName, namePart, kanjiList }: 
     const hits = all.filter((e) => {
       if (options.gender && options.gender !== "any" && e.kind === "given" && genderOf(e) !== options.gender) return false;
       if (e.kanji.includes(q) || (kana && e.kana.includes(kana))) return true;
-      if (key && romajiKey(toRomaji(e.pieces ?? [e.kana], "ascii")).includes(key)) return true;
+      if (key && keyOf(e).includes(key)) return true;
       return word !== null && [...e.kanji].some((ch) => word.test(kanji.get(ch)?.meaning.toLowerCase() ?? ""));
     });
     return hits.sort((a, b) => b.count - a.count).slice(0, limit).map((e) => (e.kind === "given" ? givenName(e) : namePart(e)));
@@ -239,9 +249,8 @@ export function makeLookups({ data, genderOf, givenName, namePart, kanjiList }: 
   function edgeCases(): Array<{ case: string; name: NamePart | GivenName }> {
     const { surnames: s, given: g } = data();
     const first = (list: Entry[], test: (e: Entry) => boolean) => list.filter(test).sort((a, b) => b.count - a.count)[0];
-    const old = new Set([...VARIANTS].filter((_, i) => i % 2 === 0));
     const cases: Array<[string, Entry | undefined]> = [
-      ["an old or variant kanji form (異体字), which many systems cannot store or match", first(s, (e) => [...e.kanji].some((ch) => old.has(ch)))],
+      ["an old or variant kanji form (異体字), which many systems cannot store or match", first(s, (e) => [...e.kanji].some((ch) => VARIANT_OF.has(ch)))],
       ["a kanji outside the jōyō and jinmeiyō lists, which a family name may keep", first(s, (e) => [...e.kanji].some((ch) => kanjiList(ch) === "other"))],
       ["a one-kanji family name", first(s, (e) => [...e.kanji].length === 1)],
       ["a family name of four or more kanji", first(s, (e) => [...e.kanji].length >= 4)],

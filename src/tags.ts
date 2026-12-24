@@ -2,20 +2,12 @@
  * Kind tags for every name in the full set: family or given, how common it is, how it is written, where a surname is from and when a
  * given name was used. Each tag is worked out from what the sources record about that name with that reading; nothing is added to the data.
  */
-import famousCore from "./data/famous-core.ts";
-import famousMore from "./data/famous-more.ts";
-import givenCore from "./data/given-core.ts";
-import givenMore from "./data/given-more.ts";
-import kanjiAll from "./data/kanji-all.ts";
-import { DECADE_PEOPLE, VARIANTS } from "./data/lists.ts";
-import surnamesCore from "./data/surnames-core.ts";
-import surnamesMore from "./data/surnames-more.ts";
+import { DECADE_PEOPLE } from "./data/lists.ts";
 import { isKana, isKanjiChar, isKatakana, normalizeWidth } from "./kana.ts";
-import type { Entry } from "./entries.ts";
-import { createNanori, REGIONS } from "./nanori.ts";
+import { VARIANT_OF, type Entry } from "./entries.ts";
+import { full } from "./full-data.ts";
+import { REGIONS } from "./nanori.ts";
 import type { GenderOption, GivenName, NamePart } from "./types.ts";
-
-const full = createNanori(() => ({ surnames: [surnamesCore, surnamesMore], given: [givenCore, givenMore], kanji: [kanjiAll], famous: [famousCore, famousMore] }));
 
 /**
  * The id of one tag.
@@ -115,7 +107,6 @@ export const NANORI_TAGS: readonly NameTag[] = [
 
 // the decades (from 1860) each era mostly covers
 const ERA_DECADES = [["meiji", 0, 4], ["taisho", 5, 6], ["showa", 7, 12], ["heisei", 13, 15]] as const;
-const OLD_FORMS = new Set([...VARIANTS].filter((_, i) => i % 2 === 0));
 // the share of all bearers in the full set that each region holds: a surname is "from" a region only well above it
 let national: number[] | null = null;
 
@@ -133,7 +124,7 @@ function tagEntry(e: Entry): NameTagId[] {
   const lists = kanji.map(full.kanjiList);
   if (lists.includes("jinmeiyo")) tags.push("jinmeiyo-kanji");
   if (lists.some((list) => list !== "joyo")) tags.push("uncommon-kanji");
-  if (chars.some((ch) => OLD_FORMS.has(ch))) tags.push("variant-form");
+  if (chars.some((ch) => VARIANT_OF.has(ch))) tags.push("variant-form");
   if (e.kind === "family") {
     if (!national) {
       const totals = REGIONS.map((_, i) => surnames.reduce((n, s) => n + s.regions[i]!, 0));
