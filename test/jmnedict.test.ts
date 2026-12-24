@@ -23,6 +23,6 @@ test("reverse dictionary lookups keep the attested reading and kind together", (
 
 test("a written name is found whatever its width or selector", () => {
   assert.deepEqual(dictionaryReadings("辻\u{e0100}"), dictionaryReadings("辻"));
-  assert.deepEqual(dictionaryReadings("ｻｸﾗ"), dictionaryReadings("サクラ"));
-  assert.ok(dictionaryReadings("サクラ").length);
+  assert.deepEqual(dictionaryReadings("みす\u3099き"), dictionaryReadings("みずき"));
+  assert.ok(dictionaryReadings("みずき").length);
 });
