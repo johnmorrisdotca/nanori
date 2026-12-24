@@ -224,12 +224,13 @@ const BACK: Array<[string, string]> = [];
 for (const [kana, roma] of Object.entries(BASE)) if (!"ぁぃぅぇぉゃゅょゎゐゑをぢづ".includes(kana)) BACK.push([roma, kana]);
 for (const ch of "きぎにひびぴみり") for (const [small, vowel] of Object.entries(SMALL_Y)) BACK.push([BASE[ch]!.slice(0, -1) + "y" + vowel, ch + small]);
 for (const [ch, head] of Object.entries(Y_SOUNDS)) if (ch !== "ぢ") for (const [small, vowel] of Object.entries(SMALL_Y)) BACK.push([head + vowel, ch + small]);
-BACK.push(["fa", "ふぁ"], ["fi", "ふぃ"], ["fe", "ふぇ"], ["fo", "ふぉ"], ["ti", "てぃ"], ["di", "でぃ"], ["tu", "とぅ"], ["va", "ゔぁ"], ["vi", "ゔぃ"], ["ve", "ゔぇ"], ["vo", "ゔぉ"], ["we", "うぇ"], ["wi", "うぃ"], ["wo", "を"], ["che", "ちぇ"], ["she", "しぇ"], ["je", "じぇ"], ["si", "し"], ["ti", "ち"], ["tu", "つ"], ["hu", "ふ"], ["zi", "じ"], ["sya", "しゃ"], ["syu", "しゅ"], ["syo", "しょ"], ["tya", "ちゃ"], ["tyu", "ちゅ"], ["tyo", "ちょ"], ["zya", "じゃ"], ["zyu", "じゅ"], ["zyo", "じょ"], ["jya", "じゃ"], ["jyu", "じゅ"], ["jyo", "じょ"]);
+BACK.push(["fa", "ふぁ"], ["fi", "ふぃ"], ["fe", "ふぇ"], ["fo", "ふぉ"], ["thi", "てぃ"], ["di", "でぃ"], ["twu", "とぅ"], ["tsa", "つぁ"], ["tsi", "つぃ"], ["tse", "つぇ"], ["tso", "つぉ"], ["va", "ゔぁ"], ["vi", "ゔぃ"], ["ve", "ゔぇ"], ["vo", "ゔぉ"], ["we", "うぇ"], ["wi", "うぃ"], ["wo", "を"], ["che", "ちぇ"], ["she", "しぇ"], ["je", "じぇ"], ["si", "し"], ["ti", "ち"], ["tu", "つ"], ["hu", "ふ"], ["zi", "じ"], ["sya", "しゃ"], ["syu", "しゅ"], ["syo", "しょ"], ["tya", "ちゃ"], ["tyu", "ちゅ"], ["tyo", "ちょ"], ["zya", "じゃ"], ["zyu", "じゅ"], ["zyo", "じょ"], ["jya", "じゃ"], ["jyu", "じゅ"], ["jyo", "じょ"]);
 BACK.sort((a, b) => b[0].length - a[0].length);
 const UNMACRON: Record<string, string> = { ā: "aa", ī: "ii", ū: "uu", ē: "ee", ō: "ou", â: "aa", î: "ii", û: "uu", ê: "ee", ô: "ou" };
 
 /**
- * Romaji to hiragana: Hepburn with or without long-vowel marks, and the common typed forms (si, tu, zya). ō becomes おう; write "oo" for おお.
+ * Romaji to hiragana: Hepburn with or without long-vowel marks, and the common typed forms (si, ti, tu, zya). In a name these are
+ * Kunrei spellings (tu is つ); the sounds てぃ and とぅ are typed "thi" and "twu", as input methods take them. ō becomes おう; write "oo" for おお.
  *
  * @param romaji Romaji, in any case.
  * @returns The hiragana, or null when the text is not romaji.

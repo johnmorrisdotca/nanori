@@ -132,3 +132,8 @@ test("a long reading is written in time that grows with its length", () => {
 test("a long-sound mark with no vowel before it writes nothing", () => {
   assert.equal(toRomaji("ーば"), "ba");
 });
+
+test("Kunrei spellings in a name, and tsa, tsi, tse, tso", () => {
+  assert.deepEqual(["tu", "ti", "si", "hu", "zi", "matumoto", "tsa", "tsi", "tse", "tso", "twu", "thi"].map(fromRomaji), ["つ", "ち", "し", "ふ", "じ", "まつもと", "つぁ", "つぃ", "つぇ", "つぉ", "とぅ", "てぃ"]);
+  assert.ok(waysToWrite("matumoto").some((n) => n.kanji === "松本"));
+});

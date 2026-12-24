@@ -94,7 +94,7 @@ console.log(toRomaji("さとう"), toRomaji("さとう", "ascii"), toRomaji("ほ
 console.log(fromRomaji("Jun'ichi"), fromRomaji("Satō"));
 ```
 
-`toRomaji` は、長音記号つきの修正ヘボン式（`Satō`、サリーなら `Sarī`）、記号なしのASCII（`Sato`）、パスポート式（`SATO`、`SARI`、ほんまなら `HOMMA`）で書きます。長音を一つにまとめるのは、一つの漢字の読みの中だけです。漢字ごとに分けた読みがあれば、それを渡してください。`toRomaji("まつうら", "passport")` は `MATSURA`、`toRomaji(["まつ", "うら"], "passport")`（松浦）は `MATSUURA` になります。`fromRomaji` は、記号ありとなしのヘボン式と、人がよく入力する形（`si`、`tu`）を読みます。ローマ字でないときは null を返します。`ō` は「おう」になるので、「おお」は `oo` と入力します。
+`toRomaji` は、長音記号つきの修正ヘボン式（`Satō`、サリーなら `Sarī`）、記号なしのASCII（`Sato`）、パスポート式（`SATO`、`SARI`、ほんまなら `HOMMA`）で書きます。長音を一つにまとめるのは、一つの漢字の読みの中だけです。漢字ごとに分けた読みがあれば、それを渡してください。`toRomaji("まつうら", "passport")` は `MATSURA`、`toRomaji(["まつ", "うら"], "passport")`（松浦）は `MATSUURA` になります。`fromRomaji` は、記号ありとなしのヘボン式と、人がよく入力する形を読みます。名前の訓令式のつづりに合わせて、`si`、`ti`、`tu`、`hu`、`zi` は「し、ち、つ、ふ、じ」になります。「てぃ」は `thi`、「とぅ」は `twu` と入力します。ローマ字でないときは null を返します。`ō` は「おう」になるので、「おお」は `oo` と入力します。
 
 `"modified-hepburn"` は長音記号つきの修正ヘボン式、`"hepburn-passport"` は大文字のパスポート式、`"kunrei"` は訓令式、`"nihon-shiki"` は日本式です。訓令式と日本式では、長音を曲折アクセント付きの母音（`ô`）で表します。たとえば「はっちょう」は順に `hatchō`、`HATCHO`、`hattyô`、`hattyô` となり、「ぢ」は訓令式では `zi`、日本式では `di` です。従来の `"hepburn"` と `"passport"` の指定も使えます。本人の登録表記は、実際の旅券で確認してください。参考：[外務省のヘボン式ローマ字綴方表（旅券）](https://www.ezairyu.mofa.go.jp/passport/hebon.html)・[内閣告示「ローマ字のつづり方」（1954年、文化庁掲載）](https://www.bunka.go.jp/kokugo_nihongo/sisaku/joho/joho/kijun/naikaku/roma/honbun.html)
 
