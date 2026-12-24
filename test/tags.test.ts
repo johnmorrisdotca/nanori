@@ -74,3 +74,7 @@ test("a theme comes from what the kanji means in a name", () => {
   assert.ok(!themes("和泉", "family").includes("peace"));
   assert.ok(person({ themes: ["peace"], seed: 1 }).given.themes.includes("peace"));
 });
+
+test("findNames refuses a limit that is no count", () => {
+  assert.throws(() => findNames("sea", { limit: -1 }), /limit must be/);
+});

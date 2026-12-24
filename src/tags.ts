@@ -232,6 +232,7 @@ export function findNames(query: string, options: { kind?: "family" | "given"; g
   const wanted = [...named, ...(options.tags ?? [])];
   const limit = options.limit ?? 100;
   if (!wanted.length) return full.search(query, options);
+  if (limit !== Infinity && !(Number.isInteger(limit) && limit >= 0)) throw new RangeError(`nanori: limit must be a whole number, 0 or more; got ${String(limit)}`);
   const holds = (tags: NameTagId[]) => wanted.every((tag) => tags.includes(tag));
   if (rest) return full.search(rest, { ...options, limit: Infinity }).filter((name) => holds(tagsOfName(name))).slice(0, limit);
   const { genderOf } = full.records();
