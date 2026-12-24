@@ -62,6 +62,7 @@ export interface FormatOptions {
   separator?: string;
 }
 
+const SCRIPTS: readonly Script[] = ["kanji", "hiragana", "katakana", "halfWidthKatakana", "romaji", "ascii", "passport"];
 const isRoman = (script: Script) => script === "romaji" || script === "ascii" || script === "passport";
 // a passport, and `name.passport`, put the family name first
 const givenFirst = (script: Script) => script === "romaji" || script === "ascii";
@@ -83,13 +84,15 @@ const givenFirst = (script: Script) => script === "romaji" || script === "ascii"
 export function formatName(person: Pick<Person, "family" | "given">, options: FormatOptions = {}): string {
   const script = options.script ?? "kanji";
   const order = options.order ?? (givenFirst(script) ? "western" : "japanese");
+  if (!SCRIPTS.includes(script)) throw new RangeError(`nanori: unknown script "${script}"; use ${SCRIPTS.join(", ")}`);
   const family = person.family[script];
   const given = person.given[script];
   const part = options.part ?? "full";
   const sep = options.separator ?? " ";
   let text = part === "family" ? family : part === "given" ? given : order === "japanese" ? `${family}${sep}${given}` : `${given}${sep}${family}`;
   if (options.honorific) {
-    const h = HONORIFIC[options.honorific];
+    // "constructor" is no title: only the table's own words count
+    const h = Object.hasOwn(HONORIFIC, options.honorific) ? HONORIFIC[options.honorific] : undefined;
     if (!h) throw new RangeError(`nanori: unknown honorific "${options.honorific}"; use ${Object.keys(HONORIFIC).join(", ")}`);
     text = isRoman(script) ? `${text}-${script === "passport" ? h.romaji.toUpperCase() : h.romaji}` : `${text}${script === "kanji" ? h.ja : script === "katakana" || script === "halfWidthKatakana" ? h.ja.replace(/[ぁ-ゖ]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0x60)) : h.ja === "様" ? "さま" : h.ja === "君" ? "くん" : h.ja === "先生" ? "せんせい" : h.ja === "先輩" ? "せんぱい" : h.ja === "殿" ? "どの" : h.ja}`;
   }
@@ -201,7 +204,8 @@ const csvCell = (v: string | number) => (/[",\n\r]/.test(String(v)) ? `"${String
  */
 export function toCSV(people: readonly Person[], options: { columns?: Array<keyof PersonRow> } = {}): string {
   const rows = toRows(people);
-  const columns = options.columns ?? (Object.keys(rows[0] ?? toRows([placeholder])[0]!) as Array<keyof PersonRow>);
+  const columns = options.columns ?? COLUMNS;
+  checkColumns(columns);
   return [columns.join(","), ...rows.map((r) => columns.map((c) => csvCell(r[c])).join(","))].join("\r\n") + "\r\n";
 }
 
@@ -241,11 +245,19 @@ export function toSQL(people: readonly Person[], options: { table?: string; colu
   const table = options.table ?? "people";
   if (!/^[A-Za-z_][A-Za-z0-9_.]*$/.test(table)) throw new RangeError(`nanori: table must be a plain SQL name; got "${table}"`);
   const rows = toRows(people);
+  const columns = options.columns ?? COLUMNS;
+  checkColumns(columns);
   if (!rows.length) return "";
-  const columns = options.columns ?? (Object.keys(rows[0]!) as Array<keyof PersonRow>);
+  if (!columns.length) throw new RangeError("nanori: columns is empty; name at least one");
   const value = (v: string | number) => (typeof v === "number" ? String(v) : `'${v.replace(/'/g, "''")}'`);
   return `INSERT INTO ${table} (${columns.join(", ")}) VALUES\n${rows.map((r) => `  (${columns.map((c) => value(r[c])).join(", ")})`).join(",\n")};\n`;
 }
 
 const blank: NamePart = { kind: "family", kanji: "", hiragana: "", katakana: "", halfWidthKatakana: "", romaji: "", ascii: "", passport: "", parts: [], themes: [], count: 0 };
 const placeholder: Person = { family: blank, given: { ...blank, kind: "given", gender: "male", maleShare: 1 }, gender: "male", name: { kanji: "", hiragana: "", katakana: "", halfWidthKatakana: "", romaji: "", ascii: "", passport: "" }, birthDate: "", birthYear: 0, age: 0 };
+const COLUMNS = Object.keys(toRows([placeholder])[0]!) as Array<keyof PersonRow>;
+
+function checkColumns(columns: ReadonlyArray<keyof PersonRow>): void {
+  const unknown = columns.find((c) => !COLUMNS.includes(c));
+  if (unknown !== undefined) throw new RangeError(`nanori: unknown column "${unknown}"; use ${COLUMNS.join(", ")}`);
+}

@@ -153,3 +153,12 @@ test("width and a voicing mark stored apart do not make it another name", () => 
 test("a kanji is one character", () => {
   for (const text of ["", "亜哀", "高橋"]) assert.deepEqual([kanjiList(text), kanjiInfo(text)], ["other", null], text);
 });
+
+test("an unknown title, script or column is refused, not written as undefined", () => {
+  const p = person({ seed: "a", today: "2026-12-07" });
+  assert.throws(() => formatName(p, { honorific: "constructor" as "san" }), RangeError);
+  assert.throws(() => formatName(p, { script: "kana" as "kanji" }), RangeError);
+  assert.throws(() => toCSV([p], { columns: ["familyKanji" as "family_kanji"] }), RangeError);
+  assert.throws(() => toSQL([p], { columns: ["1); drop" as "family_kanji"] }), RangeError);
+  assert.throws(() => toSQL([p], { columns: [] }), RangeError);
+});
