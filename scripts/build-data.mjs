@@ -10,6 +10,7 @@ import { gunzipSync } from "node:zlib";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
 import { refused } from "./cut-short.ts";
+import { famousKey } from "../src/famous-variants.ts";
 import { GIVEN_ONLY_THEMES, ORDINAL_READINGS, THEME_KANJI, WORD_THEMES } from "./themes.mjs";
 
 // With no NANORI_DAY, the newest <day>-sources folder in ~/Projects/backups/nanori is the one read.
@@ -613,14 +614,14 @@ const famousCore = new Set();
 const famousMore = new Set();
 let livingNotable = 0;
 if (existsSync(join(SRC, "wikidata-living-notable.tsv"))) {
-  const keys = (list) => new Set(list.map((e) => writtenKey(e.kanji)));
+  const keys = (list) => new Set(list.map((e) => famousKey(writtenKey(e.kanji))));
   const [coreFam, coreGiv, allFam, allGiv] = [keys(SURNAMES.slice(0, CORE_SURNAMES)), keys(GIVEN_CORE), keys(SURNAMES), keys(GIVEN)];
   for (const line of readFileSync(join(SRC, "wikidata-living-notable.tsv"), "utf8").split("\n").slice(1)) {
     const [id, links] = line.split("\t");
     const label = labels.get(qid(id));
     if (!label || Number(strip(links)) < FAMOUS_LINKS) continue;
     livingNotable++;
-    const key = writtenKey(label.replace(/[=＝]/g, ""));
+    const key = famousKey(writtenKey(label.replace(/[=＝]/g, "")));
     const chars = [...key];
     const can = (fam, giv) => chars.some((_, k) => k > 0 && fam.has(chars.slice(0, k).join("")) && giv.has(chars.slice(k).join("")));
     if (can(coreFam, coreGiv)) famousCore.add(nameHash(key));

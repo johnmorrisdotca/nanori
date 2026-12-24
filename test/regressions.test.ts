@@ -5,6 +5,8 @@ import { test } from "vitest";
 import { checkReading, compareReadings, createRandom, sameName, DATASET_VERSION, ERAS, fakerPerson, family, formatName, people, person, personStream, ruby, splitName, surname, toHiragana, toKatakana, toRomaji, waysToWrite } from "../src/index.ts";
 import * as full from "../src/full.ts";
 import { nameHash, unpackHashes, writtenKey } from "../src/entries.ts";
+import { createNanori } from "../src/nanori.ts";
+import { famousKey } from "../src/famous-variants.ts";
 import famousCore from "../src/data/famous-core.ts";
 import famousMore from "../src/data/famous-more.ts";
 import givenCore from "../src/data/given-core.ts";
@@ -168,11 +170,22 @@ test("what a seed gives does not depend on the calls made before it", () => {
 
 test("famous names are kept from being drawn whichever old form or stage label they were recorded with", () => {
   const hashes = unpackHashes([famousCore, famousMore], new Set());
-  for (const name of ["松嶋菜々子", "中嶋悟", "渡邉晋", "佐々木健介", "武藤敬司", "清水愛"]) assert.ok(hashes.has(nameHash(writtenKey(name))), name);
+  for (const name of ["松嶋菜々子", "中嶋悟", "渡邉晋", "佐々木健介", "武藤敬司", "清水愛"]) assert.ok(hashes.has(nameHash(famousKey(writtenKey(name)))), name);
 });
 
 test("an old form is split as the standard form is", () => {
   const data = [surnamesCore, surnamesMore, givenCore, givenMore].join("\n");
   for (const line of ["渡邊|わた.なべ|", "田邊|た.なべ|", "眞樹|まさ.き|", "真樹|まさ.き|", "真崎|ま.さき|"]) assert.ok(data.includes(`\n${line}`), line);
   assert.ok(sameName("冨田", "富田"));
+});
+
+test("a famous name is not drawn in a variant spelling either", () => {
+  // one family name and one given name, and the hash of 佐々木竜 as the only famous one
+  const letters = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz-_";
+  let hash = nameHash("佐佐木竜");
+  let packed = letters[hash & 31]!;
+  for (hash >>>= 5; hash; hash >>>= 5) packed = letters[32 + (hash & 31)]! + packed;
+  const one = createNanori(() => ({ surnames: ["佐々木|ささき|5||"], given: ["龍|りゅう|5|0|0,0,0,0,0,0,0,0,0,0,0,0,5|"], kanji: [], famous: [packed] }));
+  assert.throws(() => one.person({ seed: 1, today }), /famous/);
+  assert.equal(one.person({ seed: 1, today, avoidFamous: false }).name.kanji, "佐々木 龍");
 });

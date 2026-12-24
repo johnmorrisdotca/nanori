@@ -7,6 +7,7 @@ import { capitalize, toRomaji } from "./romaji.ts";
 import { withoutSelectors } from "./selectors.ts";
 import type { Era, Family, FamilyOptions, FullName, GenderOption, GivenName, KanjiList, KanjiPart, NamePart, PeopleOptions, Person, PersonOptions, PickOptions, Region, Theme } from "./types.ts";
 import { fail, freeze, list, num, themeBits, unpackHashes, writtenKey, nameHash, type Data, type DataSources, type Entry, type KanjiRow, type LegacyPick } from "./entries.ts";
+import { famousKey } from "./famous-variants.ts";
 import { makeLookups } from "./lookups.ts";
 
 /**
@@ -383,9 +384,17 @@ export function createNanori(load: () => DataSources) {
     }
     return key;
   };
+  const fames = new WeakMap<Entry, string>();
+  const fameOf = (e: Entry) => {
+    let key = fames.get(e);
+    if (key === undefined) {
+      key = famousKey(keyOf(e));
+      fames.set(e, key);
+    }
+    return key;
+  };
   function blocked(o: PersonOptions, family: Entry, given: Entry, excluded: Set<string> | null): boolean {
-    const key = keyOf(family) + keyOf(given);
-    return (o.avoidFamous !== false && data().famous.has(nameHash(key))) || (excluded?.has(key) ?? false);
+    return (o.avoidFamous !== false && data().famous.has(nameHash(fameOf(family) + fameOf(given)))) || (excluded?.has(keyOf(family) + keyOf(given)) ?? false);
   }
   const excludedOf = (o: PersonOptions) => (o.exclude?.length ? new Set(o.exclude.map(writtenKey)) : null);
   /** The day ages count to and the span of birth dates, worked out once for a batch. */
