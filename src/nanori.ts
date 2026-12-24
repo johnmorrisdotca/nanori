@@ -4,6 +4,7 @@ import { DATASET_VERSION } from "./data/version.ts";
 import { isKana, isKanjiChar, normalizeKana, normalizeWidth, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
 import { createRandom, pickWeighted, type Random } from "./random.ts";
 import { capitalize, fromRomaji, romajiKey, toRomaji } from "./romaji.ts";
+import { characters, withoutSelectors } from "./selectors.ts";
 import type { Era, Family, SplitAnalysis, SplitCandidate, SplitResult, FamilyOptions, FullName, GenderOption, GivenName, KanjiList, KanjiPart, NamePart, PeopleOptions, Person, PersonOptions, PickOptions, Region, Spelling, Stats, Theme } from "./types.ts";
 
 /** The text tables a data set is made of (see scripts/build-data.mjs for their lines). */
@@ -101,7 +102,7 @@ function freeze<T extends NamePart>(part: T): T {
 const VARIANT_OF = new Map<string, string>();
 for (let i = 0, chars = [...VARIANTS]; i + 1 < chars.length; i += 2) VARIANT_OF.set(chars[i]!, chars[i + 1]!);
 /** A written full name as it is compared: no spaces or dots, old kanji forms as the new (髙 as 高), half-width kana as full. */
-export const writtenKey = (name: string): string => [...normalizeWidth(name).replace(/[\s・･.]/g, "")].map((ch) => VARIANT_OF.get(ch) ?? ch).join("");
+export const writtenKey = (name: string): string => [...withoutSelectors(normalizeWidth(name)).replace(/[\s・･.]/g, "")].map((ch) => VARIANT_OF.get(ch) ?? ch).join("");
 /** The top 20 bits of FNV-1a over the UTF-16 code units: how the famous names are stored, so the package holds no list of real people's names. */
 export const nameHash = (key: string): number => {
   let h = 0x811c9dc5;
@@ -174,7 +175,9 @@ export function createNanori(load: () => DataSources) {
 
   // ---------- the official lists ----------
   /** Which list a kanji is on: "joyo" (常用漢字), "jinmeiyo" (人名用漢字) or "other". Kana and 々 are always allowed and count as "joyo". */
-  function kanjiList(ch: string): KanjiList {
+  function kanjiList(char: string): KanjiList {
+    const ch = withoutSelectors(char);
+    if ([...ch].length !== 1) return "other";
     if (isKana(ch) || ch === "々" || ch === "ー" || ch === "ゝ" || ch === "ゞ" || ch === "ヽ" || ch === "ヾ") return "joyo";
     if (JOYO.includes(ch)) return "joyo";
     if (JINMEIYO.includes(ch)) return "jinmeiyo";
@@ -667,7 +670,7 @@ export function createNanori(load: () => DataSources) {
         else byWritten.set(e.kanji, [e]);
       }
     }
-    const matches = byWritten.get(text) ?? [];
+    const matches = byWritten.get(withoutSelectors(text)) ?? [];
     return kind ? matches.filter((e) => e.kind === kind) : matches;
   }
 
@@ -677,7 +680,7 @@ export function createNanori(load: () => DataSources) {
   }
   /** Names whose kanji, kana, romaji or kanji meanings contain the query, most common first. */
   function search(query: string, options: { kind?: "family" | "given"; gender?: GenderOption; limit?: number } = {}): Array<NamePart | GivenName> {
-    const q = normalizeWidth(query).trim();
+    const q = withoutSelectors(normalizeWidth(query)).trim();
     const limit = options.limit ?? 100;
     if (limit !== Infinity && !(Number.isInteger(limit) && limit >= 0)) fail(`limit must be a whole number, 0 or more; got ${String(limit)}`);
     if (!q) return [];
@@ -697,7 +700,9 @@ export function createNanori(load: () => DataSources) {
     return hits.sort((a, b) => b.count - a.count).slice(0, limit).map((e) => (e.kind === "given" ? givenName(e) : namePart(e)));
   }
   /** What the data holds about one kanji: its meaning, strokes, list and the readings real names give it. */
-  function kanjiInfo(ch: string): { char: string; meaning: string; strokes: number | null; list: KanjiList; nameReadings: Array<{ reading: string; count: number }> } | null {
+  function kanjiInfo(char: string): { char: string; meaning: string; strokes: number | null; list: KanjiList; nameReadings: Array<{ reading: string; count: number }> } | null {
+    const ch = withoutSelectors(char);
+    if ([...ch].length !== 1) return null;
     const row = data().kanji.get(ch);
     if (!row && kanjiList(ch) === "other") return null;
     return { char: ch, meaning: row?.meaning ?? "", strokes: row?.strokes ?? null, list: kanjiList(ch), nameReadings: (row?.readings ?? []).map(([reading, count]) => ({ reading, count })) };
@@ -709,10 +714,10 @@ export function createNanori(load: () => DataSources) {
     const text = normalizeWidth(full).replace(/\s+/g, " ").trim();
     const kana = reading === undefined ? null : normalizeKana(reading.replace(/\s/g, ""));
     if (!text) return { best: null, candidates: [], abstention: "too-short" };
-    if (!NAME_TEXT.test(text.replace(/ /g, "")) || (kana !== null && !isKana(kana))) {
+    if (!NAME_TEXT.test(withoutSelectors(text).replace(/ /g, "")) || (kana !== null && !isKana(kana))) {
       return { best: null, candidates: [], abstention: "invalid-input" };
     }
-    const chars = [...text];
+    const chars = characters(text);
     if (chars.length < 2) return { best: null, candidates: [], abstention: "too-short" };
     const separator = text.includes(" ");
 
@@ -795,7 +800,7 @@ export function createNanori(load: () => DataSources) {
       return result;
     }
     if (abstention === "invalid-input" || abstention === "too-short") return null;
-    const chars = [...normalizeWidth(full).trim()];
+    const chars = characters(normalizeWidth(full).trim());
     const cut = chars.length >= 4 ? 2 : 1;
     return {
       family: chars.slice(0, cut).join(""), given: chars.slice(cut).join(""), confidence: 0.2,
@@ -811,7 +816,7 @@ export function createNanori(load: () => DataSources) {
    */
   function checkReading(written: string, furigana: string, kind?: "family" | "given"): { verdict: "known" | "plausible" | "unlikely" | "invalid"; parts: Array<{ char: string; reading: string }> | null } {
     const kana = normalizeKana(furigana.replace(/\s/g, ""));
-    const text = normalizeWidth(written).replace(/\s/g, "");
+    const text = withoutSelectors(normalizeWidth(written)).replace(/\s/g, "");
     if (!isKana(kana) || !NAME_TEXT.test(text)) return { verdict: "invalid", parts: null };
     const { kanji } = data();
     const known = named(text, kind).find((e) => e.kana === kana);

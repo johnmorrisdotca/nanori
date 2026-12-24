@@ -20,3 +20,9 @@ test("reverse dictionary lookups keep the attested reading and kind together", (
   const { readings: count, spellings } = dictionaryStats();
   assert.ok(count > 0 && spellings > count);
 });
+
+test("a written name is found whatever its width or selector", () => {
+  assert.deepEqual(dictionaryReadings("辻\u{e0100}"), dictionaryReadings("辻"));
+  assert.deepEqual(dictionaryReadings("ｻｸﾗ"), dictionaryReadings("サクラ"));
+  assert.ok(dictionaryReadings("サクラ").length);
+});

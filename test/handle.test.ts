@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { checkGivenName, checkReading, edgeCases, formatName, person, readingsOf, ruby, sameName, search as searchCore, splitName, toCSV, toJSON, toSQL, toStandardForms, waysToWrite, generateFullNames, generateSurnames, getStats, fakerPerson } from "../src/index.ts";
+import { checkGivenName, checkReading, edgeCases, formatName, kanjiInfo, kanjiList, person, readingsOf, ruby, sameName, search as searchCore, splitName, toCSV, toJSON, toSQL, toStandardForms, waysToWrite, generateFullNames, generateSurnames, getStats, fakerPerson } from "../src/index.ts";
 import { search } from "../src/full.ts";
 
 test("split a full name with no space", () => {
@@ -128,4 +128,28 @@ test("search takes a very long query and refuses a limit that is no count", () =
   assert.deepEqual(searchCore("a".repeat(100000)), []);
   for (const limit of [-1, 1.5, Number.NaN]) assert.throws(() => searchCore("moon", { limit }), /limit must be/);
   assert.equal(searchCore("moon", { limit: 0 }).length, 0);
+});
+
+test("a variation selector does not make it another name", () => {
+  const katsuragi = "葛\u{e0100}城";
+  assert.deepEqual(readingsOf(katsuragi), readingsOf("葛城"));
+  assert.equal(checkReading(katsuragi, "かつらぎ").verdict, checkReading("葛城", "かつらぎ").verdict);
+  assert.ok(sameName(katsuragi, "葛城"));
+  assert.ok(sameName("髙\ufe00橋", "高橋"));
+  assert.equal(toStandardForms("髙\ufe00橋"), "高橋");
+  assert.equal(toStandardForms(katsuragi), katsuragi);
+  assert.equal(checkGivenName("葛\u{e0100}").ok, true);
+  const split = splitName(`${katsuragi}太郎`);
+  assert.deepEqual([split?.family, split?.given], [katsuragi, "太郎"]);
+  assert.deepEqual([kanjiList("葛\u{e0100}"), kanjiInfo("葛\u{e0100}")?.char], ["joyo", "葛"]);
+});
+
+test("width and a voicing mark stored apart do not make it another name", () => {
+  assert.ok(sameName("ﾀﾞｲｽｹ", "ダイスケ"));
+  assert.ok(sameName("か\u3099く", "がく"));
+  assert.equal(checkGivenName("か\u3099く").ok, true);
+});
+
+test("a kanji is one character", () => {
+  for (const text of ["", "亜哀", "高橋"]) assert.deepEqual([kanjiList(text), kanjiInfo(text)], ["other", null], text);
 });

@@ -8,6 +8,7 @@
 import table from "./data/jmnedict.ts";
 import { isKana, normalizeKana, normalizeWidth } from "./kana.ts";
 import { fromRomaji, romajiKey, toRomaji } from "./romaji.ts";
+import { withoutSelectors } from "./selectors.ts";
 
 /**
  * The credit line to show beside anything taken from this entry. JMnedict is CC BY-SA 4.0 and the Group's licence asks for it.
@@ -131,7 +132,10 @@ export function dictionaryReadings(written: string, options: { kind?: Dictionary
         }
       });
   }
-  return (byWritten.get(written.trim()) ?? []).filter(([, kind]) => !options.kind || KINDS[kind] === options.kind).map(([r, kind]) => make(r, written.trim(), kind));
+  // as typed first: a few spellings are written in full-width letters
+  const typed = written.trim();
+  const name = byWritten.has(typed) ? typed : withoutSelectors(normalizeWidth(typed));
+  return (byWritten.get(name) ?? []).filter(([, kind]) => !options.kind || KINDS[kind] === options.kind).map(([r, kind]) => make(r, name, kind));
 }
 
 /**

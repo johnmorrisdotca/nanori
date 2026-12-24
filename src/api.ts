@@ -1,7 +1,8 @@
 /** The functions every entry exports, over the data set it is given. */
 import { VARIANTS } from "./data/lists.ts";
-import { isKana, isKanjiChar } from "./kana.ts";
+import { isKana, isKanjiChar, normalizeWidth } from "./kana.ts";
 import type { Nanori } from "./nanori.ts";
+import { characters, withoutSelectors } from "./selectors.ts";
 import type { GenderOption, GivenName, NamePart, Person, PersonOptions, Theme } from "./types.ts";
 
 /**
@@ -20,11 +21,12 @@ export function toStandardForms(text: string): string {
   const map = new Map<string, string>();
   const pairs = [...VARIANTS];
   for (let i = 0; i + 1 < pairs.length; i += 2) map.set(pairs[i]!, pairs[i + 1]!);
-  return [...text].map((ch) => map.get(ch) ?? ch).join("");
+  // a selector goes with the form it was chosen for, so it is dropped where the kanji changes
+  return characters(text).map((ch) => map.get(String.fromCodePoint(ch.codePointAt(0)!)) ?? ch).join("");
 }
 
 /**
- * True when two spellings are the same name but for old or variant kanji forms (髙橋 and 高橋), spaces ignored.
+ * True when two spellings are the same name but for old or variant kanji forms (髙橋 and 高橋), spaces, width, separately stored voicing marks and variation selectors ignored.
  *
  * @param a One spelling.
  * @param b The other spelling.
@@ -37,7 +39,8 @@ export function toStandardForms(text: string): string {
  * ```
  */
 export function sameName(a: string, b: string): boolean {
-  return toStandardForms(a.replace(/[\s\u3000]/g, "")) === toStandardForms(b.replace(/[\s\u3000]/g, ""));
+  const key = (name: string) => toStandardForms(withoutSelectors(normalizeWidth(name)).replace(/\s/g, ""));
+  return key(a) === key(b);
 }
 
 /** The competing package's eight tags, each as the themes that mean it, so code written for it keeps working. */
@@ -135,7 +138,8 @@ export function makeApi(nanori: Nanori) {
      * ー and the repeat marks. Family names are not limited this way.
      */
     checkGivenName(text: string): { ok: boolean; problems: Array<{ char: string; reason: string }> } {
-      const problems = [...text.replace(/[\s\u3000]/g, "")].flatMap((ch) =>
+      const joined = withoutSelectors(text).replace(/[ぁ-ゖゝァ-ヺヽ][\u3099\u309a]/g, (pair) => pair.normalize("NFC"));
+      const problems = [...joined.replace(/[\s\u3000]/g, "")].flatMap((ch) =>
         isKana(ch) || /^[ー々ゝゞヽヾ]$/.test(ch) ? [] : !isKanjiChar(ch) ? [{ char: ch, reason: "not kanji or kana" }] : nanori.kanjiList(ch) === "other" ? [{ char: ch, reason: "not on the jōyō or jinmeiyō lists" }] : [],
       );
       return { ok: problems.length === 0 && text.trim().length > 0, problems };
