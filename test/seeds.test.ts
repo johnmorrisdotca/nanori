@@ -9,7 +9,7 @@ const today = "2026-12-07";
 const digest = (api: typeof core) => {
   const lines: string[] = [];
   const base = { today, avoidFamous: false } as const;
-  for (const options of [{}, { gender: "female", era: "showa" }, { gender: "unisex", rarity: "mixed" }, { rarity: "rare", region: "kansai" }, { era: "reiwa" }, { era: "meiji" }, { themes: ["sea", "sky"] }, { length: 1 }] as const)
+  for (const options of [{}, { gender: "female", era: "showa" }, { gender: "unisex", rarity: "mixed" }, { rarity: "rare", region: "kansai" }, { era: "reiwa" }, { era: "meiji" }, { themes: ["sea", "sky"] }, { length: 1 }] satisfies core.PeopleOptions[])
     for (const p of api.people({ ...base, ...options, count: 200, seed: "recorded" })) lines.push(`${p.name.kanji}|${p.name.hiragana}|${p.name.passport}|${p.birthDate}`);
   for (let seed = 0; seed < 100; seed++) lines.push(...api.family({ ...base, seed }).children.map((p) => p.name.kanji), api.surname({ seed }).kanji, api.givenName({ seed, today }).kanji);
   return createHash("sha256").update(lines.join("\n")).digest("hex").slice(0, 16);
