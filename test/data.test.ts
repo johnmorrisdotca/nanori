@@ -1,7 +1,11 @@
 // The data: real names only, no repeats, valid kana, kanji on the lists or marked, and the counts behaving like a population.
 import assert from "node:assert/strict";
 import { test } from "vitest";
-import { cutShort } from "../scripts/cut-short.ts";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { refused } from "../scripts/cut-short.ts";
 import givenCore from "../src/data/given-core.ts";
 import givenMore from "../src/data/given-more.ts";
 import surnamesCore from "../src/data/surnames-core.ts";
@@ -62,8 +66,16 @@ test("the official lists are complete: 2,136 jōyō and the jinmeiyō", () => {
   assert.ok(s.familyNames > 4000 && s.givenNames > 5000, JSON.stringify(s));
 });
 
-test("a table the query service stopped part-way is told from a whole one", () => {
-  const whole = "?p\n<http://www.wikidata.org/entity/Q1>\n";
-  assert.equal(cutShort(whole), false);
-  assert.equal(cutShort(`${whole}java.util.concurrent.TimeoutException\n\tat java.util.concurrent.FutureTask.get(FutureTask.java:205)\n`), true);
+test("a cut table is refused, all but the one list kept that way", () => {
+  assert.equal(refused(Buffer.from("?p\njava.util.concurrent.TimeoutException\n")), true);
+  assert.equal(refused(Buffer.from("?p\n")), false);
+});
+
+test("the build stops at a source that ends in an error", () => {
+  const sources = mkdtempSync(join(tmpdir(), "nanori-cut-"));
+  writeFileSync(join(sources, "wikidata-people-1900-1901.tsv"), "?p\njava.util.concurrent.TimeoutException\n");
+  const run = spawnSync(process.execPath, ["scripts/build-data.mjs"], { env: { ...process.env, NANORI_SOURCES: sources }, encoding: "utf8" });
+  rmSync(sources, { recursive: true, force: true });
+  assert.notEqual(run.status, 0);
+  assert.match(run.stderr, /stops short/);
 });

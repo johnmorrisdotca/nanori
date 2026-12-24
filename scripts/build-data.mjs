@@ -9,7 +9,7 @@ import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
 import { execFileSync } from "node:child_process";
 import process from "node:process";
-import { cutShort } from "./cut-short.ts";
+import { refused } from "./cut-short.ts";
 import { GIVEN_ONLY_THEMES, ORDINAL_READINGS, THEME_KANJI, WORD_THEMES } from "./themes.mjs";
 
 // With no NANORI_DAY, the newest <day>-sources folder in ~/Projects/backups/nanori is the one read.
@@ -18,6 +18,8 @@ const newest = existsSync(BACKUPS) ? readdirSync(BACKUPS).filter((name) => /^\d{
 const day = process.env.NANORI_DAY ?? newest ?? "2026-12-06";
 const SRC = process.env.NANORI_SOURCES ?? join(BACKUPS, `${day}-sources`);
 const OUT = "src/data";
+for (const file of readdirSync(SRC).filter((f) => /^wikidata-.*\.tsv$/.test(f)))
+  if (refused(readFileSync(join(SRC, file)))) throw new Error(`${file} stops short: the query service ran out of time. Delete it and fetch again.`);
 mkdirSync(OUT, { recursive: true });
 mkdirSync("data", { recursive: true });
 
@@ -107,8 +109,6 @@ const REGION_OF_PREF = (iso) => {
   return 8; // Okinawa
 };
 
-for (const file of readdirSync(SRC).filter((f) => /^wikidata-.*\.tsv$/.test(f)))
-  if (cutShort(readFileSync(join(SRC, file), "utf8"))) console.warn(`${file} stops short: the query service ran out of time. Delete it and fetch again.`);
 const stageNames = new Set(existsSync(join(SRC, "wikidata-stage-names.tsv")) ? readFileSync(join(SRC, "wikidata-stage-names.tsv"), "utf8").split("\n").slice(1).map(qid).filter(Boolean) : []);
 // painters, calligraphers and potters born before 1912 were mostly known by an art name (号 gō, 五雲 Goun): their family name counts, their given name does not
 const artNames = new Set(existsSync(join(SRC, "wikidata-art-names.tsv")) ? readFileSync(join(SRC, "wikidata-art-names.tsv"), "utf8").split("\n").slice(1).map(qid).filter(Boolean) : []);

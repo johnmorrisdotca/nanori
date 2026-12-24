@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
-import { cutShort } from "./cut-short.ts";
+import { refused } from "./cut-short.ts";
 import { fetchLiving } from "./fetch-living.mjs";
 
 const day = process.env.NANORI_DAY ?? "2026-12-06";
@@ -17,7 +17,7 @@ const ENDPOINT = "https://query.wikidata.org/sparql";
 async function save(name, url, init, optional = false) {
   const file = join(dir, name);
   const query = url.startsWith(ENDPOINT);
-  if (existsSync(file) && !(query && cutShort(readFileSync(file, "utf8")))) {
+  if (existsSync(file) && !(query && refused(readFileSync(file)))) {
     console.log(`kept   ${name}`);
     return true;
   }
@@ -25,7 +25,7 @@ async function save(name, url, init, optional = false) {
     await new Promise((r) => setTimeout(r, 1500));
     const res = await fetch(url, { headers: { "User-Agent": AGENT, ...(init?.headers ?? {}) }, signal: AbortSignal.timeout(120_000) }).catch((error) => ({ ok: false, status: String(error), headers: new Headers() }));
     const body = res.ok ? Buffer.from(await res.arrayBuffer()) : null;
-    if (body && !(query && cutShort(body.toString("utf8")))) {
+    if (body && !(query && refused(body))) {
       writeFileSync(file, body);
       console.log(`saved  ${name} ${body.length} bytes`);
       return true;
@@ -57,7 +57,7 @@ for (let y = 1935; y < 2027; y++) spans.push([y, y + 1]);
 for (const [from, to] of spans) {
   const name = `wikidata-people-${from}-${to}.tsv`;
   if (await save(name, sparql(people(from, to)), tsv, to - from === 1)) continue;
-  if (existsSync(join(dir, name)) && !cutShort(readFileSync(join(dir, name), "utf8"))) continue;
+  if (existsSync(join(dir, name)) && !refused(readFileSync(join(dir, name)))) continue;
   // a busy year times out: ask for it a quarter at a time and join the four
   const parts = [];
   for (const [a, b] of [["01-01", "04-01"], ["04-01", "07-01"], ["07-01", "10-01"], ["10-01", null]]) {
