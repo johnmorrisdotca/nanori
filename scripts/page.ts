@@ -57,7 +57,7 @@ export function renderDemo(lang: Lang): string {
     `document.addEventListener("kazoku-languagechange",function(e){var l=e.detail.lang;if(l!==${JSON.stringify(lang)}&&(l==="en"||l==="ja")){location.href=${JSON.stringify(other)}+location.search+location.hash;}});</script>` +
     `<script type="module" src="${root}demo.js"></script>`;
   const docs = { href: lang === "ja" ? `${root}docs/ja/index.html` : "docs/index.html", say: "docs" };
-  const header = family.familyHeader({ id, links: [docs] }).replace(
+  const header = family.familyHeader({ id, links: [docs, { href: `${root}api.html`, say: "api" }] }).replace(
     /<h1>([^<]*)<span lang="ja">([^<]*)<\/span><\/h1>/,
     (_, name: string, written: string) => `<h1 aria-label="${name} ${written}">${name}<span lang="ja">${ruby(written, w.nameReading)}</span></h1>`,
   );
