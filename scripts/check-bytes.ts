@@ -15,13 +15,14 @@ export interface Cost {
 // Budgets are the measured size, minified, rounded up a little: a change that adds more has to say so here.
 // Keyboard romaji adds about 1 KB minified wherever toRomaji is bundled.
 // Refusing wrong options and reading variation selectors adds about 1 KB to the whole main import, and writing long
-// readings in one pass about 100 B to toRomaji.
+// readings in one pass about 100 B to toRomaji. The variant spellings the famous names are checked by add about 800 B to
+// person(), and the Kunrei spellings and tsa to tso about 100 B to /romaji.
 const ENTRIES: Array<{ name: string; ja: string; entry: string; code?: string; budget: number }> = [
-  { name: "person() alone, from the main import", ja: "person() だけ（メインのインポートから）", entry: "src/index.ts", code: 'export { person } from "./src/index.ts";', budget: 313000 },
-  { name: "the whole main import (core names)", ja: "メインのインポート全体（よくある名前）", entry: "src/index.ts", budget: 322000 },
+  { name: "person() alone, from the main import", ja: "person() だけ（メインのインポートから）", entry: "src/index.ts", code: 'export { person } from "./src/index.ts";', budget: 314000 },
+  { name: "the whole main import (core names)", ja: "メインのインポート全体（よくある名前）", entry: "src/index.ts", budget: 323000 },
   { name: "toRomaji alone, from the main import", ja: "toRomaji だけ（メインのインポートから）", entry: "src/index.ts", code: 'export { toRomaji } from "./src/index.ts";', budget: 6100 },
   { name: "/kana", ja: "/kana（かなの変換）", entry: "src/kana.ts", budget: 3200 },
-  { name: "/romaji", ja: "/romaji（ローマ字）", entry: "src/romaji.ts", budget: 7000 },
+  { name: "/romaji", ja: "/romaji（ローマ字）", entry: "src/romaji.ts", budget: 7100 },
   { name: "/full (every name)", ja: "/full（すべての名前）", entry: "src/full.ts", budget: 1260000 },
   { name: "/tags (kinds of name, every name)", ja: "/tags（名前の種類。すべての名前）", entry: "src/tags.ts", budget: 1270000 },
   { name: "/jmnedict (dictionary lookups)", ja: "/jmnedict（辞書の検索）", entry: "src/jmnedict.ts", budget: 4250000 },

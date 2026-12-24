@@ -111,7 +111,8 @@ export function makeLookups({ data, genderOf, givenName, namePart, kanjiList }: 
     const separator = text.includes(" ");
 
     // a part the data does not have as written is looked up with its old forms as the new (黑田 as 黒田); the answer keeps what was written
-    const asFound = (part: string, partKind: Entry["kind"]) => (named(part, partKind).length ? part : [...withoutSelectors(part)].map((ch) => VARIANT_OF.get(ch) ?? ch).join(""));
+    const hasOld = chars.some((ch) => VARIANT_OF.has(withoutSelectors(ch)));
+    const asFound = (part: string, partKind: Entry["kind"]) => (!hasOld || named(part, partKind).length ? part : [...withoutSelectors(part)].map((ch) => VARIANT_OF.get(ch) ?? ch).join(""));
 
     function inspect(family: string, given: string) {
       const familyAs = asFound(family, "family");
