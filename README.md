@@ -554,6 +554,8 @@ The demo is in English and Japanese; every Japanese string is listed beside its 
 
 `scripts/fetch-sources.mjs` は元のデータをリポジトリの外にダウンロードします。`scripts/build-data.mjs` は、そのデータを `src/data/` に置くテキストの表に変換します。`src/nanori.ts` は初めて使うときに表を読み、シード値を使う生成器で、出やすさの重みに応じて名前を選びます。この仕組みにした理由は [docs/design.md](docs/design.md) にあります。
 
+<a name="the-name"></a>
+
 ## The name / 名前について
 
 名乗り (nanori) is "giving one's name", and nanori are the kanji readings used only in names, which is what this package is full of.
