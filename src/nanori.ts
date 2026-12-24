@@ -678,19 +678,23 @@ export function createNanori(load: () => DataSources) {
   /** Names whose kanji, kana, romaji or kanji meanings contain the query, most common first. */
   function search(query: string, options: { kind?: "family" | "given"; gender?: GenderOption; limit?: number } = {}): Array<NamePart | GivenName> {
     const q = normalizeWidth(query).trim();
+    const limit = options.limit ?? 100;
+    if (limit !== Infinity && !(Number.isInteger(limit) && limit >= 0)) fail(`limit must be a whole number, 0 or more; got ${String(limit)}`);
     if (!q) return [];
     const kana = readingOf(q);
     const key = /[a-z]/i.test(q) ? romajiKey(q) : null;
     const lower = q.toLowerCase();
     const { surnames: s, given: g, kanji } = data();
     const all = options.kind === "family" ? s : options.kind === "given" ? g : [...s, ...g];
+    // an English word of a kanji's meaning; no meaning is longer than a few words, and a very long query is no regular expression
+    const word = /^[a-z ]{3,64}$/.test(lower) ? new RegExp(`\\b${lower}`) : null;
     const hits = all.filter((e) => {
       if (options.gender && options.gender !== "any" && e.kind === "given" && genderOf(e) !== options.gender) return false;
       if (e.kanji.includes(q) || (kana && e.kana.includes(kana))) return true;
       if (key && romajiKey(toRomaji(e.pieces ?? [e.kana], "ascii")).includes(key)) return true;
-      return /^[a-z ]{3,}$/.test(lower) && [...e.kanji].some((ch) => new RegExp(`\\b${lower}`).test(kanji.get(ch)?.meaning.toLowerCase() ?? ""));
+      return word !== null && [...e.kanji].some((ch) => word.test(kanji.get(ch)?.meaning.toLowerCase() ?? ""));
     });
-    return hits.sort((a, b) => b.count - a.count).slice(0, options.limit ?? 100).map((e) => (e.kind === "given" ? givenName(e) : namePart(e)));
+    return hits.sort((a, b) => b.count - a.count).slice(0, limit).map((e) => (e.kind === "given" ? givenName(e) : namePart(e)));
   }
   /** What the data holds about one kanji: its meaning, strokes, list and the readings real names give it. */
   function kanjiInfo(ch: string): { char: string; meaning: string; strokes: number | null; list: KanjiList; nameReadings: Array<{ reading: string; count: number }> } | null {

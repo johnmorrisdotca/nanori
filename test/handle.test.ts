@@ -123,3 +123,9 @@ test("long input is answered in time that grows with its length", () => {
   assert.ok(splitName("山".repeat(2000), "やま".repeat(2000)));
   assert.ok(performance.now() - started < 4000);
 });
+
+test("search takes a very long query and refuses a limit that is no count", () => {
+  assert.deepEqual(searchCore("a".repeat(100000)), []);
+  for (const limit of [-1, 1.5, Number.NaN]) assert.throws(() => searchCore("moon", { limit }), /limit must be/);
+  assert.equal(searchCore("moon", { limit: 0 }).length, 0);
+});
