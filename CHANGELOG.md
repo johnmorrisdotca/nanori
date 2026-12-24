@@ -23,7 +23,7 @@ All notable changes to this project are written here. The format follows
 - Names with variation selectors are read. / 異体字セレクタの付いた名前も読めるようになりました。
 - `sameName` and `checkGivenName` ignore differences in character width and in how voicing marks are stored. / `sameName` と `checkGivenName` は、全角と半角の違いや濁点の入力方法の違いを区別しません。
 - `kanjiList` and `kanjiInfo` answer for one character only. / `kanjiList` と `kanjiInfo` は、一文字だけを調べます。
-- Kunrei and Nihon-shiki romaji write ふぁ and つぁ correctly, and `fromRomaji` reads a curly apostrophe. / 訓令式と日本式で ふぁ と つぁ を正しく書き、`fromRomaji` は「’」も読めます。
+- Kunrei and Nihon-shiki romaji write ふぁ and つぁ correctly, `fromRomaji` reads a curly apostrophe, and a leading ー no longer writes an ā. / 訓令式と日本式で ふぁ と つぁ を正しく書き、`fromRomaji` は「’」も読めます。先頭の ー は ā と書かなくなりました。
 - An unknown title, script or column is refused instead of being written as `undefined`. / 知らない敬称、文字の種類、列の名前は、`undefined` と書かずにエラーにします。
 - The command line ends quietly when its output is cut short, asks for a missing option value and keeps `=` in a seed. / コマンドは、出力が途中で閉じられても静かに終わり、値のないオプションを指摘し、シードの `=` も残します。
 - The demo handles a strange address, loads a failed crest again and escapes the seed in the copied code. / デモは、おかしなアドレスでも表示し、読み込めなかった家紋を読み直し、コピー用コードのシードを安全に書きます。

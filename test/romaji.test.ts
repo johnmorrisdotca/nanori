@@ -128,3 +128,7 @@ test("a long reading is written in time that grows with its length", () => {
   assert.equal(toRomaji("か".repeat(300000)).length, 600000);
   assert.ok(performance.now() - started < 3000);
 });
+
+test("a long-sound mark with no vowel before it writes nothing", () => {
+  assert.equal(toRomaji("ーば"), "ba");
+});

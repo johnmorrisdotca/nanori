@@ -174,17 +174,18 @@ export function toRomaji(kana: string | readonly string[], style: RomajiStyle = 
   const kunrei = nihon || style === "kunrei";
   const vowels = kunrei ? "âîûêô" : passport || style === "ascii" ? "" : "āīūēō";
   const parts = syllables(typeof kana === "string" ? [kana] : kana, passport, kunrei, nihon);
-  // one character an entry: reading the end of a growing string copies it each time
+  // a syllable an entry: reading the end of a growing string copies it each time
   const out: string[] = [];
   for (let i = 0; i < parts.length; i++) {
     const [syl, seg] = parts[i]!;
     const [prevSyl, prevSeg] = parts[i - 1] ?? ["", -1];
-    const prev = out.at(-1) ?? "";
+    const last = out.at(-1) ?? "";
+    const prev = last.slice(-1);
     // the long-sound mark always lengthens the vowel before it (サリー is Sarī); a written vowel only within one piece, and never after
     // の (せのお is Senoo: の is a particle, not part of a long vowel), nor い after i (にいがた is Niigata)
-    const vowel = vowels[VOWELS.indexOf(prev)];
+    const vowel = prev ? vowels[VOWELS.indexOf(prev)] : undefined;
     if (syl === "ー") {
-      if (vowel) out[out.length - 1] = vowel;
+      if (vowel) out[out.length - 1] = last.slice(0, -1) + vowel;
       continue;
     }
     const lastO = passport && (!parts[i + 1] || /^[\s・]/.test(parts[i + 1]![0]));
@@ -192,14 +193,14 @@ export function toRomaji(kana: string | readonly string[], style: RomajiStyle = 
       && !(syl === "o" && (lastO || prevSyl === "no")) && (!passport || syl === "o" || syl === "u");
     const ou = syl === "u" && prev === "o" && prevSyl !== "n" && parts[i + 1]?.[0] !== "e";
     if ((sameVowel || ou) && seg === prevSeg && prevSyl.length > 0) {
-      if (vowel) out[out.length - 1] = vowel;
+      if (vowel) out[out.length - 1] = last.slice(0, -1) + vowel;
       continue;
     }
     if (prevSyl === "n" && syl.length > 0) {
       if (/^[aiueoy]/.test(syl) && !passport) out.push("'");
-      if (passport && /^[bmp]/.test(syl)) out[out.length - 1] = "m";
+      if (passport && /^[bmp]/.test(syl)) out[out.length - 1] = `${last.slice(0, -1)}m`;
     }
-    out.push(...syl);
+    if (syl) out.push(syl);
   }
   const romaji = out.join("");
   return passport ? romaji.toUpperCase() : romaji;
