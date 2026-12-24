@@ -144,7 +144,7 @@
     "@axe-core/playwright": "4.14.1",
     "@biomejs/biome": "2.6.10",
     "@johnmorrisdotca/kamon-crests": "^1.16.0",
-    "@johnmorrisdotca/kazoku-ui": "^1.4.0",
+    "@johnmorrisdotca/kazoku-ui": "^1.14.2",
     "@playwright/test": "1.64.0",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/node": "^24.0.0",
