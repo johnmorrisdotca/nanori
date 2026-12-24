@@ -9,6 +9,7 @@ All notable changes to this project are written here. The format follows
 ### Changed
 
 - `DATASET_VERSION` changes. With the same seed, a person can differ where the name is now kept out as a famous person's. / `DATASET_VERSION` が変わります。著名人の名前として新しく除外される場合は、同じシードでも別の人になります。
+- The site has a site map, so search engines can find every page. / サイトマップを追加し、検索エンジンがすべてのページを見つけられるようにしました。
 - `嶋`, `冨` and `槇` now count as old forms of `島`, `富` and `槙`. / `嶋`・`冨`・`槇` を `島`・`富`・`槙` の旧字体として扱うようになりました。
 
 ### Fixed
