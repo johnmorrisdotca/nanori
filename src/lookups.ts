@@ -110,9 +110,14 @@ export function makeLookups({ data, genderOf, givenName, namePart, kanjiList }: 
     if (chars.length < 2) return { best: null, candidates: [], abstention: "too-short" };
     const separator = text.includes(" ");
 
+    // a part the data does not have as written is looked up with its old forms as the new (黑田 as 黒田); the answer keeps what was written
+    const asFound = (part: string, partKind: Entry["kind"]) => (named(part, partKind).length ? part : [...withoutSelectors(part)].map((ch) => VARIANT_OF.get(ch) ?? ch).join(""));
+
     function inspect(family: string, given: string) {
-      const families = named(family, "family");
-      const givens = named(given, "given");
+      const familyAs = asFound(family, "family");
+      const givenAs = asFound(given, "given");
+      const families = named(familyAs, "family");
+      const givens = named(givenAs, "given");
       const familyCount = families.reduce((n, e) => n + e.count, 0);
       const givenCount = givens.reduce((n, e) => n + e.count, 0);
       const evidence = { separator, familyCount, givenCount };
@@ -133,10 +138,10 @@ export function makeLookups({ data, genderOf, givenName, namePart, kanjiList }: 
       const fits = chars.length <= LONGEST_NAME && kana.length <= chars.length * LONGEST_READING;
       for (let cut = 1; fits && cut < kana.length; cut++) {
         const fr = kana.slice(0, cut);
-        const fv = checkReading(family, fr, "family").verdict;
+        const fv = checkReading(familyAs, fr, "family").verdict;
         if (fv !== "known" && fv !== "plausible") continue;
         const gr = kana.slice(cut);
-        const gv = checkReading(given, gr, "given").verdict;
+        const gv = checkReading(givenAs, gr, "given").verdict;
         if (gv !== "known" && gv !== "plausible") continue;
         const next = 1 + Number(fv === "known") + Number(gv === "known");
         if (next <= rank) continue;

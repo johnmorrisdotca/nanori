@@ -169,3 +169,11 @@ test("a long spaced name with a reading, and a long name without one, are split 
   assert.ok(splitName("山".repeat(30000)));
   assert.ok(performance.now() - started < 3000);
 });
+
+test("an old form is split like the new, and the answer keeps it", () => {
+  for (const [full, family, given] of [["黑田清輝", "黑田", "清輝"], ["戶田恵梨香", "戶田", "恵梨香"]] as const) {
+    const found = splitName(full)!;
+    assert.deepEqual([found.family, found.given], [family, given], full);
+  }
+  assert.equal(splitName("黑田清輝", "くろだせいき")!.familyReading, "くろだ");
+});
