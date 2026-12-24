@@ -1,5 +1,8 @@
 /* This package's own look, after family.css. */
-:root { --intro-room: 4.5rem; --intro-room-wide: 3rem; }
+:root { --intro-room: 6.75rem; --intro-room-wide: 5.25rem; }
+/* On a narrow window the links take a row of their own in both languages, whichever sentence is longer. */
+@media (max-width: 999px) { header .intro { flex-basis: 100%; } }
+@media (max-width: 480px) { header nav a { padding: 0 2px; } }
 /* on a phone the names come first, the choices after them */
 [data-panel="generate"] { grid-template-areas: "controls" "again" "actions" "results"; }
 @media (max-width: 700px) {
