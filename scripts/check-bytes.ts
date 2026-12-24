@@ -14,9 +14,10 @@ export interface Cost {
 
 // Budgets are the measured size, minified, rounded up a little: a change that adds more has to say so here.
 // Keyboard romaji adds about 1 KB minified wherever toRomaji is bundled.
+// Refusing wrong options and reading variation selectors adds about 1 KB to the whole main import.
 const ENTRIES: Array<{ name: string; ja: string; entry: string; code?: string; budget: number }> = [
   { name: "person() alone, from the main import", ja: "person() だけ（メインのインポートから）", entry: "src/index.ts", code: 'export { person } from "./src/index.ts";', budget: 313000 },
-  { name: "the whole main import (core names)", ja: "メインのインポート全体（よくある名前）", entry: "src/index.ts", budget: 321000 },
+  { name: "the whole main import (core names)", ja: "メインのインポート全体（よくある名前）", entry: "src/index.ts", budget: 322000 },
   { name: "toRomaji alone, from the main import", ja: "toRomaji だけ（メインのインポートから）", entry: "src/index.ts", code: 'export { toRomaji } from "./src/index.ts";', budget: 6000 },
   { name: "/kana", ja: "/kana（かなの変換）", entry: "src/kana.ts", budget: 3200 },
   { name: "/romaji", ja: "/romaji（ローマ字）", entry: "src/romaji.ts", budget: 7000 },
