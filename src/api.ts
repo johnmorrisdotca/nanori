@@ -22,7 +22,7 @@ export function toStandardForms(text: string): string {
   const pairs = [...VARIANTS];
   for (let i = 0; i + 1 < pairs.length; i += 2) map.set(pairs[i]!, pairs[i + 1]!);
   // a selector goes with the form it was chosen for, so it is dropped where the kanji changes
-  return characters(text).map((ch) => map.get(String.fromCodePoint(ch.codePointAt(0)!)) ?? ch).join("");
+  return characters(text).map((ch) => map.get(withoutSelectors(ch)) ?? ch).join("");
 }
 
 /**

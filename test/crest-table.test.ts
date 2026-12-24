@@ -42,6 +42,6 @@ test("a crest that did not load is asked for again", async () => {
 });
 
 test("the copied code cannot be closed early by what a seed says", () => {
-  const code = embedCode("html", { kind: "people", count: 3, era: "any", gender: "any", seed: "</script><b>" }, "1.0.0")!;
+  const code = embedCode("html", { kind: "people", count: 3, era: "any", gender: "any", seed: "</script><b>" }, "1.0.0") ?? "";
   assert.equal(code.split("</script>").length, 2);
 });

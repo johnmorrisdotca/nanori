@@ -24,7 +24,7 @@ export function makeLookups({ data, genderOf, givenName, namePart, kanjiList }: 
     const t = normalizeWidth(text).trim();
     const kana = normalizeKana(t.replace(/\s/g, ""));
     if (isKana(kana)) return kana;
-    if (/^[a-zA-ZÀ-ſ\u0300-\u036f'’ -]+$/.test(t)) return fromRomaji(t);
+    if (/^[a-zA-ZÀ-ſ'’ -]+$/.test(t.normalize("NFC"))) return fromRomaji(t);
     return null;
   }
   const spelling = (e: Entry): Spelling => ({ kanji: e.kanji, hiragana: e.kana, romaji: capitalize(toRomaji(e.pieces ?? [e.kana])), kind: e.kind, ...(e.kind === "given" ? { gender: genderOf(e) } : {}), count: e.count });

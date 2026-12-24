@@ -4,7 +4,7 @@ import { DATASET_VERSION } from "./data/version.ts";
 import { isKana, isKanjiChar, normalizeKana, toHalfWidthKatakana, toHiragana, toKatakana } from "./kana.ts";
 import { createRandom, pickWeighted, type Random } from "./random.ts";
 import { capitalize, toRomaji } from "./romaji.ts";
-import { characters, withoutSelectors } from "./selectors.ts";
+import { withoutSelectors } from "./selectors.ts";
 import type { Era, Family, FamilyOptions, FullName, GenderOption, GivenName, KanjiList, KanjiPart, NamePart, PeopleOptions, Person, PersonOptions, PickOptions, Region, Theme } from "./types.ts";
 import { fail, freeze, list, num, themeBits, unpackHashes, writtenKey, nameHash, type Data, type DataSources, type Entry, type KanjiRow, type LegacyPick } from "./entries.ts";
 import { makeLookups } from "./lookups.ts";
