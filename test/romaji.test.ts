@@ -125,7 +125,7 @@ test("a curly apostrophe and a mark stored apart are read", () => {
 
 test("a long reading is written in time that grows with its length", () => {
   const started = performance.now();
-  assert.equal(toRomaji("か".repeat(300000)).length, 600000);
+  assert.equal(toRomaji("か".repeat(600000)).length, 1200000);
   assert.ok(performance.now() - started < 3000);
 });
 

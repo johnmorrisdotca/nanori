@@ -162,3 +162,10 @@ test("an unknown title, script or column is refused, not written as undefined", 
   assert.throws(() => toSQL([p], { columns: ["1); drop" as "family_kanji"] }), RangeError);
   assert.throws(() => toSQL([p], { columns: [] }), RangeError);
 });
+
+test("a long spaced name with a reading, and a long name without one, are split at once", () => {
+  const started = performance.now();
+  assert.ok(splitName(`${"山".repeat(25000)} ${"田".repeat(25000)}`, "や".repeat(50000)));
+  assert.ok(splitName("山".repeat(30000)));
+  assert.ok(performance.now() - started < 3000);
+});

@@ -92,7 +92,6 @@ export function makeLookups({ data, genderOf, givenName, namePart, kanjiList }: 
   /** What the data holds about one kanji: its meaning, strokes, list and the readings real names give it. */
   function kanjiInfo(char: string): { char: string; meaning: string; strokes: number | null; list: KanjiList; nameReadings: Array<{ reading: string; count: number }> } | null {
     const ch = withoutSelectors(char);
-    if ([...ch].length !== 1) return null;
     const row = data().kanji.get(ch);
     if (!row && kanjiList(ch) === "other") return null;
     return { char: ch, meaning: row?.meaning ?? "", strokes: row?.strokes ?? null, list: kanjiList(ch), nameReadings: (row?.readings ?? []).map(([reading, count]) => ({ reading, count })) };
@@ -131,7 +130,7 @@ export function makeLookups({ data, genderOf, givenName, namePart, kanjiList }: 
       }
       result.reading = "mismatch";
       let rank = 0;
-      const fits = kana.length <= chars.length * LONGEST_READING;
+      const fits = chars.length <= LONGEST_NAME && kana.length <= chars.length * LONGEST_READING;
       for (let cut = 1; fits && cut < kana.length; cut++) {
         const fr = kana.slice(0, cut);
         const fv = checkReading(family, fr, "family").verdict;
