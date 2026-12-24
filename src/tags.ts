@@ -11,7 +11,8 @@ import { DECADE_PEOPLE, VARIANTS } from "./data/lists.ts";
 import surnamesCore from "./data/surnames-core.ts";
 import surnamesMore from "./data/surnames-more.ts";
 import { isKana, isKanjiChar, isKatakana, normalizeWidth } from "./kana.ts";
-import { createNanori, REGIONS, type Entry } from "./nanori.ts";
+import type { Entry } from "./entries.ts";
+import { createNanori, REGIONS } from "./nanori.ts";
 import type { GenderOption, GivenName, NamePart } from "./types.ts";
 
 const full = createNanori(() => ({ surnames: [surnamesCore, surnamesMore], given: [givenCore, givenMore], kanji: [kanjiAll], famous: [famousCore, famousMore] }));

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { test } from "vitest";
 import { checkReading, compareReadings, createRandom, sameName, DATASET_VERSION, ERAS, fakerPerson, family, formatName, people, person, personStream, ruby, splitName, surname, toHiragana, toKatakana, toRomaji, waysToWrite } from "../src/index.ts";
 import * as full from "../src/full.ts";
-import { nameHash, unpackHashes, writtenKey } from "../src/nanori.ts";
+import { nameHash, unpackHashes, writtenKey } from "../src/entries.ts";
 import famousCore from "../src/data/famous-core.ts";
 import famousMore from "../src/data/famous-more.ts";
 import givenCore from "../src/data/given-core.ts";
