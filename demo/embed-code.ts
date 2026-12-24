@@ -20,7 +20,7 @@ export interface Choice {
 
 /** The arguments of the call: only what differs from the package's own defaults. */
 function options(choice: Choice): string {
-  const parts = [`count: ${choice.count}`, `seed: ${JSON.stringify(choice.seed)}`];
+  const parts = [`count: ${choice.count}`, `seed: ${JSON.stringify(choice.seed).replace(/</g, "\\u003c")}`];
   if (choice.era !== "any" && choice.kind !== "family") parts.push(`era: "${choice.era}"`);
   if (choice.gender !== "any" && choice.kind !== "family") parts.push(`gender: "${choice.gender}"`);
   return `{ ${parts.join(", ")} }`;

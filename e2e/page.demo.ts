@@ -197,3 +197,8 @@ test("a family name with a crest shows it, linked to its page, with +N for the o
   await page.goto("?seed=c&count=12&kind=given");
   await expect(page.locator("a.crest")).toHaveCount(0);
 });
+
+test("an address with a tab or a count the page does not have still shows names", async ({ page }) => {
+  await page.goto("?tab=nothing&count=many&seed=x");
+  await expect(page.getByTestId("card")).toHaveCount(12);
+});

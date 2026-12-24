@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "vitest";
-import { crestsFor } from "../demo/crests.ts";
+import { crestSvg, crestsFor } from "../demo/crests.ts";
+import { embedCode } from "../demo/embed-code.ts";
 import { crestTable, installedVersion } from "../scripts/crest-table.ts";
 import { surnames } from "../src/full.ts";
 
@@ -31,4 +32,16 @@ test("the names the generator makes find crests, and only for their own reading"
   assert.ok(found.length >= 10, `${found.length} family names have a crest`);
   assert.ok(crestsFor(table, "前田", "まえだ").length >= 2);
   assert.deepEqual(crestsFor(table, "前田", "ぜんでん"), []);
+});
+
+test("a crest that did not load is asked for again", async () => {
+  const table = { version: "0.0.0", crests: {} };
+  const first = crestSvg(table, "no-such-crest");
+  assert.equal(await first, null);
+  assert.notEqual(crestSvg(table, "no-such-crest"), first);
+});
+
+test("the copied code cannot be closed early by what a seed says", () => {
+  const code = embedCode("html", { kind: "people", count: 3, era: "any", gender: "any", seed: "</script><b>" }, "1.0.0")!;
+  assert.equal(code.split("</script>").length, 2);
 });

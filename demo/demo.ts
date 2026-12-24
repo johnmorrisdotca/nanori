@@ -198,7 +198,8 @@ function card(e: Entry): HTMLElement {
 
 function generate() {
   keep();
-  const count = Number(state.count);
+  // the address is anybody's to type: keep the count to a number the page can show
+  const count = Math.min(Math.max(Math.trunc(Number(state.count)) || 12, 1), 500);
   const options = {
     seed: state.seed,
     gender: state.gender as GenderOption,
@@ -323,7 +324,8 @@ function check() {
 
 // ----- tabs and start -----
 let embedStarted = false;
-function showTab(tab: string) {
+function showTab(asked: string) {
+  const tab = document.querySelector(`.panel[data-panel="${CSS.escape(asked)}"]`) ? asked : "generate";
   state.tab = tab;
   for (const b of document.querySelectorAll<HTMLButtonElement>("#tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
   for (const p of document.querySelectorAll<HTMLElement>(".panel")) p.hidden = p.dataset.panel !== tab;

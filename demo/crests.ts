@@ -19,7 +19,11 @@ const drawings = new Map<string, Promise<string | null>>();
 export function crestSvg(table: CrestTable, id: string): Promise<string | null> {
   let drawing = drawings.get(id);
   if (drawing === undefined) {
-    drawing = import(/* @vite-ignore */ `https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@${table.version}/dist/crests/${id}.js`).then((module: { default: string }) => module.default).catch(() => null);
+    drawing = import(/* @vite-ignore */ `https://cdn.jsdelivr.net/npm/@johnmorrisdotca/kamon-crests@${table.version}/dist/crests/${id}.js`).then((module: { default: string }) => module.default).catch(() => {
+      // the next card asks again
+      drawings.delete(id);
+      return null;
+    });
     drawings.set(id, drawing);
   }
   return drawing;
