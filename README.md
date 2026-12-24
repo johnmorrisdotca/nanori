@@ -86,7 +86,7 @@ For repeatable fixtures, pin the package version, import the same entry point, a
 - **Kinds of name**: `findNames("Okinawan surnames")` or `findNames("平成の名前")` from `/tags` finds names by family or given, common or rare, how they are written, region, era and theme; `tagsOfName` gives one name's tags.
   <br>**名前の種類**で探せます。`/tags` の `findNames("沖縄の名字")` や `findNames("平成の名前")` は、名字か下の名前か、よくあるか珍しいか、書き方、地域、時代、テーマから名前を探します。`tagsOfName` は、一つの名前のタグを返します。
 - **Validation**: is a kanji allowed in a given name today (jōyō and jinmeiyō, all 2,136 + 864, and the everyday forms 剥, 叱, 填 and 頬), stroke counts, does a furigana fit a name, old kanji forms (髙 and 高).
-  <br>**名前の確認**では、下の名前に現在使える漢字か（常用漢字2,136字と人名用漢字864字のすべて、日常で使う字体の剥・叱・填・頬を含む）、画数、名前にふりがなが合うか、旧字体と対応する字体（髙と高）を確かめられます。
+  <br>**名前の確認**では、下の名前に現在使える漢字か（常用漢字2,136字と人名用漢字864字のすべてに加え、ふだん使う字体の剥・叱・填・頬も対象）、画数、名前にふりがなが合うか、旧字体と対応する字体（髙と高）を確かめられます。
 - **Test data at scale**: `people({ count: 10000 })` in under 0.1 s, unique full names (by written name and reading, or by written name alone with `unique: "written"`), exact gender balance, CSV, JSON and SQL.
   <br>**大量のテストデータ**を作れます。`people({ count: 10000 })` は0.1秒未満で実行できます。フルネームの重複は表記と読みの組み合わせで判定し、`unique: "written"` では表記だけで判定します。指定どおりの男女比で生成でき、CSV、JSON、SQLで出力できます。
 - **Safe for screenshots**: a full name written like a famous living person's (木村 拓哉 Kimura Takuya) is drawn again, and `exclude` takes your own list.

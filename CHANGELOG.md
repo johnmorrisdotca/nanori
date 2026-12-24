@@ -8,25 +8,28 @@ All notable changes to this project are written here. The format follows
 
 ### Changed
 
-- `DATASET_VERSION` changes. With the same seed, a person can differ where the name is now kept out as a famous person's. / `DATASET_VERSION` が変わります。著名人の名前として新しく除外される場合は、同じシードでも別の人になります。
+- `DATASET_VERSION` changes. With the same seed, a person can differ where the name is now kept out as a famous person's. / `DATASET_VERSION` が変わります。著名人の名前として新しく除外される場合は、同じシード値でも別の人になります。
+- In `people()`, one name drawn again can change every row after it: in a test, 15 of 40 seeds of 1,000 people differed with the main import, and 22 with `/full`. / `people()` では、一つの名前を選び直すと、それより後の行もすべて変わることがあります。1,000人分を40通りのシード値で試すと、メインのエントリでは15通り、`/full` では22通りで結果が変わりました。
 - The site has a site map, so search engines can find every page. / サイトマップを追加し、検索エンジンがすべてのページを見つけられるようにしました。
-- `嶋`, `冨` and `槇` now count as old forms of `島`, `富` and `槙`. / `嶋`・`冨`・`槇` を `島`・`富`・`槙` の旧字体として扱うようになりました。
+- `嶋`, `冨` and `槇` now count as variant forms of `島`, `富` and `槙`. / `嶋`・`冨`・`槇` を `島`・`富`・`槙` の異体字として扱うようになりました。
+- `fromRomaji` reads `ti` and `tu` as ち and つ, as names are spelled; type `thi` and `twu` for てぃ and とぅ. It also reads `tsa`, `tsi`, `tse` and `tso`. / `fromRomaji` は、名前のつづりに合わせて `ti` と `tu` を「ち」と「つ」と読みます。「てぃ」は `thi`、「とぅ」は `twu` と入力します。`tsa`、`tsi`、`tse`、`tso` も読めるようになりました。
 
 ### Fixed
 
-- Every full name of a famous living person that the data can make is now kept out. / データで作れる著名な存命の人のフルネームは、すべて除外するようになりました。
-- Names such as 渡邊 and 真樹 are split into the right readings. / 渡邊や真樹などの名前を、正しい読みに分けるようになりました。
-- The dictionary keeps readings written with ゝ and ゞ, such as すゞ. / 辞書に、すゞ のように ゝ や ゞ を使う読みを入れました。
-- What a seed gives no longer depends on the calls made before it. / 同じシードの結果が、前に呼び出した内容に左右されなくなりました。
-- Very long names, readings and searches are answered quickly instead of freezing or crashing. / とても長い名前、読み、検索でも、止まったり落ちたりせず、すぐに結果を返します。
+- The full names of famous living people that the data can make are now kept out, in their variant spellings too (辺 and 邉, 佐々木 and 佐佐木). / データから作れる存命の著名人のフルネームは、異体字で書いた場合（辺と邉、佐々木と佐佐木）も除外するようになりました。
+- Names such as 渡邊 and 真樹 are split into the right readings. / 渡邊や真樹などの名前を、読みを漢字ごとに正しく分けるようになりました。
+- `splitName` splits a name written with old forms, such as 黑田清輝, as it does the new, and keeps what was written. / `splitName` は、黑田清輝のように旧字体で書いた名前も新字体と同じように分け、結果は書いたとおりの字で返します。
+- The dictionary keeps readings written with ゝ and ゞ, such as すゞ. / 辞書に、すゞ のように ゝ や ゞ を使う読みを残すようになりました。
+- What a seed gives no longer depends on the calls made before it. / 同じシード値の結果が、それまでの呼び出しに左右されなくなりました。
+- Very long names, readings and searches are answered quickly instead of freezing or crashing. / とても長い名前、読み、検索でも、固まったり落ちたりせず、すぐに結果を返します。
 - `search` and `findNames` refuse a `limit` that is not a whole number. / `search` と `findNames` は、整数でない `limit` を受け付けなくなりました。
 - Names with variation selectors are read. / 異体字セレクタの付いた名前も読めるようになりました。
-- `sameName` and `checkGivenName` ignore differences in character width and in how voicing marks are stored. / `sameName` と `checkGivenName` は、全角と半角の違いや濁点の入力方法の違いを区別しません。
-- `kanjiList` and `kanjiInfo` answer for one character only. / `kanjiList` と `kanjiInfo` は、一文字だけを調べます。
-- Kunrei and Nihon-shiki romaji write ふぁ and つぁ correctly, `fromRomaji` reads a curly apostrophe, and a leading ー no longer writes an ā. / 訓令式と日本式で ふぁ と つぁ を正しく書き、`fromRomaji` は「’」も読めます。先頭の ー は ā と書かなくなりました。
-- An unknown title, script or column is refused instead of being written as `undefined`. / 知らない敬称、文字の種類、列の名前は、`undefined` と書かずにエラーにします。
-- The command line ends quietly when its output is cut short, asks for a missing option value and keeps `=` in a seed. / コマンドは、出力が途中で閉じられても静かに終わり、値のないオプションを指摘し、シードの `=` も残します。
-- The demo handles a strange address, loads a failed crest again and escapes the seed in the copied code. / デモは、おかしなアドレスでも表示し、読み込めなかった家紋を読み直し、コピー用コードのシードを安全に書きます。
+- `sameName` and `checkGivenName` ignore differences in character width and in how voicing marks are stored. / `sameName` と `checkGivenName` は、全角と半角の違いや、濁点が別の文字になっているかどうかを区別しません。
+- `kanjiList` and `kanjiInfo` answer for one character only. / `kanjiList` と `kanjiInfo` は、一文字を渡したときだけ結果を返します。
+- Kunrei and Nihon-shiki romaji write ふぁ and つぁ correctly, `fromRomaji` reads a curly apostrophe, and a leading ー no longer writes an ā. / 訓令式と日本式で ふぁ と つぁ を正しく書くようになり、`fromRomaji` は曲がったアポストロフィ（’）も読めます。先頭の「ー」が ā になることもなくなりました。
+- An unknown title, script or column is refused instead of being written as `undefined`. / 対応していない敬称、文字の種類、列の名前は、`undefined` と書かずにエラーにします。
+- The command line ends quietly when its output is cut short, asks for a missing option value and keeps `=` in a seed. / コマンドは、出力が途中で打ち切られても静かに終わり、オプションの値が抜けていれば知らせ、シード値の中の `=` もそのまま使います。
+- The demo handles a strange address, loads a failed crest again and escapes the seed in the copied code. / デモは、不正なURLでも表示し、読み込みに失敗した家紋は読み直し、コピー用コードではシード値をエスケープします。
 
 ## [0.4.0] - 2026-12-23
 

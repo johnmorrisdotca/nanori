@@ -33,7 +33,9 @@ console.log(JMNEDICT_CREDIT);
 
 Wikidata gives each person's name in kana, with a space between the family name and the given name. The written name is split the same way, by the family name's own item when it has one, and otherwise where an already known name with that reading fits. A name is kept when at least two people carry it, so one person's name is never in the data. The result is 9,234 family names and 14,553 given names. The 2,000 most common family names cover 76% of the people counted (`/full`: 94%).
 
-Stage and pen names are left out where Wikidata records them: sumo wrestlers, rakugo performers, kabuki actors, professional wrestlers and haiku poets by occupation, and anyone whose entry records a pseudonym equal to their name or a birth name that does not hold their given name. Some remain where Wikidata does not say.
+Stage and pen names are left out where Wikidata records them: sumo wrestlers, rakugo performers, kabuki actors, professional wrestlers, haiku poets, shamisen players, nihon-buyō dancers and jōruri chanters by occupation, and anyone whose entry records a pseudonym equal to their name or a birth name that does not hold their given name. The given names of painters, calligraphers and potters born before 1912, mostly art names (号 gō), are not counted; the list of them stops short, so some are. Some remain where Wikidata does not say.
+
+Separately, Wikidata says which of the people are alive and widely written about. Their full names are stored as hashes, and no generated person is given one.
 
 ## What was looked at and not used
 
