@@ -16,7 +16,7 @@ All notable changes to this project are written here. The format follows
 
 ### Fixed
 
-- The full names of famous living people that the data can make are now kept out, in their variant spellings too (辺 and 邉, 佐々木 and 佐佐木). / データから作れる存命の著名人のフルネームは、異体字で書いた場合（辺と邉、佐々木と佐佐木）も除外するようになりました。
+- The full names of famous living people that the data can make are now kept out, written another way too (辺 and 邉, 佐々木 and 佐佐木). / データから作れる存命の著名人のフルネームは、別の書き方をした場合（辺と邉、佐々木と佐佐木）も除外するようになりました。
 - Names such as 渡邊 and 真樹 are split into the right readings. / 渡邊や真樹などの名前を、読みを漢字ごとに正しく分けるようになりました。
 - `splitName` splits a name written with old forms, such as 黑田清輝, as it does the new, and keeps what was written. / `splitName` は、黑田清輝のように旧字体で書いた名前も新字体と同じように分け、結果は書いたとおりの字で返します。
 - The dictionary keeps readings written with ゝ and ゞ, such as すゞ. / 辞書に、すゞ のように ゝ や ゞ を使う読みを残すようになりました。
