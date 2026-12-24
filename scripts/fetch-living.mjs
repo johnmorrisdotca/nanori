@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
+import { cutShort } from "./cut-short.ts";
 
 const AGENT = "nanori-data-build/0.1 (offline data build)";
 const ENDPOINT = "https://query.wikidata.org/sparql";
@@ -35,7 +36,7 @@ export async function fetchLiving(dir, retrieved = new Date()) {
       await new Promise((r) => setTimeout(r, 1000));
       const res = await fetch(ENDPOINT, { method: "POST", headers: { "User-Agent": AGENT, Accept: "text/tab-separated-values", "Content-Type": "application/x-www-form-urlencoded" }, body: `query=${encodeURIComponent(query)}`, signal: AbortSignal.timeout(120_000) }).catch((error) => ({ ok: false, status: String(error), headers: new Headers() }));
       const text = res.ok ? await res.text() : "";
-      if (res.ok && !text.includes("java.")) {
+      if (res.ok && !cutShort(text)) {
         rows.push(...text.split("\n").slice(1).filter(Boolean));
         break;
       }

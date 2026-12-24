@@ -1,6 +1,7 @@
 // The data: real names only, no repeats, valid kana, kanji on the lists or marked, and the counts behaving like a population.
 import assert from "node:assert/strict";
 import { test } from "vitest";
+import { cutShort } from "../scripts/cut-short.ts";
 import givenCore from "../src/data/given-core.ts";
 import givenMore from "../src/data/given-more.ts";
 import surnamesCore from "../src/data/surnames-core.ts";
@@ -59,4 +60,10 @@ test("the official lists are complete: 2,136 jōyō and the jinmeiyō", () => {
   assert.ok([...JINMEIYO].length >= 860, `${[...JINMEIYO].length} jinmeiyō`);
   const s = stats();
   assert.ok(s.familyNames > 4000 && s.givenNames > 5000, JSON.stringify(s));
+});
+
+test("a table the query service stopped part-way is told from a whole one", () => {
+  const whole = "?p\n<http://www.wikidata.org/entity/Q1>\n";
+  assert.equal(cutShort(whole), false);
+  assert.equal(cutShort(`${whole}java.util.concurrent.TimeoutException\n\tat java.util.concurrent.FutureTask.get(FutureTask.java:205)\n`), true);
 });

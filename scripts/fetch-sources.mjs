@@ -5,6 +5,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import process from "node:process";
+import { cutShort } from "./cut-short.ts";
 import { fetchLiving } from "./fetch-living.mjs";
 
 const day = process.env.NANORI_DAY ?? "2026-12-06";
@@ -15,20 +16,21 @@ const ENDPOINT = "https://query.wikidata.org/sparql";
 
 async function save(name, url, init, optional = false) {
   const file = join(dir, name);
-  if (existsSync(file)) {
+  const query = url.startsWith(ENDPOINT);
+  if (existsSync(file) && !(query && cutShort(readFileSync(file, "utf8")))) {
     console.log(`kept   ${name}`);
     return true;
   }
   for (let attempt = 1; attempt <= 6; attempt++) {
     await new Promise((r) => setTimeout(r, 1500));
     const res = await fetch(url, { headers: { "User-Agent": AGENT, ...(init?.headers ?? {}) }, signal: AbortSignal.timeout(120_000) }).catch((error) => ({ ok: false, status: String(error), headers: new Headers() }));
-    if (res.ok) {
-      const body = Buffer.from(await res.arrayBuffer());
+    const body = res.ok ? Buffer.from(await res.arrayBuffer()) : null;
+    if (body && !(query && cutShort(body.toString("utf8")))) {
       writeFileSync(file, body);
       console.log(`saved  ${name} ${body.length} bytes`);
       return true;
     }
-    console.log(`retry  ${name} (${res.status})`);
+    console.log(`retry  ${name} (${body ? "cut short" : res.status})`);
     const wait = Number(res.headers.get("retry-after")) || 10 * attempt;
     await new Promise((r) => setTimeout(r, wait * 1000));
   }
@@ -55,7 +57,7 @@ for (let y = 1935; y < 2027; y++) spans.push([y, y + 1]);
 for (const [from, to] of spans) {
   const name = `wikidata-people-${from}-${to}.tsv`;
   if (await save(name, sparql(people(from, to)), tsv, to - from === 1)) continue;
-  if (existsSync(join(dir, name))) continue;
+  if (existsSync(join(dir, name)) && !cutShort(readFileSync(join(dir, name), "utf8"))) continue;
   // a busy year times out: ask for it a quarter at a time and join the four
   const parts = [];
   for (const [a, b] of [["01-01", "04-01"], ["04-01", "07-01"], ["07-01", "10-01"], ["10-01", null]]) {
