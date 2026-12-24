@@ -6,7 +6,7 @@ Measured from the data built on 2026-12-06 (`data/stats.json`, written by `pnpm 
 
 - 164,152 Japanese people in Wikidata with a birth date (1868 on) and a name in kana; 156,869 split into family and given name; 152,024 kept (both names well formed).
 - Left out: people known by a stage or ring name by their work (sumo, rakugo, kabuki, professional wrestling, haiku, and the shamisen, nihon-buyō and jōruri schools, whose names such as 清元 Kiyomoto are not family names), and 1,340 more whose Wikidata entry records a pseudonym equal to their name, or a birth name in Japanese that does not hold their given name (pen and stage names such as 泉 鏡花 Izumi Kyōka, born 泉 鏡太郎). The given names of 668 painters, calligraphers and potters born before 1912, mostly art names (号 gō, such as 五雲 Goun), are not counted; their family names are.
-- Famous living people: 6,897 of the people are alive and have Wikipedia articles in 12 or more languages; 3,071 of their full names can be made from the main import and 2,142 more from `/full`, and generation draws again whenever it makes one (stored as hashes).
+- Famous living people: 6,940 of the people are alive and have Wikipedia articles in 12 or more languages; 3,080 of their full names can be made from the main import and 2,149 more from `/full`, and generation draws again whenever it makes one (stored as hashes).
 
 ## Family names
 
@@ -59,12 +59,12 @@ People counted by the decade they were born in (this is what eras are drawn from
 
 ## Kanji
 
-- 2,140 jōyō (常用漢字) and 864 jinmeiyō (人名用漢字) kanji, all in `/full` with meaning and strokes; 1,821 different kanji appear in the names; 1,713 have the readings real names give them, with counts.
-- 35 old and variant forms (異体字) with their standard forms.
+- 2,136 jōyō (常用漢字) and 864 jinmeiyō (人名用漢字) kanji, and the everyday forms 剥, 叱, 填 and 頬 of four jōyō kanji, all in `/full` with meaning and strokes; 1,821 different kanji appear in the names; 1,713 have the readings real names give them, with counts.
+- 38 old and variant forms (異体字) with their standard forms.
 
 ## The dictionary (`/jmnedict`, opt-in)
 
-- 333,047 family and given name entries of JMnedict (created 2026-12-06), under 102,300 readings.
+- 333,047 family and given name entries of JMnedict (created 2026-12-06), under 102,318 readings.
 
 ## How believable the people are, measured
 

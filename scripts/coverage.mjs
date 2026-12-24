@@ -45,7 +45,7 @@ ${regions}
 
 ## Kanji
 
-- ${n(s.kanji.joyo)} jōyō (常用漢字) and ${n(s.kanji.jinmeiyo)} jinmeiyō (人名用漢字) kanji, all in \`/full\` with meaning and strokes; ${n(s.kanji.inNames)} different kanji appear in the names; ${n(s.kanji.withNameReadings)} have the readings real names give them, with counts.
+- ${n(s.kanji.joyo - 4)} jōyō (常用漢字) and ${n(s.kanji.jinmeiyo)} jinmeiyō (人名用漢字) kanji, and the everyday forms 剥, 叱, 填 and 頬 of four jōyō kanji, all in \`/full\` with meaning and strokes; ${n(s.kanji.inNames)} different kanji appear in the names; ${n(s.kanji.withNameReadings)} have the readings real names give them, with counts.
 - ${n(s.kanji.variants)} old and variant forms (異体字) with their standard forms.
 
 ## The dictionary (\`/jmnedict\`, opt-in)

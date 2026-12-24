@@ -80,7 +80,7 @@ console.log(toStandardForms("髙橋 﨑山 渡邊"));
 console.log(sameName("髙橋", "高橋"), sameName("髙橋", "高田"));
 ```
 
-Only the pairs that Unihan links are changed, 35 of them; a kanji that has no standard form is left as it is. Store what the person typed, and match on the standard form.
+Only the pairs that Unihan links are changed, 38 of them; a kanji that has no standard form is left as it is. Store what the person typed, and match on the standard form.
 
 ## Kana and romaji
 
