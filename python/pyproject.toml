@@ -1,0 +1,70 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nanori"
+version = "0.1.0"
+description = "Nanori 名乗り: realistic Japanese people for test data, made from real family and given names, with kanji, katakana furigana, romaji, gender and birth date, seeded; and helpers to split, convert, sort and check Japanese names. A Faker provider. No dependencies."
+readme = "README.md"
+license = "MIT AND CC0-1.0 AND Unicode-3.0 AND CC-BY-SA-4.0"
+license-files = ["LICENSE", "NOTICE.md", "LICENSES/*", "LICENSES/EDRDG/*"]
+authors = [{ name = "John Morris" }]
+requires-python = ">=3.10"
+keywords = [
+    "japanese", "japanese-names", "japanese-name-generator", "name-generator", "surname", "given-name", "kanji",
+    "hiragana", "katakana", "furigana", "romaji", "hepburn", "name-parser", "name-splitting", "name-validation",
+    "test-data", "fake-data", "faker", "fixtures", "seed-data", "japanese-era", "jinmeiyo-kanji",
+    "名前", "人名", "苗字", "名字", "下の名前", "名乗り", "ふりがな", "ローマ字", "人名ジェネレーター", "テストデータ", "ダミーデータ", "姓名分割",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Natural Language :: English",
+    "Natural Language :: Japanese",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Text Processing :: Linguistic",
+    "Typing :: Typed",
+]
+
+[project.optional-dependencies]
+faker = ["Faker>=20"]
+
+[project.scripts]
+nanori = "nanori._cli:main"
+
+[project.urls]
+Homepage = "https://johnmorrisdotca.github.io/nanori/"
+Documentation = "https://github.com/johnmorrisdotca/nanori/tree/main/python#readme"
+Source = "https://github.com/johnmorrisdotca/nanori"
+Changelog = "https://github.com/johnmorrisdotca/nanori/blob/main/python/CHANGELOG.md"
+Issues = "https://github.com/johnmorrisdotca/nanori/issues"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+packages = ["nanori"]
+
+[tool.setuptools.package-data]
+nanori = ["py.typed", "data/*.txt", "data/*.json"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["A", "B", "BLE", "C4", "E", "F", "I", "ISC", "PIE", "PLE", "RET", "RUF", "SIM", "UP", "W"]
+# Letters of other alphabets are here on purpose.
+ignore = ["RUF001", "RUF002", "RUF003"]
