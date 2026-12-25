@@ -67,11 +67,18 @@ print(nanori.to_romaji("さとう", "passport"))  # SATO
 print(nanori.from_romaji("Jun'ichi"))  # じゅんいち
 print(nanori.sort_by_reading(["わたなべ", "あべ", "さとう"], str))
 print([s.kanji for s in nanori.full.ways_to_write("Haruto", kind="given")][:3])
+
+# these three are modules of their own, imported by name
+from nanori import fixtures, jmnedict, tags
+
+print([n.kanji for n in tags.find_names("平成の名前", limit=3)])
+print(fixtures.form_fixtures().rare_kanji[0].written)
+print(jmnedict.dictionary_ways_to_write("はるき")[0].kanji)
 ```
 
-More: `split_name_candidates`, `readings_of`, `search`, `kanji_info`, `kanji_list`, `format_name`, `ruby`, `to_json`, `to_sql`, kana conversion, `nanori.tags` (find names by kind, such as `find_names("平成の名前")`), `nanori.fixtures` (hard cases for forms) and `nanori.jmnedict` (look names up in a large dictionary).
+More: `split_name_candidates`, `readings_of`, `search`, `kanji_info`, `kanji_list`, `format_name`, `ruby`, `to_json`, `to_sql`, kana conversion, and three modules you import by name: `tags` (find names by kind, such as `tags.find_names("平成の名前")`), `fixtures` (hard cases for forms) and `jmnedict` (look names up in a large dictionary).
 
-ほかに、`split_name_candidates`（分け方の候補）、`readings_of`（読み方）、`search`（検索）、`kanji_info`、`kanji_list`（漢字の情報）、`format_name`（順番や敬称を指定して書き出す）、`ruby`（ふりがなのHTML）、`to_json`、`to_sql`、かなの変換があります。`nanori.tags` では種類で名前を探せます（例: `find_names("平成の名前")`）。`nanori.fixtures` には入力フォームのテストに使える難しい例があり、`nanori.jmnedict` では大きな名前辞書を引けます。
+ほかに、`split_name_candidates`（分け方の候補）、`readings_of`（読み方）、`search`（検索）、`kanji_info`、`kanji_list`（漢字の情報）、`format_name`（順番や敬称を指定して書き出す）、`ruby`（ふりがなのHTML）、`to_json`、`to_sql`、かなの変換があります。次の三つのモジュールは、`from nanori import tags` のように名前を指定して読み込みます。`tags` では種類で名前を探せます（例: `tags.find_names("平成の名前")`）。`fixtures` には入力フォームのテストに使える難しい例があり、`jmnedict` では大きな名前辞書を引けます。
 
 ## Faker
 

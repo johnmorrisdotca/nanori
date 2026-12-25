@@ -1,7 +1,7 @@
 /**
  * Writes what the Python package is built from, out of the one source in ../src: the name tables, the lists, the
- * character classes and the tags into src/nanori/data/, and the licence files beside pyproject.toml. Nothing here is
- * typed by hand, and none of it is committed. Run it from the repository root: node python/scripts/generate-data.ts
+ * character classes and the tags into src/nanori/data/, and the licence files beside pyproject.toml. Nothing it writes
+ * is committed. NOTICE.md is this package's own and is not written here. Run it from the repository root: node python/scripts/generate-data.ts
  */
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -73,7 +73,7 @@ writeFileSync(
   }),
 );
 
-for (const file of ["LICENSE", "NOTICE.md"]) cpSync(`${root}${file}`, `${python}${file}`);
+cpSync(`${root}LICENSE`, `${python}LICENSE`);
 rmSync(`${python}LICENSES`, { recursive: true, force: true });
 cpSync(`${root}LICENSES`, `${python}LICENSES`, { recursive: true });
 console.log(`nanori data ${DATASET_VERSION} written to python/src/nanori/data`);
