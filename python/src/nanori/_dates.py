@@ -80,4 +80,4 @@ def today_in_japan(today: date | str | None) -> int:
             if civil(day) == (y, m, d):
                 return day
         raise ValueError(f"nanori: today is not a date in YYYY-MM-DD: {today}")
-    raise ValueError(f"nanori: today must be a date or a YYYY-MM-DD string; got {today}")
+    raise TypeError(f"nanori: today must be a date or a YYYY-MM-DD string; got {today!r}")

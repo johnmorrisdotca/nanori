@@ -42,7 +42,7 @@ def create_random(seed: str | int | None = None) -> Random:
     An int is used as its decimal text, so 7 and "7" are the same. With no seed, one is drawn from the system.
     """
     if seed is not None and (isinstance(seed, bool) or not isinstance(seed, (str, int))):
-        raise ValueError(f"nanori: seed must be a str or an int; got {seed!r}")
+        raise TypeError(f"nanori: seed must be a str or an int; got {seed!r}")
     a, b, c, d = _hash(secrets.token_hex(16) if seed is None else str(seed))
 
     def step() -> float:

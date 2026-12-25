@@ -78,6 +78,16 @@ def options(given: dict[str, Any]) -> dict[str, Any]:
     return out
 
 
+# A message names the argument as the language writes it.
+PYTHON_NAMES = {
+    "born.from must not be after born.to": "born's first year must not be after its last",
+    "femaleShare": "female_share",
+    "datasetVersion": "dataset_version",
+    "avoidFamous: false": "avoid_famous=False",
+    "unique: false": "unique=False",
+}
+
+
 def with_options(function: Callable[..., Any]) -> Callable[..., Any]:
     return lambda o: function(**options(o))
 
@@ -212,6 +222,9 @@ def test_same_answers(name: str) -> None:
         except ValueError as error:
             mine = {"e": str(error)}
         theirs = {k: v for k, v in case.items() if k != "a"}
+        for javascript, python in PYTHON_NAMES.items():
+            if "e" in theirs:
+                theirs["e"] = theirs["e"].replace(javascript, python)
         if not same(mine, theirs):
             wrong.append((case["a"], theirs, mine))
     assert not wrong, f"{len(wrong)} differ; the first: {json.dumps(wrong[0], ensure_ascii=False, default=repr)[:1500]}"

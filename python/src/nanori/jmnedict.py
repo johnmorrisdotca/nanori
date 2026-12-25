@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from functools import cache
 from typing import Literal
 
-from ._data import table
+from ._data import check_choice, table
 from ._jsre import SPACE, trim
 from ._kana import is_kana, normalize_kana, normalize_width
 from ._romaji import from_romaji, romaji_key, to_romaji
@@ -100,6 +100,8 @@ def _make(reading: str, kanji: str, kind: int) -> DictionaryName:
 
 def dictionary_ways_to_write(reading: str, *, kind: DictionaryKind | None = None) -> list[DictionaryName]:
     """Every spelling JMnedict gives for a reading in kana or romaji."""
+    if kind is not None:
+        check_choice("kind", kind, _KINDS)
     text = trim(normalize_width(reading))
     plain = normalize_kana(_SPACE.sub("", text))
     kana = plain if is_kana(plain) else from_romaji(text)
@@ -122,6 +124,8 @@ def dictionary_ways_to_write(reading: str, *, kind: DictionaryKind | None = None
 
 def dictionary_readings(written: str, *, kind: DictionaryKind | None = None) -> list[DictionaryName]:
     """Every reading JMnedict gives for a written name."""
+    if kind is not None:
+        check_choice("kind", kind, _KINDS)
     found = _by_written()
     # as typed first: a few spellings are written in full-width letters
     typed = trim(written)

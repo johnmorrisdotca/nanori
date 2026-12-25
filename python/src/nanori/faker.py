@@ -14,17 +14,12 @@ The methods are prefixed with `nanori_`, so they never replace Faker's own. Seed
 from __future__ import annotations
 
 import datetime as dt
-from typing import TYPE_CHECKING, TypedDict
+from typing import TypedDict
 
 from faker.providers import BaseProvider
 
 from . import core, full
-from ._types import Family, Person
-
-if TYPE_CHECKING:
-    from typing_extensions import Unpack
-
-    from ._types import PeopleOptions, PersonOptions
+from ._types import Family, PeopleOptions, Person, PersonOptions, Unpack
 
 __all__ = ["NanoriProfile", "NanoriProvider"]
 

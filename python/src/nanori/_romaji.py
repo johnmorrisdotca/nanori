@@ -5,8 +5,9 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections.abc import Sequence
-from typing import Literal
+from typing import Literal, get_args
 
+from ._data import check_choice
 from ._jsre import SPACE
 from ._kana import normalize_kana
 
@@ -166,6 +167,7 @@ def to_romaji(kana: str | Sequence[str], style: RomajiStyle = "hepburn") -> str:
     `kana` may be the reading split into the kana of each kanji: long vowels are joined only inside one piece,
     so 井上 (["い", "のうえ"]) is Inoue, not Inōe. The result is in lower case, except in passport style.
     """
+    check_choice("style", style, get_args(RomajiStyle))
     if style == "keyboard":
         return _keyboard(kana if isinstance(kana, str) else "".join(kana))
     passport = style in ("passport", "hepburn-passport")

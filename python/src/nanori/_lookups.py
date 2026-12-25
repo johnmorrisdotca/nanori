@@ -8,7 +8,7 @@ import unicodedata
 from collections.abc import Callable
 from functools import cache, cached_property
 
-from ._data import lists
+from ._data import check_choice, lists
 from ._entries import Entry, KanjiRow, famous, givens, kanji_rows, surnames, variant_of
 from ._jsre import SPACE, log1p, trim, utf16_length
 from ._kana import is_kana, is_kanji_char, normalize_kana, normalize_width, to_hiragana
@@ -44,6 +44,12 @@ _SPACE = re.compile(f"[{SPACE}]")
 _SPACE_RUN = re.compile(f"[{SPACE}]+")
 _ROMAJI_TEXT = re.compile("[a-zA-ZÀ-ſ'’ -]+")
 _LATIN = re.compile("[a-zA-Z]")
+_KINDS = ("family", "given")
+
+
+def _check_kind(kind: str | None) -> None:
+    if kind is not None:
+        check_choice("kind", kind, _KINDS)
 
 
 @cache
@@ -135,6 +141,7 @@ class Lookups:
 
     def ways_to_write(self, reading: str, *, kind: NameKind | None = None) -> list[Spelling]:
         """Every way of writing a name, found by its reading in kana or romaji, most common first."""
+        _check_kind(kind)
         kana = self._reading_of(reading)
         width = normalize_width(reading)
         key = romaji_key(width) if _LATIN.search(width) else None
@@ -158,6 +165,7 @@ class Lookups:
 
     def readings_of(self, written: str, *, kind: NameKind | None = None) -> list[Spelling]:
         """Every reading of a written name (林 is はやし), most common first."""
+        _check_kind(kind)
         matches = self._named(trim(normalize_width(written)), kind)
         return [self._spelling(e) for e in sorted(matches, key=lambda e: -e.count)]
 
@@ -168,8 +176,13 @@ class Lookups:
 
         `limit` may be math.inf for all of them.
         """
+        _check_kind(kind)
+        if gender is not None:
+            check_choice("gender", gender, ("male", "female", "unisex", "any"))
         q = trim(without_selectors(normalize_width(query)))
-        if limit != math.inf and not (isinstance(limit, int) and limit >= 0):
+        if limit != math.inf and not isinstance(limit, int):
+            raise TypeError(f"nanori: limit must be an int or math.inf; got {limit!r}")
+        if limit < 0:
             raise ValueError(f"nanori: limit must be a whole number, 0 or more; got {limit}")
         if not q:
             return []
@@ -344,6 +357,7 @@ class Lookups:
         "known" when real people write the name so, "plausible" when every kanji can take its share of the reading,
         "unlikely" otherwise, "invalid" when the input is not a name and kana. It is a warning, never a legal ruling.
         """
+        _check_kind(kind)
         kana = normalize_kana(_SPACE.sub("", furigana))
         text = _SPACE.sub("", without_selectors(normalize_width(written)))
         if not is_kana(kana) or not _name_text().fullmatch(text):

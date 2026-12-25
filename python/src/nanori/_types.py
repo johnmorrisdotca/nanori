@@ -2,10 +2,23 @@
 
 from __future__ import annotations
 
+import sys
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date
-from typing import Literal, TypedDict
+from typing import TYPE_CHECKING, Any, Literal, TypedDict
+
+# Needed when the program runs too, so that typing.get_type_hints can read the signatures.
+if sys.version_info >= (3, 11):
+    from typing import Unpack as Unpack
+elif TYPE_CHECKING:
+    from typing_extensions import Unpack as Unpack
+else:
+
+    class Unpack:
+        def __class_getitem__(cls, item: Any) -> Any:
+            return item
+
 
 Gender = Literal["male", "female"]
 GivenGender = Literal["male", "female", "unisex"]

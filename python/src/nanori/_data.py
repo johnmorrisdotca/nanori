@@ -7,6 +7,14 @@ from importlib.resources import files
 from typing import Any
 
 
+def check_choice(name: str, value: object, allowed: tuple[str, ...]) -> None:
+    """Nothing checks types when Python runs, and a misspelt value must not be taken as another one."""
+    if not isinstance(value, str):
+        raise TypeError(f"nanori: {name} must be a str; got {value!r}")
+    if value not in allowed:
+        raise ValueError(f'nanori: {name} must be {", ".join(allowed[:-1])} or {allowed[-1]}; got "{value}"')
+
+
 @cache
 def table(name: str) -> str:
     return (files("nanori") / "data" / f"{name}.txt").read_text(encoding="utf-8")

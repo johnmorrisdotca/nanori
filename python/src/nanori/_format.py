@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from dataclasses import asdict
 from typing import Literal, TypedDict
 
-from ._data import lists
+from ._data import check_choice, lists
 from ._types import NamePart, Person
 
 Script = Literal["kanji", "hiragana", "katakana", "half_width_katakana", "romaji", "ascii", "passport"]
@@ -45,6 +45,9 @@ def format_name(
 
     The family name comes first by default, except in romaji and ascii.
     """
+    if order is not None:
+        check_choice("order", order, ("japanese", "western"))
+    check_choice("part", part, ("full", "family", "given"))
     if script not in _SCRIPTS:
         raise ValueError(f'nanori: unknown script "{script}"; use {", ".join(_SCRIPTS)}')
     western = script in ("romaji", "ascii") if order is None else order != "japanese"
@@ -56,7 +59,7 @@ def format_name(
         text = given
     else:
         text = f"{given}{separator}{family}" if western else f"{family}{separator}{given}"
-    if honorific:
+    if honorific is not None:
         if honorific not in _HONORIFICS:
             raise ValueError(f'nanori: unknown honorific "{honorific}"; use {", ".join(_HONORIFICS)}')
         kanji, hiragana, romaji = _HONORIFICS[honorific]
@@ -85,6 +88,7 @@ def ruby(name: NamePart | Person, *, kana: Literal["hiragana", "katakana"] = "hi
 
     The result is escaped, to put inside a page.
     """
+    check_choice("kana", kana, ("hiragana", "katakana"))
     if isinstance(name, Person):
         return ruby(name.family, kana=kana) + _escape(separator) + ruby(name.given, kana=kana)
     convert = _katakana if kana == "katakana" else str

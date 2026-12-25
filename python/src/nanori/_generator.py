@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable, Collection, Iterable, Iterator, Mapping, Sequence
 from itertools import accumulate
-from typing import TYPE_CHECKING, Any, NamedTuple, NoReturn
+from typing import Any, NamedTuple, NoReturn
 
 from ._data import lists
 from ._dates import ERAS, civil, date_of, day_of, today_in_japan
@@ -26,14 +26,12 @@ from ._types import (
     KanjiList,
     KanjiPart,
     NamePart,
+    PeopleOptions,
     Person,
+    PersonOptions,
     Theme,
+    Unpack,
 )
-
-if TYPE_CHECKING:
-    from typing_extensions import Unpack
-
-    from ._types import PeopleOptions, PersonOptions
 
 REGIONS = ("hokkaido", "tohoku", "kanto", "chubu", "kansai", "chugoku", "shikoku", "kyushu", "okinawa")
 _RARITIES = ("common", "mixed", "rare")
@@ -52,6 +50,10 @@ Options = Mapping[str, Any]
 
 def _fail(message: str) -> NoReturn:
     raise ValueError(f"nanori: {message}")
+
+
+def _wrong_type(message: str) -> NoReturn:
+    raise TypeError(f"nanori: {message}")
 
 
 def _whole(value: object) -> bool:
@@ -193,14 +195,19 @@ class Nanori(Lookups):
             from_day = day_of(start.year, start.month, start.day)
             to_day = today if end is None else day_of(end.year, end.month, end.day)
         elif (decade := o.get("decade")) is not None:
-            if not _whole(decade) or decade % 10:
+            if not _whole(decade):
+                _wrong_type(f"decade must be an int; got {decade!r}")
+            if decade % 10:
                 _fail(f"decade must be a year ending in 0, such as 1950; got {decade}")
             from_day, to_day = day_of(decade, 1, 1), day_of(decade + 9, 12, 31)
         elif (born := o.get("born")) is not None:
             if not (isinstance(born, (tuple, list)) and len(born) == 2 and _whole(born[0]) and _whole(born[1])):
-                _fail(f"born must be two whole years, (first, last); got {born}")
+                _wrong_type(f"born must be two whole years, (first, last); got {born!r}")
             if born[0] > born[1]:
-                _fail("born.from must not be after born.to")
+                _fail("born's first year must not be after its last")
+            # the earliest year a JavaScript date holds; far past it, counting the decades takes all the memory
+            if born[0] < -271821:
+                _fail(f"born must not start before the year -271821; got {born[0]}")
             from_day, to_day = day_of(born[0], 1, 1), day_of(born[1], 12, 31)
         else:
             from_day, to_day = day_of(_DEFAULT_BORN[0], 1, 1), day_of(_DEFAULT_BORN[1], 12, 31)
@@ -215,16 +222,24 @@ class Nanori(Lookups):
         for key in o:
             if key not in _OPTIONS and key not in extra:
                 raise TypeError(f"nanori: unknown option {key!r}")
+        for name in ("dataset_version", "era", "rarity", "region", "gender"):
+            if (text := o.get(name)) is not None and not isinstance(text, str):
+                _wrong_type(f"{name} must be a str; got {text!r}")
         version = o.get("dataset_version")
         if version is not None and version != lists()["DATASET_VERSION"]:
-            _fail(f"expected datasetVersion {lists()['DATASET_VERSION']}; got {version}")
-        if (length := o.get("length")) is not None and not (_whole(length) and 1 <= length <= 5):
-            _fail(f"length must be 1 to 5; got {length}")
+            _fail(f"expected dataset_version {lists()['DATASET_VERSION']}; got {version}")
+        if (length := o.get("length")) is not None:
+            if not _whole(length):
+                _wrong_type(f"length must be an int; got {length!r}")
+            if not 1 <= length <= 5:
+                _fail(f"length must be 1 to 5; got {length}")
         if (themes := o.get("themes")) is not None:
             if isinstance(themes, str) or not isinstance(themes, Sequence):
-                _fail("themes must be an array")
+                _wrong_type(f"themes must be a list or tuple of themes; got {themes!r}")
             keys = lists()["THEME_KEYS"]
             for theme in themes:
+                if not isinstance(theme, str):
+                    _wrong_type(f"themes must hold str; got {theme!r}")
                 if theme not in keys:
                     _fail(f'unknown theme "{theme}"; the themes are {", ".join(keys)}')
         if (rarity := o.get("rarity")) is not None and rarity not in _RARITIES:
@@ -233,19 +248,21 @@ class Nanori(Lookups):
             _fail(f'unknown region "{region}"; use {", ".join(REGIONS)}')
         if (gender := o.get("gender")) is not None and gender not in _GENDERS:
             _fail(f'gender must be male, female, unisex or any; got "{gender}"')
-        for name, label in (("widen", "widen"), ("avoid_famous", "avoidFamous")):
+        for name in ("widen", "avoid_famous"):
             if name in o and not isinstance(o[name], bool):
-                _fail(f"{label} must be true or false; got {o[name]}")
+                _wrong_type(f"{name} must be True or False; got {o[name]!r}")
         exclude = o.get("exclude")
         if exclude is not None and (
             isinstance(exclude, str)
             or not isinstance(exclude, Collection)
             or not all(isinstance(n, str) for n in exclude)
         ):
-            _fail("exclude must be an array of names")
+            _wrong_type(f"exclude must be a list of names; got {exclude!r}")
         unique = o.get("unique", True)
-        if not (unique is True or unique is False or unique == "written"):
-            _fail(f'unique must be true, false or "written"; got {unique}')
+        if not isinstance(unique, (bool, str)):
+            _wrong_type(f'unique must be True, False or "written"; got {unique!r}')
+        if isinstance(unique, str) and unique != "written":
+            _fail(f'unique must be True, False or "written"; got "{unique}"')
         self._span(o, today_in_japan(o.get("today")))
 
     # ---------- pools ----------
@@ -466,7 +483,7 @@ class Nanori(Lookups):
             if tries >= 100:
                 _fail(
                     "every name drawn is a famous person's or an excluded one; "
-                    "ask for other options, or set avoidFamous: false"
+                    "ask for other options, or set avoid_famous=False"
                 )
             if family_entry is None and tries % 4 == 0:
                 surname = self._pick(self._surname_pool(self._for_family(o)), random)
@@ -510,12 +527,16 @@ class Nanori(Lookups):
         if source is None:
             numbers = create_random(options.get("seed"))
         else:
-            if not callable(source) or options.get("seed") is not None:
-                _fail("random must be a function and used without seed")
+            if not callable(source):
+                _wrong_type(f"random must be a function; got {source!r}")
+            if options.get("seed") is not None:
+                _fail("random must be used without seed")
 
             def numbers() -> float:
                 n = source()
-                if not isinstance(n, (int, float)) or not 0 <= n < 1:
+                if not isinstance(n, (int, float)):
+                    _wrong_type(f"random must return a number; got {n!r}")
+                if not 0 <= n < 1:
                     _fail("random must return a number in [0, 1)")
                 return n
 
@@ -531,11 +552,15 @@ class Nanori(Lookups):
     def iter_people(self, count: int = 10, **options: Unpack[PeopleOptions]) -> Iterator[Person]:
         """The people of `people`, one at a time, for long lists."""
         self._check(options, ("female_share", "unique"))
-        if not _whole(count) or count < 0:
+        if not _whole(count):
+            _wrong_type(f"count must be an int; got {count!r}")
+        if count < 0:
             _fail(f"count must be a whole number, 0 or more; got {count}")
         share = options.get("female_share", 0.5)
-        if isinstance(share, bool) or not isinstance(share, (int, float)) or not 0 <= share <= 1:
-            _fail(f"femaleShare must be 0 to 1; got {share}")
+        if isinstance(share, bool) or not isinstance(share, (int, float)):
+            _wrong_type(f"female_share must be a number; got {share!r}")
+        if not 0 <= share <= 1:
+            _fail(f"female_share must be 0 to 1; got {share}")
         random = create_random(options.get("seed"))
         asked: str = options.get("gender") or "any"
         unique = options.get("unique", True)
@@ -561,8 +586,7 @@ class Nanori(Lookups):
                         break
                 else:
                     _fail(
-                        f"could not find {count} different names with these options; "
-                        "ask for fewer, or set unique: false"
+                        f"could not find {count} different names with these options; ask for fewer, or set unique=False"
                     )
                 seen.add(key)
                 yield person
@@ -577,7 +601,9 @@ class Nanori(Lookups):
         """Two parents and their children, sharing one family name, with birth years that fit."""
         self._check(options)
         random = create_random(options.get("seed"))
-        if not _whole(children) or not 0 <= children <= 12:
+        if not _whole(children):
+            _wrong_type(f"children must be an int; got {children!r}")
+        if not 0 <= children <= 12:
             _fail(f"children must be 0 to 12; got {children}")
         surname = self._pick(self._surname_pool(self._for_family(options)), random)
         asked_years = options.get("era") or options.get("decade") is not None or options.get("born")
@@ -630,7 +656,9 @@ class Nanori(Lookups):
 
     def _distinct(self, count: int, pool: _Pool, random: Random) -> list[Entry]:
         """`count` different names: drawn by weight, then, when draws keep repeating, the most common not yet drawn."""
-        if not _whole(count) or count < 0:
+        if not _whole(count):
+            _wrong_type(f"count must be an int; got {count!r}")
+        if count < 0:
             _fail(f"count must be a whole number, 0 or more; got {count}")
         if len(pool.entries) < count:
             _fail(f"only {len(pool.entries)} different names fit these options")

@@ -198,7 +198,7 @@ one("capitalize", romaji, core.capitalize);
 // ---------- writing names out ----------
 const somePeople = Array.from({ length: 1000 }, (_, i) => ({ seed: `w${i}`, today: "2026-12-07" }));
 const SCRIPTS = ["kanji", "hiragana", "katakana", "halfWidthKatakana", "romaji", "ascii", "passport"] as const;
-save("format_name", somePeople.map((o) => [o, { script: pick(SCRIPTS), ...(chance(0.6) ? { honorific: pick(["san", "sama", "kun", "chan", "sensei", "senpai", "dono"]) } : {}), ...(chance(0.3) ? { order: pick(["japanese", "western", "other", ""]) } : {}), ...(chance(0.2) ? { part: pick(["full", "family", "given"]) } : {}), ...(chance(0.1) ? { separator: pick(["", "　", "・"]) } : {}) }]), (o: never, f: never) => core.formatName(core.person(o), f));
+save("format_name", somePeople.map((o) => [o, { script: pick(SCRIPTS), ...(chance(0.6) ? { honorific: pick(["san", "sama", "kun", "chan", "sensei", "senpai", "dono"]) } : {}), ...(chance(0.3) ? { order: pick(["japanese", "western"]) } : {}), ...(chance(0.2) ? { part: pick(["full", "family", "given"]) } : {}), ...(chance(0.1) ? { separator: pick(["", "　", "・"]) } : {}) }]), (o: never, f: never) => core.formatName(core.person(o), f));
 save("ruby", somePeople.map((o) => [o, { kana: pick(["hiragana", "katakana"]), ...(chance(0.1) ? { separator: "<&\">" } : {}) }]), (o: never, f: never) => core.ruby(core.person(o), f));
 const lists = Array.from({ length: 1000 }, (_, i) => [{ seed: `t${i}`, count: int(4), today: "2026-12-07" }]);
 save("to_csv", lists, (o: never) => core.toCSV(core.people(o)));

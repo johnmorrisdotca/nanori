@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from functools import cache
 
 from . import full
-from ._data import lists
+from ._data import check_choice, lists
 from ._entries import Entry, variant_of
 from ._generator import REGIONS
 from ._jsre import SPACE
@@ -171,11 +171,17 @@ def find_names(
     limit: float = 100,
 ) -> list[NamePart]:
     """Names by kind and by text, most common first, from the full set. Every tag the phrase names must hold."""
+    if kind is not None:
+        check_choice("kind", kind, ("family", "given"))
+    if gender is not None:
+        check_choice("gender", gender, ("male", "female", "unisex", "any"))
     named, rest = _read(query)
     wanted = [*named, *tags]
     if not wanted:
         return full.search(query, kind=kind, gender=gender, limit=limit)
-    if limit != math.inf and not (isinstance(limit, int) and limit >= 0):
+    if limit != math.inf and not isinstance(limit, int):
+        raise TypeError(f"nanori: limit must be an int or math.inf; got {limit!r}")
+    if limit < 0:
         raise ValueError(f"nanori: limit must be a whole number, 0 or more; got {limit}")
     cut = None if limit == math.inf else int(limit)
 
