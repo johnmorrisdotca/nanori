@@ -78,7 +78,7 @@ print(jmnedict.dictionary_ways_to_write("はるき")[0].kanji)
 
 More: `split_name_candidates`, `readings_of`, `search`, `kanji_info`, `kanji_list`, `format_name`, `ruby`, `to_json`, `to_sql`, kana conversion, and three modules you import by name: `tags` (find names by kind, such as `tags.find_names("平成の名前")`), `fixtures` (hard cases for forms) and `jmnedict` (look names up in a large dictionary).
 
-ほかに、`split_name_candidates`（分け方の候補）、`readings_of`（読み方）、`search`（検索）、`kanji_info`、`kanji_list`（漢字の情報）、`format_name`（順番や敬称を指定して書き出す）、`ruby`（ふりがなのHTML）、`to_json`、`to_sql`、かなの変換があります。次の三つのモジュールは、`from nanori import tags` のように名前を指定して読み込みます。`tags` では種類で名前を探せます（例: `tags.find_names("平成の名前")`）。`fixtures` には入力フォームのテストに使える難しい例があり、`jmnedict` では大きな名前辞書を引けます。
+ほかに、`split_name_candidates`（分け方の候補）、`readings_of`（読み方）、`search`（検索）、`kanji_info`、`kanji_list`（漢字の情報）、`format_name`（順番や敬称を指定して書き出す）、`ruby`（ふりがなのHTML）、`to_json`、`to_sql`、かなの変換があります。次の3つのモジュールは、`from nanori import tags` のように名前を指定して読み込みます。`tags` では種類で名前を探せます（例: `tags.find_names("平成の名前")`）。`fixtures` には入力フォームのテストに使える難しい例があり、`jmnedict` では大きな名前辞書を引けます。
 
 ## Faker
 
@@ -116,7 +116,7 @@ Faker 40.83.0 と nanori 0.1.0 を、Python 3.13、Apple シリコン搭載の M
 
 Faker is faster and makes far more kinds of data. Use both: Faker for the rest, Nanori for the people.
 
-速さとデータの種類では Faker が上です。両方使うのがおすすめです。人の名前は Nanori、それ以外は Faker に任せます。
+Faker のほうが速く、作れるデータの種類もずっと多いです。両方使うのがおすすめです。人の名前は Nanori、それ以外は Faker に任せます。
 
 ## Splitting a name, compared with namedivider-python / 姓名の分割を namedivider-python と比較
 
