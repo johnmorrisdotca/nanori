@@ -251,7 +251,8 @@ class Nanori(Lookups):
     # ---------- pools ----------
     @staticmethod
     def _decade_index(year: int) -> int:
-        return max(0, min(_DECADES - 1, (year - lists()["FIRST_DECADE"]) // 10))
+        first: int = lists()["FIRST_DECADE"]
+        return max(0, min(_DECADES - 1, (year - first) // 10))
 
     @staticmethod
     def _rates(entry: Entry) -> list[float]:
