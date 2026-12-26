@@ -1,0 +1,6 @@
+graft tests
+prune tests/cases
+prune tests/__pycache__
+recursive-include src/nanori/data *.txt *.json
+include LICENSE NOTICE.md
+graft LICENSES

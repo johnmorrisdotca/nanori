@@ -1,0 +1,131 @@
+name: Release Python
+# Publishes python/ to PyPI. Run it by hand from main (Actions > Release Python > Run workflow), or push a
+# python-v<version> tag. The tests of this commit run first. Run by hand, it is a dry run unless you turn that off: it
+# builds, tests and checks the package, and publishes nothing.
+# PyPI trusts this file by name, together with the environment pypi (the project > Settings > Publishing), so publishing
+# needs no token and no secret.
+on:
+  push:
+    tags: ["python-v*"]
+  workflow_dispatch:
+    inputs:
+      dry-run:
+        description: Build and check everything, and publish nothing
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: release-python
+  cancel-in-progress: false
+defaults:
+  run:
+    shell: bash
+jobs:
+  # GitHub's machines are free for a public repository only. While it is private these are skipped, and all that needs them.
+  test:
+    uses: ./.github/workflows/python.yml
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # The whole history, to see that the commit is on main.
+          fetch-depth: 0
+      - name: Only a commit that is on main
+        run: |
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::$GITHUB_SHA is not on main. Merge it first"
+            exit 1
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          # This job installs nothing, so there is no pnpm store for setup-node to look for.
+          package-manager-cache: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Only from main, or from a version tag
+        run: |
+          case "$GITHUB_REF" in
+            refs/heads/main|refs/tags/python-v*) ;;
+            *) echo "::error::Run the release from main, or push a python-v<version> tag, not from $GITHUB_REF"; exit 1 ;;
+          esac
+      - name: The tag is the version in pyproject.toml
+        id: version
+        run: |
+          VERSION="$(python -c 'import tomllib; print(tomllib.load(open("python/pyproject.toml", "rb"))["project"]["version"])')"
+          TAG="python-v$VERSION"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$TAG" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME is not $TAG, the version in python/pyproject.toml"
+            exit 1
+          fi
+          # A tag that exists must be on this commit. An annotated tag lists its commit last.
+          SHA="$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -n 1 | cut -f1)"
+          if [ -n "$SHA" ] && [ "$SHA" != "$GITHUB_SHA" ]; then
+            echo "::error::$TAG is already on another commit ($SHA). This is $GITHUB_SHA"
+            exit 1
+          fi
+          if ! grep -qxF "## $VERSION" python/CHANGELOG.md; then
+            echo "::error::python/CHANGELOG.md has no section ## $VERSION"
+            exit 1
+          fi
+          if ! grep -qxF "__version__ = \"$VERSION\"" python/src/nanori/__init__.py; then
+            echo "::error::__version__ in python/src/nanori/__init__.py is not $VERSION"
+            exit 1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+      # The data is written from the TypeScript source, so it is never a copy that could fall behind.
+      - run: node python/scripts/generate-data.ts
+      - run: python -m pip install build==1.6.1 twine==7.0.0
+      # The wheel is built from the source archive, which shows that the archive has everything in it.
+      - run: python -m build --outdir dist python
+      - run: python -m twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: checked
+          path: dist/*
+          if-no-files-found: error
+  publish:
+    if: inputs.dry-run != true
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: checked
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          # So that a run that stopped halfway can be run again.
+          skip-existing: true
+  # It is not marked as the latest release: that is the npm package's.
+  release:
+    needs: [build, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+      TAG: python-v${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Make the tag and the GitHub release
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "The release $TAG is already there."
+            exit 0
+          fi
+          awk -v heading="## $VERSION" '/^## / { on = $0 == heading; next } on' python/CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "Python $VERSION" --notes-file "$RUNNER_TEMP/notes.md" --latest=false

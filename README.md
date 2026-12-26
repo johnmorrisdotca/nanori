@@ -454,6 +454,22 @@ npx @johnmorrisdotca/nanori ways Haruto --full
 npx @johnmorrisdotca/nanori split 佐藤健太
 ```
 
+## Python / Python版
+
+The same names and helpers for Python 3.10 and later, with no dependencies, the same people for the same seed, and a provider for Faker. See [python/README.md](python/README.md) and the [Python guide](docs/guides/python.md).
+
+同じ名前データと機能を Python 3.10 以降でも使えます。ほかのパッケージは不要で、同じシード値なら同じ人が出ます。Faker 用のプロバイダーもあります。[python/README.md](python/README.md) と [Python のガイド](docs/guides/ja/python.md)をご覧ください。
+
+```sh
+pip install nanori
+```
+
+```python
+import nanori
+
+print(nanori.person(seed="demo", today="2026-12-07").name.kanji)  # 永野 貴子
+```
+
 ## API / APIリファレンス
 
 Every function takes one options object; every option is optional.

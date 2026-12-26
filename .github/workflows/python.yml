@@ -1,0 +1,63 @@
+name: Python
+# The Python package in python/, with the data and the cases written from this commit's TypeScript source.
+on:
+  push:
+    branches: [main]
+    paths: [python/**, src/**, .github/workflows/python.yml]
+  pull_request:
+    paths: [python/**, src/**, .github/workflows/python.yml]
+  workflow_dispatch:
+  # A release runs all of it first.
+  workflow_call:
+permissions:
+  contents: read
+defaults:
+  run:
+    shell: bash
+# GitHub's machines are free for a public repository only, so every job is skipped while it is private.
+jobs:
+  test:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.10", "3.15"]
+    env:
+      PYTHONUTF8: 1
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - run: pnpm install --frozen-lockfile
+      - name: Write the data and the cases from the TypeScript source
+        run: |
+          node python/scripts/generate-data.ts
+          node python/scripts/generate-cases.ts
+      - run: python -m pip install build==1.6.1 pytest==9.1.1 Faker
+      - run: python -m build --outdir dist python
+      # The tests run against the installed wheel, not the source tree.
+      - run: python -m pip install dist/*.whl
+      - run: python -m pytest -q python/tests
+      - run: python python/scripts/check-readme.py
+  style:
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - run: python -m pip install ruff==0.17.8 mypy==2.4.0 Faker
+      - run: ruff check python && ruff format --check python
+      - run: mypy --strict --config-file python/pyproject.toml python/src/nanori
