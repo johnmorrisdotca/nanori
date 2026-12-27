@@ -1,4 +1,4 @@
-"""A provider for the Faker package (pip install "nanori[faker]").
+"""A provider for the Faker package (pip install "nanori-names[faker]").
 
 >>> from faker import Faker
 >>> from nanori.faker import NanoriProvider
