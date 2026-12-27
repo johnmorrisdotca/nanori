@@ -8,9 +8,11 @@ description: "Use Nanori from Python: the same people for the same seed, dates a
 ## Install
 
 ```sh
-pip install nanori            # Python 3.10 and later
-pip install "nanori[faker]"   # with the Faker provider
+pip install nanori-names            # Python 3.10 and later
+pip install "nanori-names[faker]"   # with the Faker provider
 ```
+
+The package is `nanori-names` on PyPI. In code you import `nanori`.
 
 There are no dependencies, and one wheel serves Linux, macOS and Windows.
 

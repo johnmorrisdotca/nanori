@@ -8,9 +8,11 @@ description: "Python で Nanori を使います。同じシード値なら同じ
 ## インストール
 
 ```sh
-pip install nanori            # Python 3.10 以降
-pip install "nanori[faker]"   # Faker 用プロバイダー付き
+pip install nanori-names            # Python 3.10 以降
+pip install "nanori-names[faker]"   # Faker 用プロバイダー付き
 ```
+
+PyPIでのパッケージ名は `nanori-names` です。コードでは `nanori` を読み込みます。
 
 ほかのパッケージは必要ありません。Linux、macOS、Windows で同じ wheel を使います。
 

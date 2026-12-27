@@ -13,9 +13,13 @@ Realistic Japanese people for test data, made from real family and given names, 
 実在する名字と下の名前を組み合わせて、テスト用の日本人データを作るライブラリです。日本人の名前を扱う関数もあります。ほかのパッケージは必要ありません。
 
 ```sh
-pip install nanori            # Python 3.10+
-pip install "nanori[faker]"   # with the Faker provider
+pip install nanori-names            # Python 3.10+
+pip install "nanori-names[faker]"   # with the Faker provider
 ```
+
+The package is `nanori-names` on PyPI. In code you import `nanori`.
+
+PyPIでのパッケージ名は `nanori-names` です。コードでは `nanori` を読み込みます。
 
 ## What you get / できること
 

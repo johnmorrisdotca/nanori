@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "nanori"
+name = "nanori-names"
 version = "0.1.0"
 description = "Nanori 名乗り: realistic Japanese people for test data, made from real family and given names, with kanji, katakana furigana, romaji, gender and birth date, seeded; and helpers to split, convert, sort and check Japanese names. A Faker provider. No dependencies."
 readme = "README.md"

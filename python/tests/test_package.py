@@ -185,7 +185,7 @@ def test_signatures_can_be_read_when_the_program_runs() -> None:
 
 
 def test_everything_the_notice_names_is_installed() -> None:
-    files = {str(f): f for f in metadata.files("nanori") or []}
+    files = {str(f): f for f in metadata.files("nanori-names") or []}
     (notice,) = [f for name, f in files.items() if name.endswith("licenses/NOTICE.md")]
     text = notice.read_text(encoding="utf-8")
     beside = str(notice).removesuffix("NOTICE.md")

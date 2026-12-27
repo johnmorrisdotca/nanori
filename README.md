@@ -461,7 +461,7 @@ The same names and helpers for Python 3.10 and later, with no dependencies, the 
 同じ名前データと機能を Python 3.10 以降でも使えます。ほかのパッケージは不要で、同じシード値なら同じ人が出ます。Faker 用のプロバイダーもあります。[python/README.md](python/README.md) と [Python のガイド](docs/guides/ja/python.md)をご覧ください。
 
 ```sh
-pip install nanori
+pip install nanori-names   # import nanori
 ```
 
 ```python
