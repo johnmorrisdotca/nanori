@@ -1,6 +1,6 @@
 // The demo page, once in English and once in Japanese (in ja/). A page is one language; the header's language picker goes to the other.
 import { readFileSync } from "node:fs";
-import { pageCreditsHtml, pageHeaderHtml } from "@johnmorrisdotca/kazoku-ui/page-frame";
+import { pageCreditsHtml } from "@johnmorrisdotca/kazoku-ui/page-frame";
 import { ruby } from "@johnmorrisdotca/kazoku-ui/ruby";
 import { WORDS, type Lang } from "./words.ts";
 import { readingsOf } from "../src/index.ts";
@@ -10,23 +10,13 @@ interface Family {
   FAMILY_SCRIPT: string;
   familyHead(o: { id: string; title: string; description: string }): string;
   familyHeader(o: { id: string; links?: Array<{ href: string; say: string }> }): string;
-  familyFooter(o: { id: string }): string;
+  familyFooter(o: { id: string; credits: string; creditsJa: string; creditsHref: string }): string;
+  withFamilyTabs(html: string, options: { id: string; docs: string; api: string }): string;
 }
 const family = (await import("@johnmorrisdotca/kazoku-ui/family-template")) as Family;
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { name: string };
 export const id = pkg.name.replace(/^@[^/]+\//, "");
 const NOTICE = "https://github.com/johnmorrisdotca/nanori/blob/main/NOTICE.md";
-
-/** The family's page frame in place of `<!--frame:header-->` and `<!--frame:credits-->`: what this page is, a way home, and who is credited. */
-function framed(html: string, lang: Lang): string {
-  const texts = {
-    en: { name: "Nanori", what: WORDS.en.frameWhat, description: WORDS.en.description },
-    ja: { name: "Nanori", what: WORDS.ja.frameWhat, description: WORDS.ja.description },
-  };
-  return html
-    .replace("<!--frame:header-->", pageHeaderHtml(texts, { language: lang }))
-    .replace("<!--frame:credits-->", pageCreditsHtml({ en: WORDS.en.credit, ja: WORDS.ja.credit }, { href: NOTICE }));
-}
 
 /** demo/embed.html, the page a site puts in an iframe: the credit line, and no header. */
 export function renderEmbed(): string {
@@ -61,6 +51,6 @@ export function renderDemo(lang: Lang): string {
     /<h1>([^<]*)<span lang="ja">([^<]*)<\/span><\/h1>/,
     (_, name: string, written: string) => `<h1 aria-label="${name} ${written}">${name}<span lang="ja">${ruby(written, w.nameReading)}</span></h1>`,
   );
-  const page = `<!doctype html>\n<html lang="${lang}"><head>${family.familyHead({ id, title: w.title, description: w.description })}<link rel="stylesheet" href="${root}family.css"><link rel="stylesheet" href="${root}nanori.css"></head>\n<body><main>${header}\n${framed(body, lang)}\n${family.familyFooter({ id })}</main>${scripts}</body></html>\n`;
-  return filled(page, lang);
+  const page = `<!doctype html>\n<html lang="${lang}"><head>${family.familyHead({ id, title: w.title, description: w.description })}<link rel="stylesheet" href="${root}family.css"><link rel="stylesheet" href="${root}nanori.css"></head>\n<body><main>${header}\n${body}\n${family.familyFooter({ id, credits: WORDS.en.credit, creditsJa: WORDS.ja.credit, creditsHref: NOTICE })}</main>${scripts}</body></html>\n`;
+  return filled(family.withFamilyTabs(page, { id, docs: docs.href, api: `${root}api.html` }), lang);
 }

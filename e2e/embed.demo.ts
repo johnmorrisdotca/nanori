@@ -32,9 +32,10 @@ test("Put it in your page writes code for each way and shows the embed page", as
 });
 
 test("every page has the page frame", async ({ page }) => {
-  await page.goto("");
-  await expect(page.locator("kazoku-page-header")).toHaveCount(1);
-  await expect(page.locator("kazoku-page-credits")).toHaveCount(1);
-  await page.goto("ja/");
-  await expect(page.locator("kazoku-page-header")).toHaveCount(1);
+  for (const url of ["", "ja/"]) {
+    await page.goto(url);
+    await expect(page.locator("header h1")).toHaveCount(1);
+    await expect(page.locator("footer.fam-foot")).toHaveCount(1);
+    await expect(page.locator('footer a[href$="NOTICE.md"]')).toBeVisible();
+  }
 });

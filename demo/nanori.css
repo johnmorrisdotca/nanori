@@ -1,8 +1,4 @@
 /* This package's own look, after family.css. */
-:root { --intro-room: 6.75rem; --intro-room-wide: 5.25rem; }
-/* On a narrow window the links take a row of their own in both languages, whichever sentence is longer. */
-@media (max-width: 999px) { header .intro { flex-basis: 100%; } }
-@media (max-width: 480px) { header nav a { padding: 0 2px; } }
 /* on a phone the names come first, the choices after them */
 [data-panel="generate"] { grid-template-areas: "controls" "again" "actions" "results"; }
 @media (max-width: 700px) {
@@ -14,8 +10,6 @@
 .actions { grid-area: actions; }
 .results { grid-area: results; }
 fieldset.fam-seg { min-inline-size: 0; margin: 0; }
-.fam-tabs { margin-bottom: 14px; overflow-x: auto; }
-.fam-tabs button { white-space: nowrap; padding: 0 10px; }
 .panel { display: grid; gap: 10px; }
 .panel[hidden] { display: none; }
 .panel h2 { margin: 10px 0 0; font-size: 1rem; }
@@ -52,10 +46,7 @@ html[data-ja-voice] .card .speak { display: inline-flex; }
 .pairs dd { margin: 0; font-weight: 600; word-break: break-all; }
 .verdict[data-verdict="known"] { color: var(--good, inherit); font-weight: 600; }
 .verdict[data-verdict="unlikely"], .verdict[data-verdict="invalid"] { color: var(--bad); font-weight: 600; }
-.credit { margin-top: 18px; color: var(--muted); font-size: .8rem; }
 @media (max-width: 700px) {
-  .fam-tabs { flex-wrap: wrap; }
-  .fam-tabs button { flex: 1 1 auto; font-size: .85rem; padding: 0 6px; }
   .results { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .card { padding: 10px; }
   .card .bar { gap: 4px; }
@@ -63,3 +54,5 @@ html[data-ja-voice] .card .speak { display: inline-flex; }
   .card .speak { padding: 0 8px; }
   .card .kanji { font-size: 1.35rem; }
 }
+
+.subviews { margin-bottom: 14px; }
