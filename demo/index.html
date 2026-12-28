@@ -1,16 +1,8 @@
 <!doctype html>
 <html lang="en"><head><!--family:head--></head>
 <body><main><!--family:header-->
-<!--frame:header-->
-<div class="fam-tabs" role="tablist" id="tabs">
-  <button type="button" role="tab" data-tab="generate" aria-selected="true" data-say="tabGenerate"></button>
-  <button type="button" role="tab" data-tab="kept" aria-selected="false" data-testid="tab-kept"><span data-say="tabKept"></span> <span id="kept-count"></span></button>
-  <button type="button" role="tab" data-tab="ways" aria-selected="false" data-say="tabWays"></button>
-  <button type="button" role="tab" data-tab="convert" aria-selected="false" data-say="tabConvert"></button>
-  <button type="button" role="tab" data-tab="hard" aria-selected="false" data-say="tabHard"></button>
-  <button type="button" role="tab" data-tab="embed" aria-selected="false" data-say="tabEmbed"></button>
-</div>
-
+<!--family:tabs-->
+<!--tab:lookup-->
 <section class="panel" data-panel="generate" data-testid="generate">
   <div class="controls">
     <div class="fam-row"><span class="fam-label" data-say="kind"></span><fieldset class="fam-seg" id="seg-kind" aria-label="{{kind}}"></fieldset></div>
@@ -24,6 +16,11 @@
   <div id="results" class="results" data-testid="results" aria-live="polite"></div>
 </section>
 
+<!--tab:browse-->
+<div class="fam-actions subviews">
+  <button type="button" class="fam-chip" data-tab="kept" aria-pressed="false" data-testid="tab-kept"><span data-say="tabKept"></span> <span id="kept-count"></span></button>
+  <button type="button" class="fam-chip" data-tab="ways" aria-pressed="false" data-say="tabWays"></button>
+</div>
 <section class="panel" data-panel="kept" hidden data-testid="kept">
   <p data-say="keptIntro"></p>
   <div class="actions"><span class="fam-label" data-say="textFormat"></span><fieldset class="fam-seg" id="kept-seg-format" aria-label="{{textFormat}}" title="{{formatTip}}"></fieldset><button type="button" id="kept-copy-all" class="fam-button" data-say="copyAll"></button><button type="button" id="kept-txt" class="fam-button" data-say="txt" data-testid="kept-txt"></button><button type="button" id="kept-csv" class="fam-button" data-say="csv"></button><button type="button" id="kept-json" class="fam-button" data-say="json"></button><button type="button" id="kept-clear" class="fam-button" data-danger="true" data-say="keptClear" data-testid="kept-clear"></button><span id="kept-copied" class="note" aria-live="polite"></span></div>
@@ -39,6 +36,11 @@
   <div id="readings-out" class="results small"></div>
 </section>
 
+<!--tab:works-->
+<div class="fam-actions subviews">
+  <button type="button" class="fam-chip" data-tab="convert" aria-pressed="false" data-say="tabConvert"></button>
+  <button type="button" class="fam-chip" data-tab="hard" aria-pressed="false" data-say="tabHard"></button>
+</div>
 <section class="panel" data-panel="convert" hidden>
   <p data-say="convertIntro"></p>
   <input id="convert" class="fam-field wide" autocomplete="off" spellcheck="false" placeholder="{{convertPlaceholder}}" aria-label="{{tabConvert}}" data-testid="convert">
@@ -55,6 +57,8 @@
   <p data-say="hardIntro"></p>
   <div id="hard-out" class="results small" data-testid="hard-out"></div>
 </section>
+<!--tab:use-->
+<!--family:install-->
 <section class="panel" data-panel="embed" hidden data-testid="embed-tab">
   <p data-say="embedIntro"></p>
   <kazoku-embed-panel id="embed-panel" sizes="280 360 480" size="360" aspect="1.1667" data-testid="embed-panel">
@@ -67,5 +71,5 @@
     </div>
   </kazoku-embed-panel>
 </section>
-<!--frame:credits-->
+<!--/family:tabs-->
 <!--family:footer--></main><!--family:scripts--></body></html>

@@ -1,4 +1,9 @@
 {
+  "credits": {
+    "en": "Names from Wikidata (CC0). Kanji meanings from the Unicode Character Database (Unihan). Family crests: Kamon Crests (MIT), drawn from the 1892 crest book (public domain). Nothing here is a real person: real family and given names are put together at random.",
+    "ja": "名前はWikidata（CC0）、漢字の意味はUnicode文字データベース（Unihan）のデータを使っています。家紋はKamon Crests（MIT）のもので、1892年の紋帳（パブリックドメイン）をもとに描いています。ここに出てくるのは実在の人物ではありません。実在する名字と下の名前を、ランダムに組み合わせています。",
+    "href": "https://github.com/johnmorrisdotca/nanori/blob/main/NOTICE.md"
+  },
   "job": "a Japanese name generator for test data, seed data and fiction",
   "pitch": {
     "en": "Realistic Japanese people for test data, made from real family and given names picked as often as real people carry them, with kanji, hiragana, katakana furigana, Hepburn romaji, gender, era and birth date, seeded so the same seed gives the same people; and the helpers apps need for real Japanese names: split a full name, convert kana and romaji, sort by reading, check a furigana and the characters of a given name.",

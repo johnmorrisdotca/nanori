@@ -12,19 +12,21 @@ test("a seed gives the same names, the choices change them, and the tabs work", 
   await expect(cards.first()).toContainText(/female/);
   await page.locator("#seg-era button[data-value=taisho]").click();
   for (const text of await cards.allTextContents()) expect(Number(/born (\d{4})/.exec(text)![1])).toBeGreaterThanOrEqual(1912);
-  await page.locator("#tabs button[data-tab=ways]").click();
+  await page.locator("#tab-browse").click();
+  await page.locator(".subviews button[data-tab=ways]").click();
   await page.getByTestId("ways").fill("Kiyoshi");
   await expect(page.getByTestId("ways-out")).toContainText("清");
-  await page.locator("#tabs button[data-tab=convert]").click();
+  await page.locator("#tab-works").click();
+  await page.locator(".subviews button[data-tab=convert]").click();
   await page.getByTestId("convert").fill("じゅんいち");
   await expect(page.locator("#convert-out")).toContainText("Jun'ichi");
-  await page.locator("#tabs button[data-tab=hard]").click();
+  await page.locator(".subviews button[data-tab=hard]").click();
   await expect(page.getByTestId("hard-out").locator("article").first()).toBeVisible();
 });
 
 test("the Japanese page says its words in Japanese", async ({ page }) => {
   await page.goto("ja/?seed=x");
-  await expect(page.locator("#tabs button").first()).toHaveText("名前を作る");
+  await expect(page.locator("#tab-lookup")).toHaveText("調べる");
   await expect(page.getByTestId("card").first()).toContainText("歳");
 });
 
@@ -36,14 +38,16 @@ test("the demo and its preview show sourced readings", async ({ page }) => {
     await expect(page.getByTestId("results").locator(".kanji rt").first()).toBeVisible();
     await expect(page.getByTestId("results").locator(".romaji").first()).toBeVisible();
 
-    await page.locator("#tabs [data-tab=ways]").click();
+    await page.locator("#tab-browse").click();
+    await page.locator(".subviews [data-tab=ways]").click();
     await page.getByTestId("ways").fill("Satō");
     await expect(page.locator("#ways-out ruby").first().locator("rt")).toHaveText(["さ", "とう"]);
     await expect(page.locator("#readings-intro rt")).toHaveText(["はやし", "しょう"]);
     await page.locator("#readings").fill("明日香");
     await expect(page.locator("#readings-out ruby").first().locator("rt")).toHaveText("あすか");
 
-    await page.locator("#tabs [data-tab=convert]").click();
+    await page.locator("#tab-works").click();
+    await page.locator(".subviews [data-tab=convert]").click();
     await page.locator("#split").fill("山田太郎");
     await expect(page.locator("#split-out rt")).toHaveText(["やま", "だ", "た", "ろう"]);
     await page.locator("#split").fill("亝亟 伖仉");
@@ -55,7 +59,7 @@ test("the demo and its preview show sourced readings", async ({ page }) => {
     await page.locator("#check-kana").fill("やまだ");
     await expect(page.locator("#check-out ruby")).toHaveCount(0);
 
-    await page.locator("#tabs [data-tab=embed]").click();
+    await page.locator("#tab-use").click();
     const preview = page.getByTestId("embed-panel").frameLocator("iframe");
     await expect(preview.locator(".kanji rt").first()).toBeVisible();
     await expect(preview.locator(".romaji").first()).toBeVisible();
@@ -121,7 +125,8 @@ test("kept names stay when New names is pressed, are listed and exported, and su
   await expect(cards.nth(2).getByTestId("keep")).toHaveAttribute("aria-pressed", "false");
 
   await page.reload();
-  await page.locator("#tabs button[data-tab=kept]").click();
+  await page.locator("#tab-browse").click();
+  await page.locator(".subviews button[data-tab=kept]").click();
   const kept = page.getByTestId("kept-out").getByTestId("card");
   await expect(kept).toHaveCount(2);
   await expect(kept.locator(".romaji")).toHaveText([names[1]!, names[4]!]);
@@ -145,7 +150,8 @@ test("kept names stay when New names is pressed, are listed and exported, and su
 test("family names and given names can be kept and exported too", async ({ page }) => {
   await page.goto("?seed=sakura&count=6&kind=family");
   await page.getByTestId("results").getByTestId("card").first().getByTestId("keep").click();
-  await page.locator("#tabs button[data-tab=kept]").click();
+  await page.locator("#tab-browse").click();
+  await page.locator(".subviews button[data-tab=kept]").click();
   const [csv] = await Promise.all([page.waitForEvent("download"), page.locator("#kept-csv").click()]);
   expect((await readDownload(csv)).trim().split("\n")[0]).toContain("kanji");
 });
@@ -196,6 +202,16 @@ test("a family name with a crest shows it, linked to its page, with +N for the o
   await expect(page.getByTestId("results").getByTestId("card").filter({ hasText: "Suzuki" }).locator("a.crest")).toHaveCount(0);
   await page.goto("?seed=c&count=12&kind=given");
   await expect(page.locator("a.crest")).toHaveCount(0);
+});
+
+test("an old link and a reload both keep the selected tool", async ({ page }) => {
+  for (const tab of ["ways", "kept", "convert", "hard", "embed"]) {
+    await page.goto(`?tab=${tab}&seed=x`);
+    const panel = page.locator(`[data-panel="${tab}"]`);
+    await expect(panel).toBeVisible();
+    await page.reload();
+    await expect(panel).toBeVisible();
+  }
 });
 
 test("an address with a tab or a count the page does not have still shows names", async ({ page }) => {

@@ -6,6 +6,10 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-28
+
+- The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。
+
 ## [0.5.0] - 2026-12-25
 
 ### Changed
@@ -112,6 +116,7 @@ Before the first release, after an independent review:
 - `formatName` with `script: "passport"` puts the family name first, as `name.passport` does; `family()` with `gender: "unisex"` gives the children unisex names.
 - Data: the names that schools of traditional music and dance give their members (清元 Kiyomoto) are not family names; the given names of painters, calligraphers and potters born before 1912, mostly art names (五雲 Goun), are not counted; and one bearer recorded against what a thin name's last kanji almost always marks (夏花 Kahana) is taken as a slip in the source.
 
-[Unreleased]: https://github.com/johnmorrisdotca/nanori/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/johnmorrisdotca/nanori/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/johnmorrisdotca/nanori/compare/v0.5.0...v0.5.1
 [0.2.0]: https://github.com/johnmorrisdotca/nanori/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/johnmorrisdotca/nanori/releases/tag/v0.1.0

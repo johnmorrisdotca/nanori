@@ -37,7 +37,7 @@ const state: Record<string, string> = {
 if (!["kanji", "romaji", "both"].includes(state.format)) state.format = "both";
 const keep = () => {
   const q = new URLSearchParams(state);
-  history.replaceState(null, "", `${location.pathname}?${q}`);
+  history.replaceState(null, "", `${location.pathname}?${q}${location.hash}`);
 };
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> & { dataset?: Record<string, string> } = {}, ...children: Array<Node | string>) => {
   const node = document.createElement(tag);
@@ -326,8 +326,15 @@ function check() {
 let embedStarted = false;
 function showTab(asked: string) {
   const tab = document.querySelector(`.panel[data-panel="${CSS.escape(asked)}"]`) ? asked : "generate";
+  const panel = document.querySelector<HTMLElement>(`.panel[data-panel="${tab}"]`)!;
+  const page = panel.closest<HTMLElement>(".fam-page")!;
+  last[page.id] = tab;
+  if (page.hidden) {
+    $("tab-" + page.id).click();
+    return;
+  }
   state.tab = tab;
-  for (const b of document.querySelectorAll<HTMLButtonElement>("#tabs button")) b.setAttribute("aria-selected", String(b.dataset.tab === tab));
+  for (const b of document.querySelectorAll<HTMLButtonElement>(".subviews button")) b.setAttribute("aria-pressed", String(b.dataset.tab === tab));
   for (const p of document.querySelectorAll<HTMLElement>(".panel")) p.hidden = p.dataset.panel !== tab;
   keep();
   if (tab === "embed" && !embedStarted) {
@@ -336,7 +343,7 @@ function showTab(asked: string) {
   }
   if (tab === "hard" && !$("hard-out").childElementCount) $("hard-out").replaceChildren(...edgeCases().map((c) => { const one = card(partEntry(c.name)); one.prepend(el("span", { className: "case" }, c.case)); return one; }));
 }
-for (const b of document.querySelectorAll<HTMLButtonElement>("#tabs button")) {
+for (const b of document.querySelectorAll<HTMLButtonElement>(".subviews button")) {
   b.addEventListener("click", () => showTab(b.dataset.tab!));
 }
 seg("seg-kind", "kind", [["people", say.kindPeople], ["household", say.kindHousehold], ["family", say.kindFamily], ["given", say.kindGiven]]);
@@ -384,4 +391,16 @@ $("check-name").addEventListener("input", check);
 $("check-kana").addEventListener("input", check);
 generate();
 drawKept();
-showTab(state.tab);
+const active = document.querySelector<HTMLElement>('[data-family-tabs] [aria-selected="true"]')?.getAttribute("aria-controls");
+const initial = { lookup: "generate", browse: "kept", works: "convert", use: "embed" } as Record<string, string>;
+const last = { ...initial };
+function openPage(id: string) {
+  if (last[id]) showTab(last[id]);
+}
+document.addEventListener("family-tab", (event) => {
+  const id = (event as CustomEvent<{ tab: string }>).detail.tab;
+  openPage(id);
+});
+const requested = document.querySelector<HTMLElement>(`.panel[data-panel="${CSS.escape(state.tab)}"]`);
+if (location.hash && active && requested?.closest(".fam-page")?.id !== active) openPage(active);
+else showTab(state.tab);
