@@ -6,6 +6,8 @@ All notable changes to this project are written here. The format follows
 
 ## [Unreleased]
 
+- Crest links in the demo now use the new Hyakumon addresses with the crest number and ID. / デモの家紋リンクを、家紋番号とIDが入った百紋の新しいアドレスに変えました。
+
 ## [0.5.1] - 2026-12-28
 
 - The demo and the docs site have the family's new header, tabs, buttons and footer, from Kazoku UI 2.1. / デモとドキュメントサイトのヘッダー、タブ、ボタン、フッターを、Kazoku UI 2.1 の新しいものにしました。

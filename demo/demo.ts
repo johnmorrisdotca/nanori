@@ -146,7 +146,7 @@ const SPEAKER = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" str
 
 // The family crest: the first one a family name has, small, linking to its page; "+N" opens the others. The drawing is loaded from the CDN when the card is made.
 function crestLink(id: string, name: string) {
-  const link = el("a", { className: "crest", href: crestAddress(id), target: "_blank", rel: "noopener", title: say.crestOf.replace("{name}", name) });
+  const link = el("a", { className: "crest", href: crestAddress(__CRESTS__, id), target: "_blank", rel: "noopener", title: say.crestOf.replace("{name}", name) });
   link.setAttribute("aria-label", link.title);
   void crestSvg(__CRESTS__, id).then((svg) => {
     if (svg === null) link.remove();

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "vitest";
-import { crestSvg, crestsFor } from "../demo/crests.ts";
+import { crestAddress, crestSvg, crestsFor } from "../demo/crests.ts";
 import { embedCode } from "../demo/embed-code.ts";
 import { crestTable, installedVersion } from "../scripts/crest-table.ts";
 import { surnames } from "../src/full.ts";
@@ -18,13 +18,15 @@ test("the table is small, and every crest in it is a crest the package has", () 
 
 test("a name matches on its kanji and its reading, a house without a reading on the kanji alone", () => {
   const fake = crestTable("0.0.0", [
-    { id: "a", families: [{ ja: "前田", reading: "まえだ" }] },
-    { id: "b", families: [{ ja: "前田" }, { ja: "前田" }] },
-    { id: "c", families: [{ ja: "前田", reading: "まえだ" }, { ja: "皇室", reading: "こうしつ" }] },
+    { id: "a", no: 7, families: [{ ja: "前田", reading: "まえだ" }] },
+    { id: "b", no: 42, families: [{ ja: "前田" }, { ja: "前田" }] },
+    { id: "c", no: 117, families: [{ ja: "前田", reading: "まえだ" }, { ja: "皇室", reading: "こうしつ" }] },
   ]);
   assert.deepEqual(crestsFor(fake, "前田", "まえだ"), ["a", "c", "b"]);
   assert.deepEqual(crestsFor(fake, "前田", "ぜんでん"), ["b"]);
   assert.deepEqual(crestsFor(fake, "田中", "たなか"), []);
+  assert.equal(crestAddress(fake, "c"), "https://hyakumon.com/mon/117/c");
+  assert.equal(crestAddress(fake, "b"), "https://hyakumon.com/mon/42/b");
 });
 
 test("the names the generator makes find crests, and only for their own reading", () => {
@@ -35,7 +37,7 @@ test("the names the generator makes find crests, and only for their own reading"
 });
 
 test("a crest that did not load is asked for again", async () => {
-  const table = { version: "0.0.0", crests: {} };
+  const table = { version: "0.0.0", crests: {}, numbers: {} };
   const first = crestSvg(table, "no-such-crest");
   assert.equal(await first, null);
   assert.notEqual(crestSvg(table, "no-such-crest"), first);

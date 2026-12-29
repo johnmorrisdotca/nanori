@@ -194,11 +194,12 @@ test("a family name with a crest shows it, linked to its page, with +N for the o
   const maeda = page.getByTestId("results").getByTestId("card").filter({ hasText: "Maeda" });
   const crest = maeda.locator("a.crest").first();
   await expect(crest.locator("svg")).toBeVisible();
-  await expect(crest).toHaveAttribute("href", /^https:\/\/hyakumon\.com\/mon\/[a-z0-9-]+$/);
+  await expect(crest).toHaveAttribute("href", "https://hyakumon.com/mon/7/maru-ni-ume-bachi");
   await expect(maeda.locator(".more")).toHaveText("+1");
   await maeda.locator(".more").click();
   await expect(maeda.locator("a.crest")).toHaveCount(2);
   await expect(maeda.locator("a.crest").nth(1).locator("svg")).toBeVisible();
+  await expect(maeda.locator("a.crest").nth(1)).toHaveAttribute("href", "https://hyakumon.com/mon/117/kaga-umebachi");
   await expect(page.getByTestId("results").getByTestId("card").filter({ hasText: "Suzuki" }).locator("a.crest")).toHaveCount(0);
   await page.goto("?seed=c&count=12&kind=given");
   await expect(page.locator("a.crest")).toHaveCount(0);
