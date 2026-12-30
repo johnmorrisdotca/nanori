@@ -3,6 +3,7 @@
 export interface CrestTable {
   version: string;
   crests: Record<string, Record<string, string[]>>;
+  numbers: Record<string, number>;
 }
 
 /** The crests of a family name, first one first: the ones named for its kanji and its reading in hiragana, then the ones named for the kanji alone. */
@@ -12,7 +13,7 @@ export function crestsFor(table: CrestTable, kanji: string, hiragana: string): s
   return [...new Set([...(reading[hiragana] ?? []), ...(reading[""] ?? [])])];
 }
 
-export const crestAddress = (id: string) => `https://hyakumon.com/mon/${id}`;
+export const crestAddress = (table: CrestTable, id: string) => `https://hyakumon.com/mon/${table.numbers[id]}/${id}`;
 
 const drawings = new Map<string, Promise<string | null>>();
 /** The crest's SVG, loaded once from jsDelivr at the version the table was made from; null when it cannot be loaded. */

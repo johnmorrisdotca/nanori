@@ -4,12 +4,14 @@ import { readFileSync } from "node:fs";
 import { MANIFEST } from "@johnmorrisdotca/kamon-crests/manifest";
 import type { CrestTable } from "../demo/crests.ts";
 
-type Records = ReadonlyArray<{ id: string; families: ReadonlyArray<{ ja: string; reading?: string }> }>;
+type Records = ReadonlyArray<{ id: string; no: number; families: ReadonlyArray<{ ja: string; reading?: string }> }>;
 
 export function crestTable(version: string, records: Records = MANIFEST): CrestTable {
   const crests: CrestTable["crests"] = {};
-  for (const { id, families } of records) {
+  const numbers: CrestTable["numbers"] = {};
+  for (const { id, no, families } of records) {
     for (const { ja, reading } of families) {
+      numbers[id] = no;
       crests[ja] ??= {};
       const key = reading ?? "";
       crests[ja][key] ??= [];
@@ -17,7 +19,7 @@ export function crestTable(version: string, records: Records = MANIFEST): CrestT
       if (!ids.includes(id)) ids.push(id);
     }
   }
-  return { version, crests };
+  return { version, crests, numbers };
 }
 
 export const installedVersion = (root = "node_modules/@johnmorrisdotca/kamon-crests"): string => (JSON.parse(readFileSync(`${root}/package.json`, "utf8")) as { version: string }).version;
